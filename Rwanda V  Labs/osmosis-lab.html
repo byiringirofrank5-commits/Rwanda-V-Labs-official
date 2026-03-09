@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osmosis in Plants Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+    --teal:#00c9a7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#061218,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--teal);text-shadow:0 0 20px rgba(0,201,167,0.4);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--teal);background:rgba(0,201,167,0.03);}
+  .mode-tab.act-teal{color:var(--teal);border-bottom-color:var(--teal);background:rgba(0,201,167,0.06);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--teal);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .conc-card{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .conc-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .conc-card:hover{border-color:var(--teal);}
+  .conc-card.sel{border-color:var(--teal);box-shadow:0 0 10px rgba(0,201,167,0.15);}
+  .conc-card.sel::before{background:var(--teal);}
+  .cc-icon{width:36px;height:28px;flex-shrink:0;}
+  .cc-info{flex:1;}
+  .cc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;}
+  .cc-sub{font-size:10px;color:var(--text-dim);margin-top:1px;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-t{background:rgba(0,201,167,0.08);color:#00c9a7;border:1px solid rgba(0,201,167,0.25);}
+  .b-c{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-o{background:rgba(255,107,53,0.08);color:#ff6b35;border:1px solid rgba(255,107,53,0.2);}
+  .b-p{background:rgba(168,85,247,0.08);color:#a855f7;border:1px solid rgba(168,85,247,0.2);}
+
+  .ctrl-group{margin-bottom:11px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--teal);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--teal),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--teal);box-shadow:0 0 7px var(--teal);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-teal{border-color:var(--teal);color:var(--teal);}
+  .btn-teal:hover{background:rgba(0,201,167,0.1);box-shadow:0 0 14px rgba(0,201,167,0.2);}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#070f14 0%,#060a0d 70%);}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--teal);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.gain{color:var(--teal)!important;}
+  .rv.iso{color:var(--warning)!important;}
+  .rv.loss{color:var(--danger)!important;}
+
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.hdr{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.gain{color:var(--teal);}
+  .data-cell.loss{color:var(--danger);}
+  .data-cell.iso{color:var(--warning);}
+
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:140px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--teal);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--teal);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--teal);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--teal);color:var(--teal);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(4,10,12,0.98);border:2px solid var(--teal);border-radius:12px;padding:30px 38px;text-align:center;max-width:540px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--teal);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--teal);font-size:10px;margin:7px 0;background:rgba(0,201,167,0.04);border:1px solid rgba(0,201,167,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:20px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--teal);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧬 OSMOSIS IN PLANTS LAB // WATER POTENTIAL &amp; CELL TURGOR v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-teal"  id="tab0" onclick="setMode(0)">🥕 POTATO STRIPS</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">🔬 VISKING TUBE</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">🌿 PLANT CELLS</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">💧 WATER POTENTIAL</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🧅 PLASMOLYSIS</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// sucrose concentration</div>
+    <div class="shelf-label">SELECT EXTERNAL CONC. (mol/L)</div>
+    <div id="concShelf"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// tissue settings</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">INITIAL MASS (g) <span class="ctrl-val" id="vMass">5.00</span></div>
+      <input type="range" id="slMass" min="2" max="10" step="0.1" value="5"
+        oninput="S.initMass=+this.value;document.getElementById('vMass').textContent=S.initMass.toFixed(2);compute();">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">INCUBATION TIME (min) <span class="ctrl-val" id="vTime">30</span></div>
+      <input type="range" id="slTime" min="5" max="120" step="5" value="30"
+        oninput="S.incubTime=+this.value;document.getElementById('vTime').textContent=S.incubTime;compute();">
+    </div>
+    <div class="ctrl-group" id="tempGroup">
+      <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vTemp">25</span></div>
+      <input type="range" id="slTemp" min="5" max="40" step="1" value="25"
+        oninput="S.temp=+this.value;document.getElementById('vTemp').textContent=S.temp;compute();">
+    </div>
+
+    <div class="ptitle" style="margin-top:4px;">// actions</div>
+    <button class="btn btn-teal"   id="btnRecord" onclick="recordPoint()"  disabled>📊 WEIGH &amp; RECORD</button>
+    <button class="btn btn-cyan"   id="btnSweep"  onclick="autoSweep()"    disabled>⚡ AUTO SWEEP ALL CONC.</button>
+    <button class="btn btn-orange" id="btnFindISP" onclick="findISP()"     disabled>🎯 FIND ISOTONIC POINT</button>
+    <button class="btn btn-purple" id="btnVerify" onclick="verifyOsmosis()" disabled>✓ ANALYSE &amp; VERIFY</button>
+    <button class="btn btn-red"                   onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">EXTERNAL CONC. (mol/L)</span><span class="rv big" id="rdConc" style="color:var(--teal)">—</span></div>
+    <div class="readout"><span class="rk">INITIAL MASS (g)</span><span class="rv" id="rdInitMass">—</span></div>
+    <div class="readout"><span class="rk">FINAL MASS (g)</span><span class="rv big" id="rdFinalMass">—</span></div>
+    <div class="readout"><span class="rk">MASS CHANGE (g)</span><span class="rv big" id="rdDelta">—</span></div>
+    <div class="readout"><span class="rk">% CHANGE IN MASS</span><span class="rv big" id="rdPct">—</span></div>
+    <div class="readout"><span class="rk">OSMOTIC DIRECTION</span><span class="rv" id="rdDir">—</span></div>
+    <div class="readout"><span class="rk">CELL STATE</span><span class="rv" id="rdState">—</span></div>
+    <div class="readout"><span class="rk">ISOTONIC POINT (est.)</span><span class="rv" id="rdISP">—</span></div>
+    <div class="readout"><span class="rk">WATER POTENTIAL Ψ</span><span class="rv" id="rdPsi">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A CONCENTRATION</div>
+
+    <div class="ptitle">// % mass change vs concentration</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="140"></canvas></div>
+    <button class="btn btn-teal" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd">Conc (M)</div>
+      <div class="data-cell hd">Init (g)</div>
+      <div class="data-cell hd">Final (g)</div>
+      <div class="data-cell hd">% Δ</div>
+    </div>
+    <div id="dataTable" style="max-height:80px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Biology</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent"></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">POTATO</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">CONC.</span><span class="fv" id="ftConc">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">% CHANGE</span><span class="fv" id="ftPct">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">STATE</span><span class="fv" id="ftState">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">ISP</span><span class="fv" id="ftISP">— M</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ OSMOSIS VERIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-teal" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONSTANTS & MODES
+// ═══════════════════════════════════════════
+// Sucrose concentrations to test (mol/L)
+const CONCENTRATIONS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2];
+
+// Internal solute concentration of potato ≈ 0.28 M (isotonic point)
+// Cells have water potential Ψ = Ψs + Ψp
+const POTATO_ISP = 0.28;  // mol/L — isotonic point varies slightly per specimen
+const ONION_ISP  = 0.22;
+
+const MODES = [
+  { name:'POTATO STRIPS',    color:'act-teal',   tissue:'Potato (Solanum)',   isp:POTATO_ISP, col:[220,150,60] },
+  { name:'VISKING TUBE',     color:'act-cyan',   tissue:'Visking Membrane',   isp:0.25,       col:[200,200,160] },
+  { name:'PLANT CELLS',      color:'act-orange', tissue:'Generic Plant Cell', isp:0.30,       col:[80,160,80] },
+  { name:'WATER POTENTIAL',  color:'act-purple', tissue:'Beetroot',           isp:0.35,       col:[160,30,100] },
+  { name:'PLASMOLYSIS',      color:'act-yellow', tissue:'Onion Epidermis',    isp:ONION_ISP,  col:[210,180,120] },
+];
+
+// ═══════════════════════════════════════════
+//  PHYSICS / BIOLOGY MODEL
+// ═══════════════════════════════════════════
+function noise(s){ const u=1-Math.random(),v=Math.random(); return s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+function calcOsmosis(extConc, mode) {
+  const m = MODES[mode];
+  const isp = m.isp + noise(0.01); // slight biological variation
+  const diff = isp - extConc;      // positive = hypotonic (water enters), negative = hypertonic (water leaves)
+
+  // % mass change: approximately linear around ISP, with saturation
+  // At 0M distilled water: max ~+12% gain for potato
+  // At 1M sucrose: max ~-20% loss
+  const maxGain = 12;
+  const maxLoss = -22;
+  let pctChange;
+  if(diff >= 0) {
+    // Hypotonic — water enters cell — gain
+    pctChange = maxGain * (1 - Math.exp(-diff / 0.3));
+  } else {
+    // Hypertonic — water leaves — loss
+    pctChange = maxLoss * (1 - Math.exp(diff / 0.25));
+  }
+  // Time factor — longer = more exchange
+  const timeFactor = Math.min(1, S.incubTime / 45);
+  // Temperature factor — higher temp → faster diffusion
+  const tempFactor = Math.min(1.3, 0.6 + S.temp / 40);
+  pctChange *= timeFactor * tempFactor;
+  pctChange += noise(0.5);
+
+  const initMass = S.initMass;
+  const finalMass = initMass * (1 + pctChange / 100);
+  const deltaMass = finalMass - initMass;
+
+  // Water potential: Ψ = -iRT·c  (simplified, Ψs only, omit R and T for relative units)
+  const Psi_ext = -2.48 * extConc;   // kPa per mol/L approx (simplified)
+  const Psi_cell = -2.48 * m.isp;
+
+  let state, dir;
+  if(Math.abs(pctChange) < 0.8) {
+    state = 'ISOTONIC'; dir = 'EQUILIBRIUM';
+  } else if(pctChange > 0) {
+    state = extConc < 0.15 ? 'TURGID' : 'GAINING';
+    dir = 'WATER ENTERS';
+  } else {
+    state = extConc > 0.7 ? (mode===4?'PLASMOLYSED':'FLACCID') : 'LOSING';
+    dir = 'WATER LEAVES';
+  }
+
+  return { pctChange, initMass, finalMass, deltaMass, state, dir, isp, Psi_ext, Psi_cell };
+}
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let appMode = 0;
+let S = {
+  conc: null,
+  initMass: 5.0,
+  incubTime: 30,
+  temp: 25,
+  dataPoints: [],
+  result: null,
+  timerID: null, startTime: null,
+  eduMode: false, sweeping: false,
+  waterParticles: [],
+};
+
+// ═══════════════════════════════════════════
+//  BUILD UI
+// ═══════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('concShelf');
+  shelf.innerHTML = '';
+  CONCENTRATIONS.forEach(c => {
+    const preview = calcOsmosis(c, appMode);
+    const el = document.createElement('div');
+    el.className = 'conc-card' + (S.conc===c?' sel':'');
+    el.id = 'cc-'+c;
+    el.onclick = () => selectConc(c);
+    const pct = preview.pctChange.toFixed(1);
+    const st = preview.state;
+    const stCol = st==='ISOTONIC'?'b-t':st.includes('TURGID')||st==='GAINING'?'b-c':'b-o';
+    el.innerHTML = `${concIconSVG(c)}
+      <div class="cc-info">
+        <div class="cc-name">${c.toFixed(1)} M sucrose</div>
+        <div class="cc-sub">${c===0?'Distilled water':c<MODES[appMode].isp?'Hypotonic':'Hypertonic'} — est. ${pct>0?'+':''}${pct}%</div>
+        <div style="margin-top:3px"><span class="badge ${stCol}">${st}</span></div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function concIconSVG(c) {
+  const density = Math.min(1, c / 1.2);
+  const dots = Math.round(density * 10);
+  let d = '';
+  for(let i=0;i<dots;i++) {
+    const x = 4 + Math.sin(i*2.3)*12 + 14;
+    const y = 6 + Math.cos(i*1.7)*8 + 10;
+    d += `<circle cx="${x}" cy="${y}" r="1.8" fill="rgba(255,255,255,${0.3+density*0.4})"/>`;
+  }
+  const bg = `rgba(${Math.round(10+density*60)},${Math.round(20+density*30)},${Math.round(40+density*20)},0.7)`;
+  return `<svg class="cc-icon" viewBox="0 0 36 28">
+    <rect x="3" y="3" width="30" height="22" rx="3" fill="${bg}" stroke="rgba(0,201,167,${0.2+density*0.4})" stroke-width="1"/>
+    ${d}
+  </svg>`;
+}
+
+function selectConc(c) {
+  S.conc = c;
+  document.querySelectorAll('.conc-card').forEach(el=>el.classList.remove('sel'));
+  const el = document.getElementById('cc-'+c);
+  if(el) el.classList.add('sel');
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  ['btnRecord','btnSweep','btnFindISP'].forEach(id=>document.getElementById(id).disabled=false);
+  compute(); updateBadge(); updateEdu();
+}
+
+function setMode(m) {
+  appMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.className='mode-tab'+(i===m?' '+MODES[m].color:''));
+  document.getElementById('ftMode').textContent=MODES[m].name.split(' ')[0];
+  S.conc=null; S.dataPoints=[]; S.result=null; S.waterParticles=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  ['btnRecord','btnSweep','btnFindISP','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); drawGraph(); updateEdu();
+  toast(MODES[m].tissue+' | ISP ≈ '+MODES[m].isp.toFixed(2)+' M','info');
+}
+
+// ═══════════════════════════════════════════
+//  COMPUTE
+// ═══════════════════════════════════════════
+function compute() {
+  if(S.conc===null) return;
+  const res = calcOsmosis(S.conc, appMode);
+  S.result = res;
+
+  const pct = res.pctChange;
+  const pctCls = pct>0.5?'rv big gain':pct<-0.5?'rv big loss':'rv big iso';
+  const deltaCls = res.deltaMass>0.05?'rv big gain':res.deltaMass<-0.05?'rv big loss':'rv big iso';
+  const stCls = res.state==='ISOTONIC'?'rv iso':res.state.includes('TURGID')||res.state==='GAINING'?'rv gain':'rv loss';
+
+  document.getElementById('rdConc').textContent = S.conc.toFixed(1)+' M';
+  document.getElementById('rdInitMass').textContent = res.initMass.toFixed(2)+' g';
+  document.getElementById('rdFinalMass').textContent = res.finalMass.toFixed(2)+' g';
+  document.getElementById('rdDelta').textContent = (res.deltaMass>=0?'+':'')+res.deltaMass.toFixed(3)+' g';
+  document.getElementById('rdDelta').className = deltaCls;
+  document.getElementById('rdPct').textContent = (pct>=0?'+':'')+pct.toFixed(2)+'%';
+  document.getElementById('rdPct').className = pctCls;
+  document.getElementById('rdDir').textContent = res.dir;
+  document.getElementById('rdDir').className = res.dir==='EQUILIBRIUM'?'rv iso':res.dir==='WATER ENTERS'?'rv gain':'rv loss';
+  document.getElementById('rdState').textContent = res.state;
+  document.getElementById('rdState').className = stCls;
+  document.getElementById('rdISP').textContent = '≈ '+MODES[appMode].isp.toFixed(2)+' M';
+  document.getElementById('rdPsi').textContent = res.Psi_ext.toFixed(1)+' kPa (ext)';
+  document.getElementById('ftConc').textContent = S.conc.toFixed(1)+' M';
+  document.getElementById('ftPct').textContent = (pct>=0?'+':'')+pct.toFixed(1)+'%';
+  document.getElementById('ftState').textContent = res.state;
+  spawnWater(pct);
+}
+
+function spawnWater(pct) {
+  const speed = Math.abs(pct) / 15;
+  const dir = pct > 0 ? 'in' : pct < 0 ? 'out' : 'none';
+  S.waterParticles = S.waterParticles.slice(0, Math.round(Math.abs(pct)*0.6)+2);
+  while(S.waterParticles.length < Math.min(20, Math.round(Math.abs(pct)*0.7)+1)){
+    S.waterParticles.push(newWaterParticle(dir));
+  }
+  S.waterDir = dir;
+}
+
+function newWaterParticle(dir) {
+  return { dir, t: Math.random(), speed: 0.003 + Math.random()*0.004, r: 2+Math.random()*2.5 };
+}
+
+// ═══════════════════════════════════════════
+//  RECORD / SWEEP / ISP
+// ═══════════════════════════════════════════
+function recordPoint() {
+  if(S.conc===null){toast('Select a concentration first!');return;}
+  const res = calcOsmosis(S.conc, appMode);
+  const pt = { conc:S.conc, init:res.initMass, final:res.finalMass, pct:res.pctChange, state:res.state };
+  S.dataPoints.push(pt);
+  S.dataPoints.sort((a,b)=>a.conc-b.conc);
+  addDataRow(pt);
+  document.getElementById('rdPoints').textContent = S.dataPoints.length;
+  if(S.dataPoints.length>=3) document.getElementById('btnVerify').disabled=false;
+  drawGraph(); updateEdu();
+  toast('✓ Recorded: '+S.conc.toFixed(1)+'M → '+(res.pctChange>=0?'+':'')+res.pctChange.toFixed(2)+'%','good');
+}
+
+function addDataRow(d) {
+  const el = document.getElementById('dataTable');
+  const row = document.createElement('div');
+  row.className = 'data-row';
+  const cls = d.pct>0.5?'data-cell gain':d.pct<-0.5?'data-cell loss':'data-cell iso';
+  row.innerHTML=`<div class="data-cell">${d.conc.toFixed(1)}</div>
+    <div class="data-cell">${d.init.toFixed(2)}</div>
+    <div class="data-cell">${d.final.toFixed(2)}</div>
+    <div class="${cls}">${(d.pct>=0?'+':'')+d.pct.toFixed(2)}</div>`;
+  el.appendChild(row);
+  el.scrollTop = el.scrollHeight;
+}
+
+function autoSweep() {
+  if(S.sweeping) return;
+  S.sweeping=true; S.dataPoints=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  let i=0;
+  toast('Auto-sweeping concentrations...','info');
+  const iv=setInterval(()=>{
+    if(i>=CONCENTRATIONS.length){
+      clearInterval(iv); S.sweeping=false;
+      document.getElementById('btnVerify').disabled=false;
+      drawGraph(); findISP();
+      toast('✓ Sweep done — '+S.dataPoints.length+' points','good'); return;
+    }
+    selectConc(CONCENTRATIONS[i]);
+    recordPoint();
+    i++;
+  }, 280);
+}
+
+function findISP() {
+  if(S.dataPoints.length<3){toast('Need at least 3 data points to estimate ISP!');return;}
+  // Find the concentration where % change crosses zero (linear interpolation)
+  const pts = [...S.dataPoints].sort((a,b)=>a.conc-b.conc);
+  let ispEst = null;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1];
+    if((a.pct>=0&&b.pct<=0)||(a.pct<=0&&b.pct>=0)){
+      // Linear interpolation
+      ispEst = a.conc + (b.conc-a.conc)*(-a.pct)/(b.pct-a.pct);
+      break;
+    }
+  }
+  if(ispEst!==null){
+    document.getElementById('rdISP').textContent='≈ '+ispEst.toFixed(3)+' M';
+    document.getElementById('ftISP').textContent=ispEst.toFixed(3)+' M';
+    toast('✓ Estimated ISP = '+ispEst.toFixed(3)+' M (actual ≈ '+MODES[appMode].isp.toFixed(2)+' M)','good');
+  } else {
+    toast('Cannot find ISP — range may not cross zero. Try wider concentrations.');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  VERIFY
+// ═══════════════════════════════════════════
+function verifyOsmosis() {
+  if(S.dataPoints.length<3){toast('Need at least 3 data points!');return;}
+  const m=MODES[appMode];
+  const pts=[...S.dataPoints].sort((a,b)=>a.conc-b.conc);
+  let tableStr='';
+  pts.forEach(p=>{
+    tableStr+=`  ${p.conc.toFixed(1)}M → init:${p.init.toFixed(2)}g final:${p.final.toFixed(2)}g  Δ:${p.pct>=0?'+':''}${p.pct.toFixed(2)}%\n`;
+  });
+  let ispEst='—';
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i],b=pts[i+1];
+    if((a.pct>=0&&b.pct<=0)||(a.pct<=0&&b.pct>=0)){
+      ispEst=(a.conc+(b.conc-a.conc)*(-a.pct)/(b.pct-a.pct)).toFixed(3);break;
+    }
+  }
+  const maxGain=Math.max(...pts.map(p=>p.pct));
+  const maxLoss=Math.min(...pts.map(p=>p.pct));
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+
+  document.getElementById('resTitle').textContent='✓ OSMOSIS RESULTS: '+m.name;
+  document.getElementById('resBody').innerHTML=`
+    <p>Tissue: <b>${m.tissue}</b></p>
+    <div class="res-big">Osmosis: Water moves from high Ψ → low Ψ</div>
+    <div class="res-formula">${tableStr}</div>
+    <p>Estimated ISP: <b>${ispEst} M</b> &nbsp;|&nbsp; Accepted: <b>${m.isp.toFixed(2)} M</b></p>
+    <p>Max gain: <b>+${maxGain.toFixed(2)}%</b> at ${pts[0]?.conc.toFixed(1)}M  |  Max loss: <b>${maxLoss.toFixed(2)}%</b></p>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;color:var(--teal)">
+      ✓ As external concentration increases, % mass change decreases.<br>
+      ✓ Below ISP: hypotonic solution → cell gains water (turgid).<br>
+      ✓ Above ISP: hypertonic solution → cell loses water (flaccid/plasmolysed).
+    </p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ═══════════════════════════════════════════
+//  CANVAS
+// ═══════════════════════════════════════════
+const cvs = document.getElementById('labCanvas');
+const ctx = cvs.getContext('2d');
+let raf = null;
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();});
+resizeCvs();
+
+function drawScene(ts) {
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H*0.4,20,W/2,H*0.4,W*0.8);
+  bg.addColorStop(0,'#07101a');bg.addColorStop(1,'#060a0d');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,50,60,0.18)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const m=MODES[appMode];
+  const res=S.result;
+  const pct=res?res.pctChange:0;
+
+  if(appMode===0||appMode===3) { ctx.save();drawPotatoScene(ctx,W,H,pct,m);ctx.restore(); }
+  else if(appMode===1)         { ctx.save();drawViskingScene(ctx,W,H,pct);ctx.restore(); }
+  else if(appMode===2)         { ctx.save();drawCellScene(ctx,W,H,pct,m,false);ctx.restore(); }
+  else if(appMode===4)         { ctx.save();drawCellScene(ctx,W,H,pct,m,true);ctx.restore(); }
+
+  // Water movement arrows
+  animateWaterArrows(ctx,W,H,pct,ts);
+
+  // Bottom label
+  ctx.fillStyle='rgba(0,201,167,0.22)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('Osmosis: water moves from high Ψ to low Ψ  //  '+m.name,W/2,H*0.97);
+
+  raf=requestAnimationFrame(drawScene);
+}
+
+// ── POTATO SCENE ────────────────────────────
+function drawPotatoScene(ctx,W,H,pct,m) {
+  const bx=W*0.15, by=H*0.14, bw=W*0.70, bh=H*0.75;
+
+  // Draw 5 beakers side by side
+  const nBeakers=5;
+  const bkW=(bw-40)/(nBeakers+0.5);
+  const selConcs=[0.0,0.2,MODES[appMode].isp,0.6,1.0];
+
+  selConcs.forEach((c,i)=>{
+    const bkx=bx+20+i*(bkW+8);
+    const bky=by+30;
+    const bkh=bh*0.7;
+    const preview=calcOsmosis(c,appMode);
+    const isSelected=S.conc!==null&&Math.abs(S.conc-c)<0.05;
+
+    // Solution colour — more concentrated = darker/more saturated
+    const conc01=c/1.0;
+    const solCol=`rgba(${Math.round(10+conc01*40)},${Math.round(25+conc01*15)},${Math.round(60+conc01*20)},${0.35+conc01*0.25})`;
+
+    // Beaker
+    ctx.strokeStyle=isSelected?'rgba(0,201,167,0.7)':'rgba(100,160,200,0.3)';
+    ctx.lineWidth=isSelected?2:1;
+    ctx.beginPath();ctx.moveTo(bkx,bky);ctx.lineTo(bkx,bky+bkh);
+    ctx.lineTo(bkx+bkW,bky+bkh);ctx.lineTo(bkx+bkW,bky);ctx.stroke();
+    ctx.fillStyle=solCol; ctx.fillRect(bkx+1,bky+2,bkW-2,bkh-3);
+
+    // Potato strip — size changes with pct change
+    const stripH=bkh*0.55;
+    const origW=bkW*0.32;
+    const scale=1+preview.pctChange/100;
+    const stripW=origW*Math.sqrt(Math.abs(scale))*(scale>0?1:1);
+    const stripActW=Math.max(origW*0.6, origW*scale);
+    const stripX=bkx+(bkW-stripActW)/2;
+    const stripY=bky+bkh*0.18;
+    const tc=m.col;
+    ctx.save();
+    if(isSelected){ctx.shadowBlur=14;ctx.shadowColor='rgba(0,201,167,0.5)';}
+    ctx.fillStyle=`rgba(${tc[0]},${tc[1]},${tc[2]},0.85)`;
+    rrect(ctx,stripX,stripY,Math.max(6,stripActW),stripH,4,true,false);
+    ctx.strokeStyle=`rgba(${tc[0]+30},${tc[1]+30},${tc[2]+30},0.6)`;ctx.lineWidth=1;
+    rrect(ctx,stripX,stripY,Math.max(6,stripActW),stripH,4,false,true);
+    ctx.restore();
+
+    // Label
+    const labelPct=preview.pctChange;
+    ctx.fillStyle=isSelected?'rgba(0,201,167,0.9)':'rgba(150,190,210,0.5)';
+    ctx.font='bold 8px \'Share Tech Mono\''; ctx.textAlign='center';
+    ctx.fillText(c.toFixed(1)+'M',bkx+bkW/2,bky+bkh+14);
+    const pctLbl=(labelPct>=0?'+':'')+labelPct.toFixed(1)+'%';
+    const pctCol=labelPct>0.5?'rgba(0,201,167,0.75)':labelPct<-0.5?'rgba(255,51,85,0.75)':'rgba(255,187,0,0.75)';
+    ctx.fillStyle=pctCol; ctx.font='7px \'Share Tech Mono\'';
+    ctx.fillText(pctLbl,bkx+bkW/2,bky+bkh+24);
+  });
+
+  // Title
+  ctx.fillStyle='rgba(0,201,167,0.45)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(MODES[appMode].tissue+' strips in sucrose solutions of increasing concentration',W/2,by+15);
+}
+
+// ── VISKING TUBE SCENE ─────────────────────
+function drawViskingScene(ctx,W,H,pct) {
+  const cx=W/2, cy=H*0.45;
+  const tubeW=80, tubeH=200;
+
+  // Outer beaker (sucrose solution)
+  const beakerConc=S.conc||0;
+  const solAlpha=0.15+beakerConc*0.15;
+  ctx.fillStyle=`rgba(20,35,70,${solAlpha})`;
+  rrect(ctx,cx-130,cy-130,260,230,6,true,false);
+  ctx.strokeStyle='rgba(100,160,220,0.35)';ctx.lineWidth=1.5;
+  rrect(ctx,cx-130,cy-130,260,230,6,false,true);
+  ctx.fillStyle='rgba(0,201,167,0.3)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('Sucrose solution: '+(S.conc||'—')+'M',cx,cy+115);
+
+  // Visking tube (semi-permeable membrane) — swells or shrinks
+  const scale=1+pct/80;
+  const tw=tubeW*Math.max(0.6,scale);
+  const th=tubeH;
+  ctx.save();
+  ctx.shadowBlur=12; ctx.shadowColor='rgba(0,201,167,0.25)';
+  const tubeGrad=ctx.createLinearGradient(cx-tw/2,cy-th/2,cx+tw/2,cy-th/2);
+  tubeGrad.addColorStop(0,'rgba(180,230,210,0.18)');
+  tubeGrad.addColorStop(0.5,'rgba(220,240,235,0.12)');
+  tubeGrad.addColorStop(1,'rgba(180,230,210,0.18)');
+  ctx.fillStyle=tubeGrad;
+  rrect(ctx,cx-tw/2,cy-th/2,tw,th,tw/2,true,false);
+  ctx.strokeStyle='rgba(0,201,167,0.55)'; ctx.lineWidth=1.5;
+  rrect(ctx,cx-tw/2,cy-th/2,tw,th,tw/2,false,true);
+  ctx.restore();
+
+  // Sucrose molecules inside tube (fixed — don't pass)
+  for(let i=0;i<8;i++){
+    const mx=cx-tw/3+Math.cos(i*0.9)*tw*0.25;
+    const my=cy-th/3+Math.sin(i*1.3)*th*0.3;
+    ctx.beginPath();ctx.arc(mx,my,4,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,200,80,0.5)'; ctx.fill();
+  }
+
+  // Labels
+  ctx.fillStyle='rgba(255,200,80,0.55)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('Sucrose (cannot cross)',cx-tw/2-95,cy);
+  ctx.fillStyle='rgba(100,200,255,0.55)'; ctx.textAlign='right';
+  ctx.fillText('Water molecules (can cross)',cx-tw/2+5,cy-th/2-8);
+
+  // State label
+  ctx.fillStyle=pct>1?'rgba(0,201,167,0.7)':pct<-1?'rgba(255,51,85,0.7)':'rgba(255,187,0,0.7)';
+  ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(pct>1?'SWELLING (water entering)':pct<-1?'SHRINKING (water leaving)':'EQUILIBRIUM',cx,cy-th/2-20);
+
+  // Semi-perm membrane annotation
+  ctx.strokeStyle='rgba(0,201,167,0.3)'; ctx.lineWidth=0.8; ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(cx+tw/2,cy); ctx.lineTo(cx+tw/2+60,cy);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,201,167,0.4)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('Partially permeable',cx+tw/2+5,cy-4);
+  ctx.fillText('membrane',cx+tw/2+5,cy+7);
+}
+
+// ── CELL DIAGRAM (modes 2 & 4) ─────────────
+function drawCellScene(ctx,W,H,pct,m,plasmolysis) {
+  const cx=W/2, cy=H*0.44;
+  const cellR=120;
+
+  // Cell wall (rigid — doesn't change size)
+  ctx.strokeStyle='rgba(180,140,60,0.55)'; ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(cx,cy,cellR,0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle='rgba(180,140,60,0.06)'; ctx.fill();
+
+  // Vacuole & cytoplasm — scale with pct
+  const vacScale = plasmolysis ? Math.max(0.2, 1+pct/60) : Math.max(0.5, 1+pct/60);
+  const vacR = cellR*0.52*vacScale;
+  const memOffset = plasmolysis && pct < -5 ? Math.min(cellR*0.18, Math.abs(pct)*1.5) : 0;
+
+  // Cell membrane (can pull away in plasmolysis)
+  const memR = cellR*0.92 - memOffset;
+  ctx.save();
+  if(pct>5){ctx.shadowBlur=14;ctx.shadowColor=`rgba(${m.col[0]},${m.col[1]},${m.col[2]},0.4)`;}
+  ctx.strokeStyle=`rgba(${m.col[0]},${m.col[1]},${m.col[2]},0.65)`; ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx,cy,memR,0,Math.PI*2);ctx.stroke();
+  ctx.restore();
+
+  // Cytoplasm
+  const cytoGrad=ctx.createRadialGradient(cx,cy,vacR,cx,cy,memR);
+  cytoGrad.addColorStop(0,`rgba(${m.col[0]},${m.col[1]},${m.col[2]},0.08)`);
+  cytoGrad.addColorStop(1,`rgba(${m.col[0]},${m.col[1]},${m.col[2]},0.18)`);
+  ctx.beginPath();ctx.arc(cx,cy,memR,0,Math.PI*2);
+  ctx.fillStyle=cytoGrad; ctx.fill();
+
+  // Vacuole
+  const vacGrad=ctx.createRadialGradient(cx,cy,2,cx,cy,vacR);
+  vacGrad.addColorStop(0,'rgba(0,180,220,0.35)');
+  vacGrad.addColorStop(1,'rgba(0,120,160,0.2)');
+  ctx.beginPath();ctx.arc(cx,cy,Math.max(4,vacR),0,Math.PI*2);
+  ctx.fillStyle=vacGrad; ctx.fill();
+  ctx.strokeStyle='rgba(0,180,220,0.4)'; ctx.lineWidth=1;ctx.stroke();
+
+  // Plasmolysis gap annotation
+  if(plasmolysis && memOffset>5){
+    ctx.strokeStyle='rgba(255,51,85,0.35)'; ctx.lineWidth=0.8; ctx.setLineDash([3,4]);
+    ctx.beginPath();ctx.arc(cx,cy,cellR*0.92,0,Math.PI*2);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,51,85,0.55)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('PLASMOLYSIS GAP',cx,cy-cellR*0.9+4);
+  }
+
+  // Nucleus
+  ctx.beginPath();ctx.arc(cx+20,cy-15,18,0,Math.PI*2);
+  ctx.fillStyle='rgba(160,100,200,0.2)'; ctx.fill();
+  ctx.strokeStyle='rgba(160,100,200,0.4)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='rgba(160,100,200,0.5)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('N',cx+20,cy-12);
+
+  // Chloroplasts (small green ovals)
+  [[cx-55,cy-60],[cx+50,cy-55],[cx-60,cy+40],[cx+55,cy+45],[cx-30,cy+70]].forEach(([gx,gy])=>{
+    ctx.beginPath();ctx.ellipse(gx,gy,10,6,Math.random()*0.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(50,150,60,0.45)';ctx.fill();
+    ctx.strokeStyle='rgba(80,180,80,0.4)';ctx.lineWidth=0.8;ctx.stroke();
+  });
+
+  // Labels
+  const stateText = pct>8?'TURGID — cell wall prevents bursting':
+                    pct>1?'GAINING WATER — becoming turgid':
+                    pct<-15&&plasmolysis?'PLASMOLYSED — membrane pulls from wall':
+                    pct<-3?'LOSING WATER — becoming flaccid':'ISOTONIC — no net movement';
+  const stCol=pct>1?'rgba(0,201,167,0.75)':pct<-3?'rgba(255,51,85,0.75)':'rgba(255,187,0,0.75)';
+  ctx.fillStyle=stCol; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(stateText,cx,cy+cellR+22);
+
+  // Wall label
+  ctx.fillStyle='rgba(180,140,60,0.5)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='right';
+  ctx.fillText('Cell wall (rigid)',cx-cellR-4,cy-cellR*0.3);
+  ctx.fillStyle=`rgba(${m.col[0]},${m.col[1]},${m.col[2]},0.4)`; ctx.textAlign='left';
+  ctx.fillText('Cell membrane',cx+memR+4,cy-5);
+  ctx.fillStyle='rgba(0,180,220,0.5)'; ctx.font="7px 'Share Tech Mono'";
+  ctx.fillText('Vacuole',cx-vacR*0.3,cy+4);
+  ctx.font="9px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,201,167,0.35)'; ctx.textAlign='center';
+  ctx.fillText('Cell Wall keeps plant rigid',cx,cy+cellR+38);
+  ctx.fillText('Turgor pressure supports leaves & stems',cx,cy+cellR+50);
+}
+
+// ── WATER ARROWS ────────────────────────────
+function animateWaterArrows(ctx,W,H,pct,ts) {
+  if(!S.result||Math.abs(pct)<0.5) return;
+  const dir=pct>0?'in':'out';
+  const speed=Math.min(0.008,Math.abs(pct)/500+0.002);
+  const cx=W/2, cy=H*(appMode<=1?0.44:0.44);
+  const r1=appMode===1?40:55, r2=appMode===1?80:115;
+
+  S.waterParticles.forEach(p=>{
+    p.t=(p.t+speed)%1;
+    const angle=Math.PI*2*p.t+p.speed*ts*0.001;
+    const r=dir==='in'?r2-p.t*(r2-r1):r1+p.t*(r2-r1);
+    const x=cx+Math.cos(angle)*r;
+    const y=cy+Math.sin(angle)*r;
+    ctx.save();
+    ctx.shadowBlur=6; ctx.shadowColor='rgba(100,200,255,0.6)';
+    ctx.beginPath();ctx.arc(x,y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(100,200,255,${0.5*Math.min(1,1-Math.abs(p.t-0.5)*1.5+0.5)})`;
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Arrow label
+  const arrowX=W*0.75, arrowY=H*0.30;
+  ctx.fillStyle=dir==='in'?'rgba(0,201,167,0.6)':'rgba(255,51,85,0.6)';
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(dir==='in'?'H₂O →→ ENTERS':'H₂O ←← LEAVES',arrowX,arrowY);
+  ctx.font="8px 'Share Tech Mono'"; ctx.fillStyle='rgba(150,190,220,0.5)';
+  ctx.fillText('Net water movement',arrowX,arrowY+13);
+  ctx.fillText('by osmosis',arrowX,arrowY+24);
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  GRAPH
+// ═══════════════════════════════════════════
+function drawGraph() {
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width, H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(5,10,14,0.95)'; gx.fillRect(0,0,W,H);
+  const PAD={l:38,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r, gH=H-PAD.t-PAD.b;
+
+  // Axes
+  gx.strokeStyle='rgba(0,201,167,0.3)'; gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+  gx.fillStyle='rgba(0,201,167,0.45)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('Sucrose Concentration (mol/L)',PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText('% Change in Mass',0,0);gx.restore();
+
+  // Zero line
+  const zeroY = PAD.t+gH/2;
+  gx.strokeStyle='rgba(255,187,0,0.25)'; gx.lineWidth=0.8; gx.setLineDash([4,5]);
+  gx.beginPath();gx.moveTo(PAD.l,zeroY);gx.lineTo(PAD.l+gW,zeroY);gx.stroke();
+  gx.setLineDash([]);
+  gx.fillStyle='rgba(255,187,0,0.4)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+  gx.fillText('0%',PAD.l-2,zeroY+3);
+
+  if(S.dataPoints.length===0){
+    gx.fillStyle='rgba(0,201,167,0.15)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Record data points to plot graph',W/2,H/2);
+    return;
+  }
+
+  const xMax=1.25, yMax=16, yMin=-24;
+  const toX=v=>PAD.l+(v/xMax)*gW;
+  const toY=v=>PAD.t+gH-(v-yMin)/(yMax-yMin)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(0,50,60,0.4)'; gx.lineWidth=0.5;
+  for(let i=0;i<=5;i++){
+    const lx=PAD.l+gW*i/5; gx.beginPath();gx.moveTo(lx,PAD.t);gx.lineTo(lx,PAD.t+gH);gx.stroke();
+    gx.fillStyle='rgba(0,201,167,0.3)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText((xMax*i/5).toFixed(1),lx,PAD.t+gH+12);
+  }
+  [15,10,5,0,-5,-10,-15,-20].forEach(v=>{
+    const y=toY(v); gx.beginPath();gx.moveTo(PAD.l,y);gx.lineTo(PAD.l+gW,y);gx.stroke();
+    gx.fillStyle='rgba(0,201,167,0.3)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+    gx.fillText(v+'%',PAD.l-2,y+3);
+  });
+
+  // Theoretical curve
+  gx.strokeStyle='rgba(255,107,53,0.2)'; gx.lineWidth=1; gx.setLineDash([3,5]);
+  gx.beginPath();
+  for(let i=0;i<=50;i++){
+    const xv=xMax*i/50;
+    const res=calcOsmosis(xv,appMode);
+    i===0?gx.moveTo(toX(xv),toY(res.pctChange)):gx.lineTo(toX(xv),toY(res.pctChange));
+  }
+  gx.stroke(); gx.setLineDash([]);
+
+  // Data line + points
+  gx.strokeStyle='rgba(0,201,167,0.5)'; gx.lineWidth=1.8;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{
+    i===0?gx.moveTo(toX(p.conc),toY(p.pct)):gx.lineTo(toX(p.conc),toY(p.pct));
+  });
+  gx.stroke();
+  S.dataPoints.forEach(p=>{
+    const col=p.pct>0.5?'rgba(0,201,167,0.9)':p.pct<-0.5?'rgba(255,51,85,0.9)':'rgba(255,187,0,0.9)';
+    gx.save();gx.shadowBlur=6;gx.shadowColor=col;
+    gx.beginPath();gx.arc(toX(p.conc),toY(p.pct),4,0,Math.PI*2);
+    gx.fillStyle=col;gx.fill();gx.restore();
+  });
+
+  // ISP marker
+  const isp=MODES[appMode].isp;
+  gx.strokeStyle='rgba(255,187,0,0.4)'; gx.lineWidth=1; gx.setLineDash([3,4]);
+  gx.beginPath();gx.moveTo(toX(isp),PAD.t);gx.lineTo(toX(isp),PAD.t+gH);gx.stroke();
+  gx.setLineDash([]);
+  gx.fillStyle='rgba(255,187,0,0.55)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('ISP≈'+isp+'M',toX(isp),PAD.t+8);
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='osmosis-graph.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ═══════════════════════════════════════════
+//  EDUCATION
+// ═══════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  const m=MODES[appMode];
+  let h=`<b>Osmosis Definition:</b>
+    <span class="eq">Movement of water molecules from a region</span>
+    <span class="eq">of high water potential to low water potential</span>
+    <span class="eq">across a partially permeable membrane</span>
+    <br><b>Water Potential (Ψ):</b>
+    <span class="eq">Ψ = Ψs + Ψp</span>
+    <span class="eq">Ψs = solute potential (always negative)</span>
+    <span class="eq">Ψp = pressure potential (positive in turgid cell)</span>
+    <span class="eq">Pure water: Ψ = 0 kPa</span>`;
+
+  if(appMode===0||appMode===3){
+    h+=`<br><b>Potato Core Practical:</b>
+      <span class="eq">% mass change = (final-initial)/initial × 100</span>
+      <span class="eq">ISP ≈ ${m.isp.toFixed(2)}M (where % change = 0)</span>
+      <span class="eq">Below ISP: hypotonic → water enters → mass increases</span>
+      <span class="eq">Above ISP: hypertonic → water leaves → mass decreases</span>`;
+  }
+  if(appMode===1){
+    h+=`<br><b>Visking Tube (dialysis tubing):</b>
+      <span class="eq">Model of partially permeable membrane</span>
+      <span class="eq">Water passes through freely</span>
+      <span class="eq">Large sucrose molecules cannot pass</span>
+      <span class="eq">Tube swells in hypotonic solution</span>`;
+  }
+  if(appMode===2||appMode===4){
+    h+=`<br><b>Plant Cell Water Relations:</b>
+      <span class="eq">Turgid: full vacuole, Ψp high, firm</span>
+      <span class="eq">Flaccid: water lost, Ψp=0, limp</span>
+      <span class="eq">Plasmolysed: membrane pulls from wall</span>
+      <span class="eq">Incipient plasmolysis: Ψp just = 0</span>`;
+  }
+  h+=`<br><b>Hypotonic vs Hypertonic:</b>
+    <span class="eq">Hypotonic: external [solute] < internal</span>
+    <span class="eq">→ water enters cell (osmosis in)</span>
+    <span class="eq">Hypertonic: external [solute] > internal</span>
+    <span class="eq">→ water leaves cell (osmosis out)</span>`;
+  if(S.result){
+    h+=`<br><b>Current reading:</b>
+      <span class="eq">Ext: ${S.conc?.toFixed(1)}M | ISP: ${m.isp.toFixed(2)}M</span>
+      <span class="eq">% change: ${S.result.pctChange>=0?'+':''}${S.result.pctChange.toFixed(2)}%</span>
+      <span class="eq">State: ${S.result.state}</span>`;
+  }
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════════════════════
+//  BADGE & UTILS
+// ═══════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.result){msg='SELECT A CONCENTRATION';color='var(--text-dim)';}
+  else if(S.result.state==='ISOTONIC'){msg='ISOTONIC — NO NET MOVEMENT';color='var(--warning)';}
+  else if(S.result.pctChange>5){msg='HYPOTONIC — WATER ENTERING';color='var(--teal)';}
+  else if(S.result.pctChange>0){msg='SLIGHTLY HYPOTONIC';color='var(--teal)';}
+  else if(S.result.state==='PLASMOLYSED'){msg='⚠ PLASMOLYSIS OCCURRING';color='var(--danger)';}
+  else{msg='HYPERTONIC — WATER LEAVING';color='var(--danger)';}
+  sb.textContent=msg;sb.style.borderColor=color;sb.style.color=color;
+}
+
+function resetAll(){
+  clearInterval(S.timerID);
+  if(raf) cancelAnimationFrame(raf);
+  S={conc:null,initMass:5.0,incubTime:30,temp:25,dataPoints:[],result:null,
+    timerID:null,startTime:null,eduMode:S.eduMode,sweeping:false,waterParticles:[]};
+  document.getElementById('slMass').value=5;document.getElementById('vMass').textContent='5.00';
+  document.getElementById('slTime').value=30;document.getElementById('vTime').textContent=30;
+  document.getElementById('slTemp').value=25;document.getElementById('vTemp').textContent=25;
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('statusBadge').textContent='SELECT A CONCENTRATION';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['rdConc','rdInitMass','rdFinalMass','rdDelta','rdPct','rdDir','rdState','rdISP','rdPsi'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  ['ftConc','ftPct','ftState'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('ftISP').textContent='— M';
+  ['btnRecord','btnSweep','btnFindISP','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); drawGraph(); updateEdu();
+  raf=requestAnimationFrame(drawScene);
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildShelf(); drawGraph();
+raf=requestAnimationFrame(drawScene);
+</script>
+</body>
+</html>

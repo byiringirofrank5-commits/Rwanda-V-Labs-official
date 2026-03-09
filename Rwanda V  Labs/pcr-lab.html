@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCR Lab - Gene Amplification</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--success:#39ff14;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;background:linear-gradient(90deg,#0a0510,#0f0a18,#0a0510);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.4);}
+  .main{display:grid;grid-template-columns:300px 1fr 280px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;padding:15px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--accent);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--border);font-weight:bold;text-transform:uppercase;}
+  .section{margin-bottom:15px;background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:12px;}
+  .label{font-size:9px;color:var(--text-dim);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase;}
+  input[type="text"], input[type="number"], select{
+    width:100%;padding:8px;background:rgba(0,0,0,0.3);border:1px solid var(--border);color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:10px;border-radius:4px;margin-bottom:8px;
+  }
+  input:focus, select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 10px rgba(0,212,255,0.3);}
+  .btn{width:100%;padding:10px;margin-bottom:8px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:4px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;transition:all 0.2s;text-transform:uppercase;font-weight:bold;}
+  .btn:hover:not(:disabled){background:rgba(0,212,255,0.15);box-shadow:0 0 12px rgba(0,212,255,0.3);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+  .btn.start{border-color:var(--success);color:var(--success);}
+  .btn.start:hover:not(:disabled){background:rgba(57,255,20,0.15);box-shadow:0 0 12px rgba(57,255,20,0.3);}
+  .readout{display:flex;justify-content:space-between;padding:8px;background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:3px;margin-bottom:6px;font-size:9px;}
+  .readout-key{color:var(--text-dim);}
+  .readout-val{color:var(--accent);font-weight:bold;font-family:'Share Tech Mono',monospace;}
+  .readout-val.good{color:var(--success);}
+  .readout-val.bad{color:var(--danger);}
+  .readout-val.warn{color:var(--warning);}
+  .canvas-area{background:linear-gradient(135deg,#0a0510 0%,#0f0510 100%);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+  canvas{display:block;width:100%;height:100%;}
+  .info{background:rgba(0,212,255,0.05);border-left:3px solid var(--accent);padding:10px;margin-bottom:10px;font-size:9px;line-height:1.6;border-radius:3px;}
+  .info b{color:var(--accent);}
+  .step-indicator{display:flex;gap:4px;margin-bottom:10px;}
+  .step{width:100%;height:6px;background:rgba(0,212,255,0.2);border-radius:3px;border:1px solid var(--border);}
+  .step.active{background:var(--accent);box-shadow:0 0 8px rgba(0,212,255,0.6);}
+  .step.done{background:var(--success);}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 PCR LAB // DNA AMPLIFICATION v1.0</h1>
+</header>
+
+<div class="main">
+  <!-- LEFT: SETUP & CONTROLS -->
+  <div class="panel">
+    <div class="ptitle">SAMPLE SETUP</div>
+    
+    <div class="section">
+      <div class="label">Target Gene</div>
+      <select id="targetGene" onchange="updateTarget()">
+        <option value="covid">COVID-19 (N gene)</option>
+        <option value="yfp">GFP (Green protein)</option>
+        <option value="insulin">Insulin gene</option>
+        <option value="beta">β-globin</option>
+      </select>
+    </div>
+
+    <div class="section">
+      <div class="label">Template DNA</div>
+      <select id="templateType" onchange="updateTemplate()">
+        <option value="good">Pure genomic DNA</option>
+        <option value="degraded">Degraded DNA</option>
+        <option value="contaminated">Contaminated sample</option>
+      </select>
+      <div class="readout">
+        <span class="readout-key">Quality</span>
+        <span class="readout-val" id="templateQuality">Good</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">Forward Primer</div>
+      <input type="text" id="primerF" value="TGCGGTGTGTAAACCCCTA" placeholder="5' - 3'">
+      <div class="label">Reverse Primer</div>
+      <input type="text" id="primerR" value="CTAGGCTGACCCCGTAATAA" placeholder="5' - 3'">
+      <div class="readout">
+        <span class="readout-key">Expected Size</span>
+        <span class="readout-val" id="productSize">~500 bp</span>
+      </div>
+    </div>
+
+    <div class="ptitle">PCR REAGENTS</div>
+
+    <div class="section">
+      <div class="label">Master Mix Components</div>
+      <div class="readout">
+        <span class="readout-key">Taq Polymerase</span>
+        <span class="readout-val good">✓ Added</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">dNTPs (200μM)</span>
+        <span class="readout-val good">✓ Added</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">10x Buffer</span>
+        <span class="readout-val good">✓ Added</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Mg²⁺ (25mM)</span>
+        <span class="readout-val" id="mgStatus">✓ 2.5μL</span>
+      </div>
+    </div>
+
+    <div class="ptitle">PCR CONDITIONS</div>
+
+    <div class="section">
+      <div class="label">Annealing Temp (°C)</div>
+      <input type="number" id="tempAnneal" value="55" min="40" max="72" onchange="validateTemp()">
+      
+      <div class="label">Cycles</div>
+      <input type="number" id="cycles" value="30" min="20" max="40">
+      
+      <div class="label">Extension Time (s/kb)</div>
+      <input type="number" id="extTime" value="60" min="30" max="120">
+    </div>
+
+    <div class="step-indicator" id="stepIndicator">
+      <div class="step active"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+    </div>
+
+    <button class="btn start" id="btnStart" onclick="startPCR()">▶ START PCR CYCLE</button>
+    <button class="btn" onclick="resetLab()">↺ RESET</button>
+
+    <div class="info">
+      <b>PCR STEPS:</b><br>
+      1. Mix reagents & template<br>
+      2. Initial denaturation 94°C<br>
+      3. Denature, Anneal, Extend (30x)<br>
+      4. Final extension 72°C<br>
+      5. Product accumulates
+    </div>
+  </div>
+
+  <!-- CENTER: VISUALIZATION -->
+  <div class="canvas-area">
+    <canvas id="mainCanvas"></canvas>
+  </div>
+
+  <!-- RIGHT: MONITORING -->
+  <div class="panel">
+    <div class="ptitle">REAL-TIME MONITORING</div>
+
+    <div class="section">
+      <div class="label">Cycle Progress</div>
+      <div class="readout">
+        <span class="readout-key">Current Cycle</span>
+        <span class="readout-val" id="cycleDisplay">0/30</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Phase</span>
+        <span class="readout-val" id="phaseDisplay">—</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Temperature</span>
+        <span class="readout-val" id="tempDisplay">25°C</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">Product Accumulation</div>
+      <div class="readout">
+        <span class="readout-key">Copies</span>
+        <span class="readout-val" id="copyNumber">2^0</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Yield (ng)</span>
+        <span class="readout-val" id="yieldDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="ptitle">PCR QUALITY METRICS</div>
+
+    <div class="section">
+      <div class="readout">
+        <span class="readout-key">Primer Tm Diff</span>
+        <span class="readout-val" id="tmDiff">—</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Specificity</span>
+        <span class="readout-val" id="specificityVal">—</span>
+      </div>
+      <div class="readout">
+        <span class="readout-key">Efficiency</span>
+        <span class="readout-val" id="efficiencyVal">—</span>
+      </div>
+    </div>
+
+    <div class="ptitle">RESULTS</div>
+
+    <div class="section" style="font-size:9px;line-height:1.8;">
+      <div id="resultsDisplay">
+        Setup PCR and click START to begin amplification...
+      </div>
+    </div>
+
+    <div class="info">
+      <b>QUALITY TIPS:</b><br>
+      • Tm: 50-65°C<br>
+      • Primer Δ: <2°C<br>
+      • 25-35 cycles<br>
+      • Extension: 1min/kb<br>
+      • Avoid re-amplification
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// PCR LAB - DNA AMPLIFICATION
+// ═══════════════════════════════════════════════════════
+
+const canvas = document.getElementById('mainCanvas');
+const ctx = canvas.getContext('2d');
+
+let pcrState = {
+  running: false,
+  currentCycle: 0,
+  totalCycles: 30,
+  currentPhase: '', // 'denature', 'anneal', 'extend'
+  temperature: 25,
+  targetTemp: 94,
+  elapsed: 0,
+  productCopies: 1,
+  efficiency: 1.0,
+  beakers: [],
+  dnaStrands: []
+};
+
+const GENES = {
+  covid: { name: 'COVID-19 (N gene)', size: 500, fwdTm: 58, revTm: 59 },
+  yfp: { name: 'GFP (Fluorescent protein)', size: 720, fwdTm: 60, revTm: 61 },
+  insulin: { name: 'Insulin gene', size: 360, fwdTm: 56, revTm: 57 },
+  beta: { name: 'β-globin', size: 850, fwdTm: 62, revTm: 62 }
+};
+
+function resizeCanvas() {
+  canvas.width = canvas.parentElement.clientWidth;
+  canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function calculateTm(sequence) {
+  if (!sequence || sequence.length < 18) return 0;
+  const gc = (sequence.match(/[GC]/gi) || []).length;
+  const len = sequence.length;
+  return 64.9 + 41 * (gc - 16.4) / len;
+}
+
+function updateTarget() {
+  const target = document.getElementById('targetGene').value;
+  const gene = GENES[target];
+  document.getElementById('productSize').textContent = '~' + gene.size + ' bp';
+}
+
+function updateTemplate() {
+  const type = document.getElementById('templateType').value;
+  const qualities = {
+    good: 'Good',
+    degraded: 'Poor',
+    contaminated: 'Bad'
+  };
+  const statusEl = document.getElementById('templateQuality');
+  statusEl.textContent = qualities[type];
+  statusEl.className = 'readout-val ' + (type === 'good' ? 'good' : type === 'degraded' ? 'warn' : 'bad');
+}
+
+function validateTemp() {
+  const primerF = document.getElementById('primerF').value;
+  const primerR = document.getElementById('primerR').value;
+  const temp = parseInt(document.getElementById('tempAnneal').value);
+  
+  if (primerF.length > 18 && primerR.length > 18) {
+    const tmF = calculateTm(primerF);
+    const tmR = calculateTm(primerR);
+    const tmDiff = Math.abs(tmF - tmR);
+    const optTm = (tmF + tmR) / 2;
+    
+    document.getElementById('tmDiff').textContent = tmDiff.toFixed(1) + '°C';
+    const tmDiffEl = document.getElementById('tmDiff').parentElement.querySelector('.readout-val');
+    tmDiffEl.className = 'readout-val ' + (tmDiff < 2 ? 'good' : tmDiff < 5 ? 'warn' : 'bad');
+    
+    const tempDiff = Math.abs(temp - optTm);
+    pcrState.efficiency = tempDiff < 2 ? 1.0 : tempDiff < 5 ? 0.75 : 0.5;
+    
+    document.getElementById('efficiencyVal').textContent = (pcrState.efficiency * 100).toFixed(0) + '%';
+  }
+}
+
+function startPCR() {
+  if (pcrState.running) return;
+  
+  pcrState.running = true;
+  pcrState.currentCycle = 0;
+  pcrState.totalCycles = parseInt(document.getElementById('cycles').value);
+  pcrState.productCopies = 1;
+  pcrState.temperature = 25;
+  
+  validateTemp();
+  
+  const startTime = Date.now();
+  const totalDuration = pcrState.totalCycles * 3500; // ~3.5 seconds per cycle (simulated)
+  
+  document.getElementById('btnStart').disabled = true;
+  
+  const pcrInterval = setInterval(() => {
+    if (!pcrState.running) {
+      clearInterval(pcrInterval);
+      return;
+    }
+    
+    const elapsed = Date.now() - startTime;
+    const progress = elapsed / totalDuration;
+    
+    if (progress >= 1) {
+      clearInterval(pcrInterval);
+      pcrState.running = false;
+      pcrState.currentCycle = pcrState.totalCycles;
+      document.getElementById('btnStart').disabled = false;
+      
+      document.getElementById('resultsDisplay').innerHTML = 
+        `<span style="color:var(--success);">✓ PCR COMPLETE</span><br><br>
+        Product: ${pcrState.productCopies.toExponential(2)} copies<br>
+        Yield: ${(pcrState.productCopies * 500 / 1e15).toFixed(2)} μg<br>
+        Specificity: ${(pcrState.efficiency * 100).toFixed(0)}%<br><br>
+        Ready for gel electrophoresis!`;
+      
+      updateStepIndicator(5);
+      return;
+    }
+    
+    // Update cycle (rough estimate)
+    pcrState.currentCycle = Math.floor(progress * pcrState.totalCycles);
+    pcrState.productCopies = Math.pow(2, pcrState.currentCycle) * pcrState.efficiency;
+    
+    // Simulate temperature ramping
+    const cycleProgress = (progress * pcrState.totalCycles) % 1;
+    if (cycleProgress < 0.3) {
+      pcrState.currentPhase = 'DENATURE';
+      pcrState.temperature = 94;
+    } else if (cycleProgress < 0.6) {
+      pcrState.currentPhase = 'ANNEAL';
+      pcrState.temperature = parseInt(document.getElementById('tempAnneal').value);
+    } else {
+      pcrState.currentPhase = 'EXTEND';
+      pcrState.temperature = 72;
+    }
+    
+    // Update UI
+    document.getElementById('cycleDisplay').textContent = pcrState.currentCycle + '/' + pcrState.totalCycles;
+    document.getElementById('phaseDisplay').textContent = pcrState.currentPhase;
+    document.getElementById('tempDisplay').textContent = pcrState.temperature + '°C';
+    document.getElementById('copyNumber').textContent = '2^' + pcrState.currentCycle;
+    document.getElementById('yieldDisplay').textContent = (pcrState.productCopies * 500 / 1e15).toFixed(3) + ' μg';
+    document.getElementById('specificityVal').textContent = (pcrState.efficiency * 100).toFixed(0) + '%';
+    
+    updateStepIndicator(Math.floor(progress * 5));
+    drawPCRVisualization();
+  }, 16);
+}
+
+function updateStepIndicator(step) {
+  const steps = document.querySelectorAll('.step');
+  steps.forEach((s, i) => {
+    if (i < step) s.className = 'step done';
+    else if (i === step) s.className = 'step active';
+    else s.className = 'step';
+  });
+}
+
+function drawPCRVisualization() {
+  const W = canvas.width;
+  const H = canvas.height;
+  
+  // Background
+  ctx.fillStyle = 'rgba(10,14,20,0.95)';
+  ctx.fillRect(0, 0, W, H);
+  
+  // PCR Machine
+  const machineX = W * 0.2;
+  const machineY = H * 0.3;
+  const machineW = W * 0.35;
+  const machineH = H * 0.5;
+  
+  // Machine body
+  ctx.fillStyle = 'rgba(50,50,80,0.3)';
+  ctx.fillRect(machineX, machineY, machineW, machineH);
+  ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(machineX, machineY, machineW, machineH);
+  
+  // Heating block
+  const blockX = machineX + machineW * 0.15;
+  const blockY = machineY + machineH * 0.2;
+  const blockW = machineW * 0.7;
+  const blockH = machineH * 0.6;
+  
+  let blockColor;
+  if (pcrState.currentPhase === 'DENATURE') {
+    blockColor = 'rgba(100,200,255,0.4)';
+  } else if (pcrState.currentPhase === 'ANNEAL') {
+    blockColor = 'rgba(255,200,100,0.4)';
+  } else if (pcrState.currentPhase === 'EXTEND') {
+    blockColor = 'rgba(255,100,100,0.4)';
+  } else {
+    blockColor = 'rgba(100,100,100,0.2)';
+  }
+  
+  ctx.fillStyle = blockColor;
+  ctx.fillRect(blockX, blockY, blockW, blockH);
+  ctx.strokeStyle = blockColor.replace('0.4', '0.8');
+  ctx.lineWidth = 2;
+  ctx.strokeRect(blockX, blockY, blockW, blockH);
+  
+  // Well indicator (PCR tube)
+  ctx.fillStyle = 'rgba(150,150,200,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(blockX + blockW / 2, blockY + blockH / 2, 15, 40, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(150,150,200,0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  
+  // Temperature display
+  ctx.fillStyle = blockColor.replace('0.4', '0.9');
+  ctx.font = 'bold 24px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(pcrState.temperature + '°C', blockX + blockW / 2, blockY + blockH / 2 + 8);
+  
+  // Phase label
+  ctx.fillStyle = 'rgba(200,200,200,0.8)';
+  ctx.font = 'bold 14px Share Tech Mono';
+  ctx.fillText(pcrState.currentPhase, blockX + blockW / 2, blockY - 15);
+  
+  // Cycle counter
+  ctx.fillStyle = 'rgba(0,212,255,0.8)';
+  ctx.font = 'bold 16px Share Tech Mono';
+  ctx.fillText('Cycle ' + pcrState.currentCycle + ' / ' + pcrState.totalCycles, W * 0.5, machineY - 20);
+  
+  // Product visualization (right side)
+  const productsX = W * 0.65;
+  const productsY = H * 0.2;
+  
+  ctx.fillStyle = 'rgba(0,212,255,0.6)';
+  ctx.font = 'bold 12px Share Tech Mono';
+  ctx.textAlign = 'left';
+  ctx.fillText('DNA Product:', productsX, productsY);
+  
+  // Draw copies as dots
+  const copies = Math.min(pcrState.currentCycle, 25);
+  const dotsPerRow = 5;
+  for (let i = 0; i < copies; i++) {
+    const row = Math.floor(i / dotsPerRow);
+    const col = i % dotsPerRow;
+    const dotX = productsX + col * 30;
+    const dotY = productsY + 30 + row * 30;
+    
+    ctx.fillStyle = 'rgba(57,255,20,0.8)';
+    ctx.beginPath();
+    ctx.arc(dotX, dotY, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  // Progress bar
+  const barX = machineX;
+  const barY = machineY + machineH + 30;
+  const barW = machineW + blockW * 0.5;
+  const barH = 20;
+  
+  ctx.fillStyle = 'rgba(50,50,80,0.8)';
+  ctx.fillRect(barX, barY, barW, barH);
+  ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(barX, barY, barW, barH);
+  
+  const progress = pcrState.currentCycle / pcrState.totalCycles;
+  ctx.fillStyle = 'rgba(0,212,255,0.8)';
+  ctx.fillRect(barX, barY, barW * progress, barH);
+  
+  ctx.fillStyle = 'rgba(200,200,200,0.8)';
+  ctx.font = '11px Share Tech Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText(Math.round(progress * 100) + '%', barX + barW / 2, barY + 14);
+}
+
+function resetLab() {
+  pcrState.running = false;
+  pcrState.currentCycle = 0;
+  pcrState.temperature = 25;
+  pcrState.currentPhase = '';
+  pcrState.productCopies = 1;
+  
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('cycleDisplay').textContent = '0/30';
+  document.getElementById('phaseDisplay').textContent = '—';
+  document.getElementById('tempDisplay').textContent = '25°C';
+  document.getElementById('copyNumber').textContent = '2^0';
+  document.getElementById('yieldDisplay').textContent = '0';
+  document.getElementById('resultsDisplay').innerHTML = 'Setup PCR and click START to begin amplification...';
+  document.getElementById('tmDiff').textContent = '—';
+  document.getElementById('specificityVal').textContent = '—';
+  document.getElementById('efficiencyVal').textContent = '—';
+  
+  updateStepIndicator(0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// Initialize
+updateTarget();
+updateTemplate();
+drawPCRVisualization();
+</script>
+</body>
+</html>

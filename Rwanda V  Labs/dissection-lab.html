@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dissection Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+    --bio:#f43f5e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#180812,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--bio);text-shadow:0 0 20px rgba(244,63,94,0.4);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--bio);box-shadow:0 0 8px var(--bio);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--bio);background:rgba(244,63,94,0.03);}
+  .mode-tab.act-red{color:var(--bio);border-bottom-color:var(--bio);background:rgba(244,63,94,0.06);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .main{display:grid;grid-template-columns:252px 1fr 300px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--bio);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+  .tool-card{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;}
+  .tool-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .tool-card:hover{border-color:var(--bio);}
+  .tool-card.sel{border-color:var(--bio);box-shadow:0 0 10px rgba(244,63,94,0.15);}
+  .tool-card.sel::before{background:var(--bio);}
+  .tc-icon{font-size:20px;width:28px;text-align:center;flex-shrink:0;}
+  .tc-info{flex:1;}
+  .tc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;}
+  .tc-sub{font-size:10px;color:var(--text-dim);}
+  .struct-card{padding:6px 10px;margin-bottom:5px;border:1px solid var(--border);border-radius:5px;cursor:pointer;background:var(--panel2);transition:all 0.15s;position:relative;}
+  .struct-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .struct-card:hover{border-color:rgba(244,63,94,0.5);background:rgba(244,63,94,0.03);}
+  .struct-card.found{border-color:var(--accent2);background:rgba(57,255,20,0.04);}
+  .struct-card.found::before{background:var(--accent2);}
+  .struct-card.active{border-color:var(--bio);background:rgba(244,63,94,0.06);}
+  .struct-card.active::before{background:var(--bio);}
+  .sc-name{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);}
+  .sc-desc{font-size:9px;color:var(--text-dim);margin-top:2px;line-height:1.5;}
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-red{border-color:var(--bio);color:var(--bio);}
+  .btn-red:hover{background:rgba(244,63,94,0.1);box-shadow:0 0 14px rgba(244,63,94,0.2);}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.1);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-grey{border-color:var(--text-dim);color:var(--text-dim);}
+  .btn-grey:hover{background:rgba(90,122,154,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+  .lab-vp{position:relative;overflow:hidden;background:#060a0d;cursor:crosshair;}
+  #labCanvas{display:block;width:100%;height:100%;}
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--bio);font-weight:bold;}
+  .rv.found{color:var(--accent2)!important;}
+  .progress-bar{height:8px;background:var(--panel2);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:8px;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--bio),var(--accent3));border-radius:4px;transition:width 0.5s;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+  .note-box{background:var(--panel2);border:1px solid rgba(244,63,94,0.2);border-radius:5px;padding:9px;margin-bottom:8px;font-size:10px;color:var(--text-dim);line-height:1.7;}
+  .note-box b{color:var(--text);}
+  .note-box .hl{color:var(--bio);}
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--bio);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--bio);font-weight:bold;}
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:500px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+  #tooltip{position:fixed;background:rgba(6,10,18,0.96);border:1px solid var(--bio);color:var(--text);padding:8px 12px;border-radius:6px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:200;pointer-events:none;display:none;max-width:220px;line-height:1.6;}
+  #tooltip .tt-name{color:var(--bio);font-size:11px;font-weight:bold;margin-bottom:3px;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 DISSECTION LAB // ANATOMICAL STUDY v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">SELECT SPECIMEN</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+<div class="mode-tabs">
+  <div class="mode-tab act-red"   id="tab0" onclick="setMode(0)">❤ HEART</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">🐸 FROG</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">👁 EYE</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">🌸 FLOWER</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🦈 FISH</div>
+</div>
+<div class="main">
+  <!-- LEFT: tools + structures -->
+  <div class="panel">
+    <div class="ptitle">// dissection tools</div>
+    <div id="toolShelf"></div>
+    <div class="ptitle" style="margin-top:10px;">// structures to find</div>
+    <div class="shelf-label" style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px;">CLICK CANVAS TO IDENTIFY</div>
+    <div id="structList"></div>
+    <div class="ptitle" style="margin-top:8px;">// actions</div>
+    <button class="btn btn-red"   onclick="toggleCut()"    id="btnCut">✂ MAKE INCISION</button>
+    <button class="btn btn-cyan"  onclick="pinSpecimen()"  id="btnPin">📌 PIN OPEN</button>
+    <button class="btn btn-green" onclick="labelAll()"     id="btnLabel">🏷 REVEAL ALL LABELS</button>
+    <button class="btn btn-grey"  onclick="resetDissect()">↺ RESET SPECIMEN</button>
+  </div>
+  <!-- CANVAS -->
+  <div class="lab-vp">
+    <canvas id="labCanvas"></canvas>
+  </div>
+  <!-- RIGHT: info + progress -->
+  <div class="panel">
+    <div class="ptitle">// specimen data</div>
+    <div class="readout"><span class="rk">SPECIMEN</span><span class="rv" id="rdSpec">—</span></div>
+    <div class="readout"><span class="rk">ACTIVE TOOL</span><span class="rv" id="rdTool">—</span></div>
+    <div class="readout"><span class="rk">STRUCTURES FOUND</span><span class="rv found" id="rdFound">0 / 0</span></div>
+    <div class="readout"><span class="rk">LAST IDENTIFIED</span><span class="rv" id="rdLast">—</span></div>
+    <div class="readout"><span class="rk">INCISION MADE</span><span class="rv" id="rdCut">NO</span></div>
+    <div class="readout"><span class="rk">PINNED OPEN</span><span class="rv" id="rdPin">NO</span></div>
+
+    <div class="ptitle" style="margin-top:8px;">// identification progress</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);margin-bottom:4px;" id="progLabel">0% complete</div>
+    <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A TOOL TO BEGIN</div>
+
+    <div class="ptitle">// structure notes</div>
+    <div class="note-box" id="noteBox">
+      <b>Select a specimen tab to begin.</b><br>
+      Use tools to prepare the specimen, then click on structures to identify them.
+    </div>
+
+    <div class="ptitle">// anatomy checklist</div>
+    <div id="checkList" style="max-height:120px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Biology Notes</span>
+    </div>
+    <div id="eduPanel" style="display:none">
+      <div class="note-box" id="eduContent" style="border-color:rgba(0,212,255,0.2);"></div>
+    </div>
+  </div>
+</div>
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SPECIMEN</span><span class="fv" id="ftSpec">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">TOOL</span><span class="fv" id="ftTool">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">FOUND</span><span class="fv" id="ftFound">0/0</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">PROGRESS</span><span class="fv" id="ftProg">0%</span></div>
+</div>
+<div id="toast"></div>
+<div id="tooltip"><div class="tt-name" id="ttName"></div><div id="ttDesc"></div></div>
+
+<script>
+// ════════════════════════════════════
+//  SPECIMEN DATABASE
+// ════════════════════════════════════
+const SPECIMENS = {
+  0: {
+    name:'Mammalian Heart',
+    bg:[30,8,8],
+    structures:[
+      {id:'ra',  name:'Right Atrium',       desc:'Receives deoxygenated blood from body via vena cava. Thin-walled.',      x:0.62,y:0.32,r:0.065, col:[200,60,60],  key:true},
+      {id:'la',  name:'Left Atrium',        desc:'Receives oxygenated blood from lungs via pulmonary veins. Thin-walled.', x:0.38,y:0.30,r:0.060, col:[200,80,80],  key:true},
+      {id:'rv',  name:'Right Ventricle',    desc:'Pumps deoxygenated blood to lungs via pulmonary artery. Thinner walls than LV.',x:0.60,y:0.58,r:0.085, col:[160,40,40], key:true},
+      {id:'lv',  name:'Left Ventricle',     desc:'Pumps oxygenated blood to body. THICKEST walls — highest pressure needed.',x:0.36,y:0.60,r:0.090, col:[220,50,50],  key:true},
+      {id:'aorta',name:'Aorta',             desc:'Largest artery. Carries oxygenated blood from left ventricle to body.',  x:0.42,y:0.15,r:0.038, col:[255,120,120],key:true},
+      {id:'pa',  name:'Pulmonary Artery',   desc:'Carries deoxygenated blood from right ventricle to lungs.',              x:0.55,y:0.18,r:0.034, col:[130,130,220],key:true},
+      {id:'vc',  name:'Vena Cava',          desc:'Returns deoxygenated blood from body to right atrium.',                  x:0.68,y:0.20,r:0.030, col:[100,100,180],key:false},
+      {id:'pv',  name:'Pulmonary Vein',     desc:'Returns oxygenated blood from lungs to left atrium.',                   x:0.30,y:0.22,r:0.028, col:[200,120,120],key:false},
+      {id:'mv',  name:'Mitral Valve',       desc:'Bicuspid valve between left atrium and left ventricle. Prevents backflow.',x:0.38,y:0.46,r:0.025, col:[255,200,100],key:false},
+      {id:'tv',  name:'Tricuspid Valve',    desc:'Between right atrium and right ventricle. Three cusps.',                 x:0.61,y:0.44,r:0.025, col:[255,200,100],key:false},
+      {id:'sep', name:'Interventricular Septum',desc:'Wall separating left and right ventricles. Prevents oxygenated/deoxygenated blood mixing.',x:0.50,y:0.62,r:0.022,col:[255,160,80],key:false},
+      {id:'ca',  name:'Coronary Arteries',  desc:'Supply heart muscle with oxygenated blood. Blockage → heart attack.',   x:0.47,y:0.38,r:0.022, col:[255,180,100],key:false},
+    ]
+  },
+  1: {
+    name:'Frog (Rana)',
+    bg:[8,20,10],
+    structures:[
+      {id:'br',  name:'Brain',              desc:'Frog brain regions: olfactory lobes, cerebrum, optic lobes, cerebellum, medulla.',x:0.50,y:0.14,r:0.040,col:[220,200,150],key:true},
+      {id:'lu',  name:'Lungs',              desc:'Simple sac-like lungs. Frogs also breathe through moist skin (cutaneous respiration).',x:0.50,y:0.32,r:0.055,col:[200,160,130],key:true},
+      {id:'ht',  name:'Heart (3-chambered)',desc:'Frog heart: 2 atria + 1 ventricle. Some mixing of oxygenated/deoxygenated blood.',x:0.50,y:0.38,r:0.042,col:[200,60,60], key:true},
+      {id:'lv2', name:'Liver',              desc:'Large, dark reddish-brown. Produces bile, detoxifies blood.',              x:0.50,y:0.48,r:0.060,col:[120,50,30],  key:true},
+      {id:'st',  name:'Stomach',            desc:'J-shaped. Stores and digests food with HCl and pepsin.',                  x:0.42,y:0.52,r:0.038,col:[180,160,100],key:false},
+      {id:'si',  name:'Small Intestine',    desc:'Coiled tube. Digestion and absorption of nutrients.',                     x:0.50,y:0.62,r:0.050,col:[200,170,110],key:true},
+      {id:'ki',  name:'Kidneys',            desc:'Bean-shaped, dark red pair. Filter blood and produce urine.',              x:0.50,y:0.70,r:0.040,col:[140,60,60],  key:false},
+      {id:'bl',  name:'Urinary Bladder',    desc:'Stores urine. Frogs can reabsorb water from bladder — drought adaptation.',x:0.50,y:0.80,r:0.032,col:[180,200,180],key:false},
+      {id:'go',  name:'Gonads',             desc:'Testes (male) or ovaries (female). Frogs have external fertilization.',   x:0.44,y:0.66,r:0.025,col:[220,200,120],key:false},
+    ]
+  },
+  2: {
+    name:'Mammalian Eye',
+    bg:[8,8,18],
+    structures:[
+      {id:'co',  name:'Cornea',             desc:'Transparent front layer. Refracts light — responsible for most focusing power.',x:0.20,y:0.50,r:0.045,col:[180,220,255],key:true},
+      {id:'ir',  name:'Iris',               desc:'Coloured muscular ring. Controls pupil size to regulate light entry.',   x:0.28,y:0.50,r:0.040,col:[100,150,200], key:true},
+      {id:'pu',  name:'Pupil',              desc:'Opening in iris. Dilates in dim light, constricts in bright light.',     x:0.28,y:0.50,r:0.018,col:[10,10,20],    key:true},
+      {id:'le',  name:'Lens',               desc:'Biconvex. Changes shape (accommodation) to focus on near/far objects.',  x:0.36,y:0.50,r:0.038,col:[220,240,200], key:true},
+      {id:'re',  name:'Retina',             desc:'Contains rods (dim light, monochrome) and cones (colour, bright light). Site of image formation.',x:0.72,y:0.50,r:0.055,col:[200,120,80],key:true},
+      {id:'on',  name:'Optic Nerve',        desc:'Bundle of ~1 million nerve fibres. Transmits impulses to visual cortex.',x:0.88,y:0.50,r:0.030,col:[255,220,100], key:true},
+      {id:'bs',  name:'Blind Spot',         desc:'Where optic nerve exits — no rods or cones here. No vision at this point.',x:0.82,y:0.50,r:0.022,col:[255,180,80],key:false},
+      {id:'fv',  name:'Fovea',              desc:'Region of highest cone density. Point of sharpest vision (direct gaze).',x:0.68,y:0.50,r:0.020,col:[220,180,100], key:false},
+      {id:'av',  name:'Aqueous Humour',     desc:'Watery fluid in anterior chamber. Maintains eye pressure and refracts light.',x:0.25,y:0.50,r:0.025,col:[200,240,255],key:false},
+      {id:'vt',  name:'Vitreous Humour',    desc:'Jelly-like fluid filling posterior chamber. Maintains eye shape.',        x:0.56,y:0.50,r:0.055,col:[220,240,220], key:false},
+      {id:'sc',  name:'Sclera',             desc:'White fibrous outer coat. Protective. Forms the white of the eye.',      x:0.54,y:0.30,r:0.030,col:[230,230,220], key:false},
+      {id:'ch',  name:'Choroid',            desc:'Pigmented vascular layer. Absorbs stray light, supplies retina with blood.',x:0.65,y:0.35,r:0.025,col:[80,50,40],   key:false},
+    ]
+  },
+  3: {
+    name:'Insect-Pollinated Flower',
+    bg:[8,14,8],
+    structures:[
+      {id:'pe',  name:'Petals',             desc:'Brightly coloured to attract insects. May have nectary guides (UV patterns visible to bees).',x:0.50,y:0.25,r:0.080,col:[255,150,180],key:true},
+      {id:'st2', name:'Stamen (Anther)',    desc:'Male reproductive organ. Anther produces pollen by meiosis.',            x:0.50,y:0.42,r:0.040,col:[255,200,50],  key:true},
+      {id:'pi',  name:'Pistil (Carpel)',    desc:'Female organ: stigma (sticky top) + style + ovary containing ovules.',  x:0.50,y:0.52,r:0.035,col:[150,220,100], key:true},
+      {id:'sg',  name:'Stigma',             desc:'Sticky tip of pistil. Receives pollen grains during pollination.',       x:0.50,y:0.38,r:0.020,col:[200,240,100], key:true},
+      {id:'ov',  name:'Ovary',              desc:'Contains ovules (unfertilised seeds). Develops into fruit after fertilisation.',x:0.50,y:0.65,r:0.042,col:[150,200,80],key:true},
+      {id:'ne',  name:'Nectary',            desc:'Produces nectar to attract pollinators. Located at base of petals.',    x:0.50,y:0.70,r:0.025,col:[255,230,80],  key:false},
+      {id:'se',  name:'Sepal',              desc:'Green leaf-like. Protects flower bud before opening.',                  x:0.50,y:0.78,r:0.038,col:[80,160,60],   key:false},
+      {id:'re2', name:'Receptacle',         desc:'Swollen end of flower stalk. Other floral parts attach here.',          x:0.50,y:0.84,r:0.030,col:[100,140,60],  key:false},
+      {id:'po',  name:'Pollen Grain',       desc:'Male gametophyte. Contains male gamete. Transferred to stigma by insects/wind.',x:0.62,y:0.42,r:0.015,col:[255,210,40],key:false},
+      {id:'fl',  name:'Filament',           desc:'Stalk supporting anther. Part of stamen.',                              x:0.50,y:0.48,r:0.012,col:[200,200,150], key:false},
+    ]
+  },
+  4: {
+    name:'Bony Fish (Perch)',
+    bg:[6,10,18],
+    structures:[
+      {id:'gi',  name:'Gills',              desc:'4 pairs of gills. Gas exchange: O₂ from water, CO₂ out. Counter-current flow maximises O₂ uptake.',x:0.25,y:0.42,r:0.060,col:[255,120,120],key:true},
+      {id:'hf',  name:'Heart (2-chambered)',desc:'Fish heart: 1 atrium + 1 ventricle. Pumps deoxygenated blood only — single circulation.',x:0.28,y:0.52,r:0.035,col:[180,40,40], key:true},
+      {id:'li',  name:'Liver',              desc:'Reddish-brown, large. Produces bile stored in gall bladder.',            x:0.38,y:0.50,r:0.045,col:[140,60,30],  key:true},
+      {id:'sb',  name:'Swim Bladder',       desc:'Gas-filled organ providing neutral buoyancy. Fish regulate gas content to control depth.',x:0.55,y:0.40,r:0.055,col:[200,220,180],key:true},
+      {id:'go2', name:'Gonads (Roe)',       desc:'Ovaries/testes. Female fish produce large numbers of eggs (spawn).',    x:0.55,y:0.58,r:0.040,col:[220,190,100],key:false},
+      {id:'ki2', name:'Kidney',             desc:'Elongated, dark red. Runs along backbone. Filters blood.',               x:0.60,y:0.35,r:0.040,col:[140,50,50],  key:false},
+      {id:'la',  name:'Lateral Line',       desc:'Sensory system detecting water pressure changes and vibrations.',        x:0.55,y:0.50,r:0.020,col:[150,200,220],key:false},
+      {id:'op',  name:'Operculum',          desc:'Bony flap covering and protecting gills. Pumps water over gills.',      x:0.20,y:0.45,r:0.035,col:[150,180,200],key:false},
+      {id:'sc2', name:'Scales',             desc:'Bony overlapping plates. Protection + streamlining. Growth rings allow age estimation.',x:0.60,y:0.50,r:0.025,col:[180,200,220],key:false},
+    ]
+  }
+};
+
+const TOOLS = [
+  {id:'scalpel', name:'Scalpel',     icon:'🔪', desc:'Make incisions through tissue'},
+  {id:'scissors',name:'Scissors',   icon:'✂',  desc:'Cut open body cavities'},
+  {id:'forceps', name:'Forceps',     icon:'🥢', desc:'Hold and move tissue'},
+  {id:'probe',   name:'Blunt Probe', icon:'🖊',  desc:'Explore and identify structures'},
+  {id:'pins',    name:'Pins',        icon:'📌', desc:'Pin tissue to dissection board'},
+];
+
+// ════════════════════════════════════
+//  STATE
+// ════════════════════════════════════
+let appMode=0;
+let S={
+  tool:'probe',
+  cut:false,
+  pinned:false,
+  showLabels:false,
+  found:new Set(),
+  activeStruct:null,
+  hovered:null,
+  timerID:null,
+  startTime:null,
+  eduMode:false,
+};
+
+// ════════════════════════════════════
+//  CANVAS
+// ════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+let raf=null;
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawScene();});
+resizeCvs();
+
+cvs.addEventListener('mousemove',onMouseMove);
+cvs.addEventListener('click',onCanvasClick);
+cvs.addEventListener('mouseleave',()=>{S.hovered=null;document.getElementById('tooltip').style.display='none';drawScene();});
+
+function onMouseMove(e){
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)/rect.width;
+  const my=(e.clientY-rect.top)/rect.height;
+  const spec=SPECIMENS[appMode];
+  let hit=null;
+  spec.structures.forEach(st=>{
+    const dx=mx-st.x, dy=my-st.y;
+    if(Math.sqrt(dx*dx+dy*dy)<st.r+0.02) hit=st;
+  });
+  if(hit!==S.hovered){S.hovered=hit;drawScene();}
+  if(hit){
+    const tt=document.getElementById('tooltip');
+    tt.style.display='block';
+    tt.style.left=(e.clientX+14)+'px';
+    tt.style.top=(e.clientY-10)+'px';
+    document.getElementById('ttName').textContent=hit.name;
+    document.getElementById('ttDesc').textContent=hit.desc;
+  } else {
+    document.getElementById('tooltip').style.display='none';
+  }
+}
+
+function onCanvasClick(e){
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)/rect.width;
+  const my=(e.clientY-rect.top)/rect.height;
+  const spec=SPECIMENS[appMode];
+  let hit=null;
+  spec.structures.forEach(st=>{
+    const dx=mx-st.x, dy=my-st.y;
+    if(Math.sqrt(dx*dx+dy*dy)<st.r+0.025) hit=st;
+  });
+  if(!hit) return;
+  if(!S.cut&&appMode!==3&&appMode!==2){
+    toast('Make an incision first with the Scalpel or Scissors!','warn');
+    return;
+  }
+  S.activeStruct=hit;
+  if(!S.found.has(hit.id)){
+    S.found.add(hit.id);
+    if(!S.startTime){S.startTime=Date.now();startTimer();}
+    toast('✓ Identified: '+hit.name,'good');
+    updateProgress();
+    updateChecklist();
+  }
+  showNote(hit);
+  updateReadouts();
+  drawScene();
+}
+
+// ════════════════════════════════════
+//  DRAW
+// ════════════════════════════════════
+function drawScene(){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=SPECIMENS[appMode].bg;
+  ctx.fillStyle=`rgb(${bg[0]},${bg[1]},${bg[2]})`;ctx.fillRect(0,0,W,H);
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,0.03)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  // Dissection tray
+  ctx.save();
+  ctx.shadowBlur=30;ctx.shadowColor='rgba(0,0,0,0.8)';
+  ctx.fillStyle='rgba(20,28,35,0.7)';
+  rrect(ctx,W*0.05,H*0.05,W*0.90,H*0.88,12,true,false);
+  ctx.restore();
+  ctx.strokeStyle='rgba(80,100,120,0.4)';ctx.lineWidth=1.5;
+  rrect(ctx,W*0.05,H*0.05,W*0.90,H*0.88,12,false,true);
+  // Wax board lines
+  ctx.strokeStyle='rgba(80,100,120,0.08)';ctx.lineWidth=0.5;
+  for(let x=W*0.07;x<W*0.94;x+=22){ctx.beginPath();ctx.moveTo(x,H*0.06);ctx.lineTo(x,H*0.92);ctx.stroke();}
+
+  if(appMode===0) drawHeart(ctx,W,H);
+  else if(appMode===1) drawFrog(ctx,W,H);
+  else if(appMode===2) drawEye(ctx,W,H);
+  else if(appMode===3) drawFlower(ctx,W,H);
+  else if(appMode===4) drawFish(ctx,W,H);
+
+  // Structures overlay
+  drawStructures(ctx,W,H);
+
+  // Tool cursor indicator
+  const cursorEmoji={scalpel:'🔪',scissors:'✂',forceps:'🥢',probe:'🖊',pins:'📌'}[S.tool];
+  ctx.fillStyle='rgba(244,63,94,0.5)';ctx.font="9px 'Share Tech Mono'";ctx.textAlign='left';
+  ctx.fillText('TOOL: '+S.tool.toUpperCase(),W*0.07,H*0.94);
+  ctx.fillText(S.cut?'INCISION MADE':'NO INCISION',W*0.07+150,H*0.94);
+  ctx.fillStyle='rgba(244,63,94,0.25)';ctx.font="10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(SPECIMENS[appMode].name,W/2,H*0.97);
+}
+
+function drawStructures(ctx,W,H){
+  const spec=SPECIMENS[appMode];
+  spec.structures.forEach(st=>{
+    const px=st.x*W,py=st.y*H,pr=st.r*Math.min(W,H);
+    const found=S.found.has(st.id);
+    const active=S.activeStruct&&S.activeStruct.id===st.id;
+    const hovered=S.hovered&&S.hovered.id===st.id;
+    const c=st.col;
+    const visible=S.cut||appMode===3||appMode===2||S.showLabels;
+
+    if(!visible&&!S.showLabels) return;
+
+    ctx.save();
+    if(active||hovered){ctx.shadowBlur=20;ctx.shadowColor=`rgba(${c[0]},${c[1]},${c[2]},0.8)`;}
+    else if(found){ctx.shadowBlur=8;ctx.shadowColor='rgba(57,255,20,0.4)';}
+
+    ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${active?0.45:found?0.28:hovered?0.35:0.18})`;
+    ctx.fill();
+    ctx.strokeStyle=found?'rgba(57,255,20,0.7)':active?`rgba(${c[0]},${c[1]},${c[2]},0.9)`:hovered?`rgba(${c[0]},${c[1]},${c[2]},0.7)`:`rgba(${c[0]},${c[1]},${c[2]},0.4)`;
+    ctx.lineWidth=found?2:active?2.5:1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    if(S.showLabels||found||active||hovered){
+      ctx.save();
+      const labelY=py+pr+14;
+      if(active){ctx.shadowBlur=8;ctx.shadowColor='rgba(244,63,94,0.6)';}
+      ctx.fillStyle=found?'rgba(57,255,20,0.85)':active?'rgba(244,63,94,0.9)':hovered?`rgba(${c[0]},${c[1]},${c[2]},0.8)`:`rgba(${c[0]},${c[1]},${c[2]},0.5)`;
+      ctx.font=`bold ${Math.max(8,pr*0.18)}px 'Share Tech Mono'`;
+      ctx.textAlign='center';
+      ctx.fillText(st.name,px,labelY);
+      if(found){ctx.fillStyle='rgba(57,255,20,0.5)';ctx.font="8px 'Share Tech Mono'";ctx.fillText('✓',px+ctx.measureText(st.name).width/2+8,labelY);}
+      ctx.restore();
+    }
+  });
+}
+
+// ── HEART ────────────────────────────
+function drawHeart(ctx,W,H){
+  const cx=W/2,cy=H*0.52;
+  const sc=Math.min(W,H)*0.38;
+  ctx.save();
+  // Pericardium glow
+  ctx.shadowBlur=40;ctx.shadowColor='rgba(200,40,40,0.3)';
+  // Outer heart shape
+  const grad=ctx.createRadialGradient(cx-sc*0.1,cy-sc*0.1,sc*0.1,cx,cy,sc*0.7);
+  grad.addColorStop(0,'rgba(180,40,40,0.85)');
+  grad.addColorStop(0.5,'rgba(140,30,30,0.7)');
+  grad.addColorStop(1,'rgba(80,15,15,0.6)');
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  // Heart shape path
+  ctx.moveTo(cx,cy+sc*0.38);
+  ctx.bezierCurveTo(cx-sc*0.6,cy+sc*0.1,cx-sc*0.75,cy-sc*0.25,cx-sc*0.38,cy-sc*0.38);
+  ctx.bezierCurveTo(cx-sc*0.15,cy-sc*0.5,cx,cy-sc*0.3,cx,cy-sc*0.2);
+  ctx.bezierCurveTo(cx,cy-sc*0.3,cx+sc*0.15,cy-sc*0.5,cx+sc*0.38,cy-sc*0.38);
+  ctx.bezierCurveTo(cx+sc*0.75,cy-sc*0.25,cx+sc*0.6,cy+sc*0.1,cx,cy+sc*0.38);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(220,80,80,0.5)';ctx.lineWidth=2;ctx.stroke();
+  // Vessels at top
+  [[cx-sc*0.08,cy-sc*0.42,'rgba(180,80,80,0.7)'],[cx+sc*0.12,cy-sc*0.38,'rgba(100,100,200,0.6)'],[cx+sc*0.25,cy-sc*0.32,'rgba(120,120,210,0.55)']].forEach(([vx,vy,col])=>{
+    ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(vx,vy,sc*0.05,sc*0.10,0,0,Math.PI*2);ctx.fill();
+  });
+  // Septum line
+  if(S.cut||S.pinned){
+    ctx.strokeStyle='rgba(255,150,100,0.4)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(cx,cy-sc*0.15);ctx.lineTo(cx,cy+sc*0.35);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+// ── FROG ─────────────────────────────
+function drawFrog(ctx,W,H){
+  const cx=W/2,cy=H*0.52,sc=Math.min(W,H)*0.36;
+  ctx.save();
+  // Body outline
+  ctx.shadowBlur=20;ctx.shadowColor='rgba(40,120,40,0.3)';
+  const bodyGrad=ctx.createRadialGradient(cx,cy,sc*0.1,cx,cy,sc*0.6);
+  bodyGrad.addColorStop(0,'rgba(60,140,50,0.8)');
+  bodyGrad.addColorStop(1,'rgba(30,80,25,0.65)');
+  ctx.fillStyle=bodyGrad;
+  ctx.beginPath();ctx.ellipse(cx,cy,sc*0.42,sc*0.55,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(80,160,60,0.45)';ctx.lineWidth=2;ctx.stroke();
+  // Head
+  ctx.fillStyle='rgba(50,120,40,0.75)';
+  ctx.beginPath();ctx.ellipse(cx,cy-sc*0.52,sc*0.28,sc*0.20,0,0,Math.PI*2);ctx.fill();
+  // Eyes
+  [[cx-sc*0.16,cy-sc*0.62],[cx+sc*0.16,cy-sc*0.62]].forEach(([ex,ey])=>{
+    ctx.fillStyle='rgba(60,140,50,0.7)';ctx.beginPath();ctx.arc(ex,ey,sc*0.07,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,0.8)';ctx.beginPath();ctx.arc(ex,ey,sc*0.035,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,200,0.5)';ctx.beginPath();ctx.arc(ex-sc*0.01,ey-sc*0.01,sc*0.01,0,Math.PI*2);ctx.fill();
+  });
+  // Legs
+  [[-1,1],[-1,-1],[1,1],[1,-1]].forEach(([sx,sy])=>{
+    ctx.strokeStyle='rgba(50,110,40,0.6)';ctx.lineWidth=sc*0.055;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx+sx*sc*0.38,cy+sy*sc*0.35);
+    ctx.lineTo(cx+sx*sc*0.62,cy+sy*sc*0.12);ctx.stroke();
+  });
+  // Open body cavity if cut
+  if(S.cut||S.pinned){
+    ctx.fillStyle='rgba(20,60,15,0.5)';
+    ctx.beginPath();ctx.ellipse(cx,cy,sc*0.25,sc*0.38,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(200,50,50,0.4)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(cx,cy-sc*0.38);ctx.lineTo(cx,cy+sc*0.38);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(200,50,50,0.3)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('VENTRAL INCISION',cx,cy+sc*0.48);
+  }
+  ctx.restore();
+}
+
+// ── EYE ──────────────────────────────
+function drawEye(ctx,W,H){
+  const cx=W/2,cy=H*0.50,er=Math.min(W,H)*0.32;
+  ctx.save();
+  // Sclera
+  ctx.shadowBlur=25;ctx.shadowColor='rgba(0,50,100,0.4)';
+  ctx.fillStyle='rgba(200,200,185,0.85)';
+  ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(150,170,190,0.5)';ctx.lineWidth=2;ctx.stroke();
+  // Choroid
+  ctx.fillStyle='rgba(60,35,25,0.6)';
+  ctx.beginPath();ctx.arc(cx,cy,er*0.93,0,Math.PI*2);ctx.fill();
+  // Retina
+  const retGrad=ctx.createRadialGradient(cx,cy,er*0.5,cx,cy,er*0.9);
+  retGrad.addColorStop(0,'rgba(160,80,40,0.4)');retGrad.addColorStop(1,'rgba(140,60,30,0.65)');
+  ctx.fillStyle=retGrad;ctx.beginPath();ctx.arc(cx,cy,er*0.87,0,Math.PI*2);ctx.fill();
+  // Vitreous humour
+  ctx.fillStyle='rgba(200,240,200,0.12)';ctx.beginPath();ctx.arc(cx,cy,er*0.72,0,Math.PI*2);ctx.fill();
+  // Lens
+  ctx.fillStyle='rgba(200,230,180,0.55)';
+  ctx.beginPath();ctx.ellipse(cx-er*0.12,cy,er*0.14,er*0.20,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(180,220,150,0.5)';ctx.lineWidth=1;ctx.stroke();
+  // Iris
+  const irisGrad=ctx.createRadialGradient(cx-er*0.5,cy,er*0.05,cx-er*0.5,cy,er*0.15);
+  irisGrad.addColorStop(0,'rgba(80,120,180,0.9)');irisGrad.addColorStop(1,'rgba(60,100,160,0.75)');
+  ctx.fillStyle=irisGrad;ctx.beginPath();ctx.arc(cx-er*0.5,cy,er*0.155,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(100,140,200,0.5)';ctx.lineWidth=1;ctx.stroke();
+  // Pupil
+  ctx.fillStyle='rgba(5,5,10,0.95)';ctx.beginPath();ctx.arc(cx-er*0.5,cy,er*0.07,0,Math.PI*2);ctx.fill();
+  // Cornea (anterior)
+  ctx.fillStyle='rgba(180,220,255,0.15)';
+  ctx.beginPath();ctx.ellipse(cx-er*0.76,cy,er*0.14,er*0.22,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(180,220,255,0.5)';ctx.lineWidth=1.5;ctx.stroke();
+  // Aqueous humour
+  ctx.fillStyle='rgba(200,235,255,0.06)';
+  ctx.beginPath();ctx.ellipse(cx-er*0.60,cy,er*0.18,er*0.22,0,0,Math.PI*2);ctx.fill();
+  // Optic nerve
+  ctx.fillStyle='rgba(200,180,60,0.65)';ctx.strokeStyle='rgba(220,200,80,0.6)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx+er*0.9,cy-er*0.055);ctx.lineTo(cx+er*1.15,cy-er*0.05);ctx.stroke();
+  ctx.fillRect(cx+er*0.88,cy-er*0.07,er*0.3,er*0.13);
+  // Light ray (incoming)
+  ctx.strokeStyle='rgba(255,240,150,0.18)';ctx.lineWidth=1;ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(W*0.05,cy-er*0.3);ctx.lineTo(cx-er*0.78,cy);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// ── FLOWER ───────────────────────────
+function drawFlower(ctx,W,H){
+  const cx=W/2,cy=H*0.52,sc=Math.min(W,H)*0.34;
+  ctx.save();
+  // Stem
+  ctx.strokeStyle='rgba(60,130,40,0.7)';ctx.lineWidth=sc*0.045;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(cx,cy+sc*0.65);ctx.bezierCurveTo(cx+sc*0.05,cy+sc*0.3,cx-sc*0.05,cy-sc*0.1,cx,cy-sc*0.1);ctx.stroke();
+  // Sepal
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5-Math.PI/2;
+    ctx.fillStyle='rgba(60,130,40,0.6)';
+    ctx.save();ctx.translate(cx,cy+sc*0.25);ctx.rotate(a);
+    ctx.beginPath();ctx.ellipse(0,sc*0.12,sc*0.06,sc*0.16,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  // Petals
+  const petalCols=['rgba(255,130,160,0.75)','rgba(255,150,180,0.70)','rgba(245,120,155,0.72)','rgba(255,140,170,0.73)','rgba(250,125,165,0.71)'];
+  for(let i=0;i<5;i++){
+    const a=i*Math.PI*2/5-Math.PI/2;
+    ctx.save();ctx.translate(cx,cy-sc*0.05);ctx.rotate(a);
+    ctx.shadowBlur=8;ctx.shadowColor='rgba(255,100,140,0.4)';
+    ctx.fillStyle=petalCols[i];
+    ctx.beginPath();ctx.ellipse(0,-sc*0.30,sc*0.14,sc*0.28,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,180,200,0.4)';ctx.lineWidth=0.8;ctx.stroke();ctx.restore();
+  }
+  // Receptacle
+  ctx.fillStyle='rgba(80,120,50,0.7)';ctx.beginPath();ctx.arc(cx,cy+sc*0.17,sc*0.06,0,Math.PI*2);ctx.fill();
+  // Ovary
+  ctx.fillStyle='rgba(120,180,80,0.65)';ctx.beginPath();ctx.ellipse(cx,cy+sc*0.10,sc*0.10,sc*0.13,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(140,200,90,0.5)';ctx.lineWidth=1;ctx.stroke();
+  // Style + stigma
+  ctx.strokeStyle='rgba(160,200,80,0.7)';ctx.lineWidth=sc*0.025;
+  ctx.beginPath();ctx.moveTo(cx,cy+sc*0.01);ctx.lineTo(cx,cy-sc*0.14);ctx.stroke();
+  ctx.fillStyle='rgba(200,230,100,0.8)';ctx.beginPath();ctx.arc(cx,cy-sc*0.16,sc*0.04,0,Math.PI*2);ctx.fill();
+  // Stamens
+  for(let i=0;i<6;i++){
+    const a=i*Math.PI*2/6;
+    ctx.strokeStyle='rgba(200,180,80,0.6)';ctx.lineWidth=sc*0.012;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*sc*0.18,cy+Math.sin(a)*sc*0.18);ctx.stroke();
+    ctx.fillStyle='rgba(255,200,40,0.7)';ctx.beginPath();ctx.arc(cx+Math.cos(a)*sc*0.19,cy+Math.sin(a)*sc*0.19,sc*0.025,0,Math.PI*2);ctx.fill();
+  }
+  // Pollen dots
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4+Date.now()*0.0002;
+    ctx.fillStyle='rgba(255,210,30,0.6)';ctx.beginPath();ctx.arc(cx+Math.cos(a)*sc*0.24,cy+Math.sin(a)*sc*0.24,3,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ── FISH ─────────────────────────────
+function drawFish(ctx,W,H){
+  const cx=W/2,cy=H*0.50,sc=Math.min(W,H)*0.32;
+  ctx.save();
+  // Body
+  ctx.shadowBlur=20;ctx.shadowColor='rgba(30,80,150,0.3)';
+  const fishGrad=ctx.createLinearGradient(cx-sc*0.7,cy-sc*0.3,cx-sc*0.7,cy+sc*0.3);
+  fishGrad.addColorStop(0,'rgba(140,170,210,0.85)');
+  fishGrad.addColorStop(0.5,'rgba(100,140,180,0.75)');
+  fishGrad.addColorStop(1,'rgba(80,110,160,0.65)');
+  ctx.fillStyle=fishGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx+sc*0.75,cy);
+  ctx.bezierCurveTo(cx+sc*0.5,cy-sc*0.25,cx-sc*0.4,cy-sc*0.28,cx-sc*0.7,cy);
+  ctx.bezierCurveTo(cx-sc*0.4,cy+sc*0.28,cx+sc*0.5,cy+sc*0.25,cx+sc*0.75,cy);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(160,190,220,0.45)';ctx.lineWidth=1.5;ctx.stroke();
+  // Tail
+  ctx.fillStyle='rgba(100,130,180,0.65)';
+  ctx.beginPath();ctx.moveTo(cx+sc*0.72,cy);ctx.lineTo(cx+sc*1.05,cy-sc*0.28);ctx.lineTo(cx+sc*1.05,cy+sc*0.28);ctx.closePath();ctx.fill();
+  // Operculum (gill cover)
+  ctx.strokeStyle='rgba(120,160,200,0.5)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(cx-sc*0.35,cy-sc*0.25);ctx.quadraticCurveTo(cx-sc*0.55,cy,cx-sc*0.35,cy+sc*0.25);ctx.stroke();
+  // Dorsal fin
+  ctx.fillStyle='rgba(110,145,190,0.55)';
+  ctx.beginPath();ctx.moveTo(cx-sc*0.1,cy-sc*0.28);ctx.lineTo(cx+sc*0.05,cy-sc*0.48);ctx.lineTo(cx+sc*0.28,cy-sc*0.38);ctx.lineTo(cx+sc*0.30,cy-sc*0.28);ctx.closePath();ctx.fill();
+  // Lateral line
+  ctx.strokeStyle='rgba(180,210,240,0.4)';ctx.lineWidth=1.2;ctx.setLineDash([3,4]);
+  ctx.beginPath();ctx.moveTo(cx-sc*0.35,cy);ctx.lineTo(cx+sc*0.65,cy);ctx.stroke();ctx.setLineDash([]);
+  // Eye
+  ctx.fillStyle='rgba(200,210,220,0.85)';ctx.beginPath();ctx.arc(cx-sc*0.48,cy-sc*0.06,sc*0.07,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.8)';ctx.beginPath();ctx.arc(cx-sc*0.48,cy-sc*0.06,sc*0.035,0,Math.PI*2);ctx.fill();
+  // Scales pattern
+  ctx.strokeStyle='rgba(160,190,220,0.15)';ctx.lineWidth=0.6;
+  for(let r=0;r<3;r++) for(let c2=0;c2<6;c2++){
+    const sx=cx-sc*0.25+c2*sc*0.13+(r%2)*sc*0.065;
+    const sy=cy-sc*0.12+r*sc*0.12;
+    ctx.beginPath();ctx.arc(sx,sy,sc*0.07,Math.PI*0.2,Math.PI*0.8);ctx.stroke();
+  }
+  // Cavity if cut
+  if(S.cut||S.pinned){
+    ctx.fillStyle='rgba(15,40,80,0.4)';
+    ctx.beginPath();ctx.ellipse(cx+sc*0.05,cy,sc*0.30,sc*0.16,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(200,50,50,0.3)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(cx-sc*0.25,cy);ctx.lineTo(cx+sc*0.38,cy);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ════════════════════════════════════
+//  BUILD UI
+// ════════════════════════════════════
+function buildTools(){
+  const shelf=document.getElementById('toolShelf');
+  shelf.innerHTML='';
+  TOOLS.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='tool-card'+(S.tool===t.id?' sel':'');
+    el.onclick=()=>{S.tool=t.id;buildTools();document.getElementById('rdTool').textContent=t.name;document.getElementById('ftTool').textContent=t.name;toast('Tool selected: '+t.name,'info');};
+    el.innerHTML=`<div class="tc-icon">${t.icon}</div>
+      <div class="tc-info"><div class="tc-name">${t.name}</div><div class="tc-sub">${t.desc}</div></div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function buildStructList(){
+  const el=document.getElementById('structList');
+  el.innerHTML='';
+  SPECIMENS[appMode].structures.forEach(st=>{
+    const card=document.createElement('div');
+    card.className='struct-card'+(S.found.has(st.id)?' found':S.activeStruct&&S.activeStruct.id===st.id?' active':'');
+    card.onclick=()=>{S.activeStruct=st;showNote(st);buildStructList();drawScene();};
+    card.innerHTML=`<div class="sc-name">${S.found.has(st.id)?'✓ ':st.key?'▸ ':'○ '}${st.name}</div>`;
+    el.appendChild(card);
+  });
+}
+
+function buildChecklist(){
+  const el=document.getElementById('checkList');
+  el.innerHTML='';
+  const keyStructs=SPECIMENS[appMode].structures.filter(s=>s.key);
+  keyStructs.forEach(st=>{
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(30,58,95,0.3);';
+    const found=S.found.has(st.id);
+    row.innerHTML=`<span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:${found?'var(--accent2)':'var(--text-dim)'}">${found?'✓':'○'}</span>
+      <span style="font-size:10px;color:${found?'var(--text)':'var(--text-dim)'};">${st.name}</span>`;
+    el.appendChild(row);
+  });
+}
+
+// ════════════════════════════════════
+//  ACTIONS
+// ════════════════════════════════════
+function toggleCut(){
+  if(S.tool!=='scalpel'&&S.tool!=='scissors'){toast('Select Scalpel or Scissors first!');return;}
+  S.cut=!S.cut;
+  document.getElementById('btnCut').textContent=S.cut?'✂ INCISION MADE':'✂ MAKE INCISION';
+  document.getElementById('btnCut').className='btn '+(S.cut?'btn-green':'btn-red');
+  document.getElementById('rdCut').textContent=S.cut?'YES':'NO';
+  document.getElementById('rdCut').className='rv '+(S.cut?'found':'');
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  toast(S.cut?'Incision made — structures now visible':'Incision closed','good');
+  drawScene();
+}
+function pinSpecimen(){
+  if(!S.cut){toast('Make an incision before pinning!');return;}
+  S.pinned=true;
+  document.getElementById('rdPin').textContent='YES';
+  document.getElementById('rdPin').className='rv found';
+  toast('Specimen pinned open — all structures accessible','good');
+  drawScene();
+}
+function labelAll(){
+  S.showLabels=!S.showLabels;
+  document.getElementById('btnLabel').textContent=S.showLabels?'🏷 HIDE LABELS':'🏷 REVEAL ALL LABELS';
+  drawScene();
+}
+function showNote(st){
+  document.getElementById('noteBox').innerHTML=`<b class="hl">${st.name}</b><br>${st.desc}${st.key?'<br><br><span style="color:var(--bio);font-size:9px;font-family:\'Share Tech Mono\',monospace;">★ KEY STRUCTURE</span>':''}`;
+  document.getElementById('rdLast').textContent=st.name;
+  document.getElementById('rdLast').className='rv found';
+  buildStructList();
+}
+function updateProgress(){
+  const spec=SPECIMENS[appMode];
+  const total=spec.structures.length;
+  const found=S.found.size;
+  const pct=Math.round(found/total*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=pct+'% complete ('+found+'/'+total+' structures)';
+  document.getElementById('rdFound').textContent=found+' / '+total;
+  document.getElementById('ftFound').textContent=found+'/'+total;
+  document.getElementById('ftProg').textContent=pct+'%';
+  const badge=document.getElementById('statusBadge');
+  if(pct===100){badge.textContent='✓ ALL STRUCTURES IDENTIFIED!';badge.style.borderColor='var(--accent2)';badge.style.color='var(--accent2)';}
+  else if(pct>50){badge.textContent='GOOD PROGRESS — KEEP EXPLORING';badge.style.borderColor='var(--warning)';badge.style.color='var(--warning)';}
+  else{badge.textContent='CLICK STRUCTURES TO IDENTIFY';badge.style.borderColor='var(--bio)';badge.style.color='var(--bio)';}
+}
+function updateReadouts(){
+  document.getElementById('rdTool').textContent=TOOLS.find(t=>t.id===S.tool)?.name||'—';
+  document.getElementById('ftTool').textContent=document.getElementById('rdTool').textContent;
+}
+function updateChecklist(){buildChecklist();}
+
+function setMode(m){
+  appMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    const cols=['act-red','act-cyan','act-green','act-orange','act-purple'];
+    t.className='mode-tab'+(i===m?' '+cols[m]:'');
+  });
+  S.cut=false;S.pinned=false;S.showLabels=false;S.found=new Set();S.activeStruct=null;S.hovered=null;
+  document.getElementById('rdSpec').textContent=SPECIMENS[m].name;
+  document.getElementById('ftSpec').textContent=SPECIMENS[m].name;
+  document.getElementById('rdCut').textContent='NO';document.getElementById('rdCut').className='rv';
+  document.getElementById('rdPin').textContent='NO';document.getElementById('rdPin').className='rv';
+  document.getElementById('rdLast').textContent='—';document.getElementById('rdLast').className='rv';
+  document.getElementById('btnCut').textContent='✂ MAKE INCISION';document.getElementById('btnCut').className='btn btn-red';
+  document.getElementById('btnLabel').textContent='🏷 REVEAL ALL LABELS';
+  document.getElementById('progFill').style.width='0%';
+  document.getElementById('progLabel').textContent='0% complete';
+  document.getElementById('rdFound').textContent='0 / '+SPECIMENS[m].structures.length;
+  document.getElementById('ftFound').textContent='0/'+SPECIMENS[m].structures.length;
+  document.getElementById('ftProg').textContent='0%';
+  document.getElementById('statusBadge').textContent='SELECT A TOOL TO BEGIN';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  document.getElementById('noteBox').innerHTML='<b>'+SPECIMENS[m].name+'</b><br>Use Scalpel/Scissors to make an incision, then click structures to identify them.';
+  buildStructList();buildChecklist();updateEdu();drawScene();
+  toast('Specimen: '+SPECIMENS[m].name,'info');
+}
+
+// ════════════════════════════════════
+//  EDUCATION
+// ════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  const notes={
+    0:`<b>Heart Function:</b><br>Double circulation: pulmonary (heart→lungs→heart) and systemic (heart→body→heart).<br><br>Left ventricle walls are <b>thicker</b> — pumps blood around entire body at high pressure.<br>Right ventricle pumps only to lungs (lower pressure needed).<br><br><b>Valve summary:</b><br>Mitral (bicuspid): left AV valve<br>Tricuspid: right AV valve<br>Semilunar valves: at aorta and pulmonary artery exits<br><br><b>Cardiac cycle:</b> Systole (contraction) → Diastole (relaxation)`,
+    1:`<b>Frog Anatomy:</b><br>Frogs are amphibians — breathe via lungs <b>and</b> moist skin (cutaneous respiration).<br><br>3-chambered heart (vs mammal 4-chambered) — some mixing of blood occurs.<br><br>Digestive system: mouth → oesophagus → stomach → small intestine → large intestine → cloaca.<br><br>Frogs undergo metamorphosis: tadpole (aquatic, gills) → adult (terrestrial, lungs).`,
+    2:`<b>Eye Structure & Function:</b><br>Light path: Cornea → Aqueous humour → Pupil → Lens → Vitreous humour → Retina<br><br><b>Accommodation:</b> Ciliary muscles contract → suspensory ligaments slacken → lens becomes more convex (near focus).<br><br><b>Retina cells:</b><br>Rods: sensitive to dim light, monochrome, distributed across retina<br>Cones: colour vision, concentrated at fovea, need bright light<br><br>Blind spot = no receptors (optic nerve exits here)`,
+    3:`<b>Flower Reproduction:</b><br>Pollination: transfer of pollen from anther to stigma.<br>Fertilisation: male gamete travels down pollen tube → fuses with ovule.<br><br>Insect-pollinated: large coloured petals, scent, nectaries, sticky pollen.<br>Wind-pollinated: small dull petals, feathery stigmas, light pollen.<br><br>After fertilisation: ovary → fruit, ovule → seed.<br><br>Seed dispersal: wind, water, animals (ingestion or hooks).`,
+    4:`<b>Fish Anatomy:</b><br>Gas exchange: water flows over gill lamellae in <b>counter-current direction</b> to blood — maximises O₂ uptake (up to 80% O₂ extracted).<br><br><b>Single circulation:</b> heart → gills → body → heart. Fish heart has 2 chambers only.<br><br>Swim bladder: adjusts gas content (O₂ from blood) to control buoyancy at different depths.<br><br>Lateral line: detects pressure waves and vibrations in water — a mechanoreceptor system.`,
+  };
+  document.getElementById('eduContent').innerHTML=notes[appMode]||'';
+}
+
+// ════════════════════════════════════
+//  RESET & TIMER
+// ════════════════════════════════════
+function resetDissect(){
+  S.cut=false;S.pinned=false;S.showLabels=false;S.found=new Set();S.activeStruct=null;
+  setMode(appMode);
+}
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ════════════════════════════════════
+//  INIT
+// ════════════════════════════════════
+buildTools();
+setMode(0);
+// Animate flower pollen dots
+function loop(){drawScene();requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>

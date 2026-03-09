@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biology Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a05;--panel:#0a120a;--panel2:#0d160d;
+  --border:#1a3a1a;--text:#c8e8c8;--dim:#4a7a4a;
+  --acc:#39ff14;--acc-glow:rgba(57,255,20,0.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;cursor:none;}
+#cursor{width:12px;height:12px;border:1.5px solid rgba(57,255,20,0.8);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;mix-blend-mode:screen;}
+#cursor.hov{width:22px;height:22px;box-shadow:0 0 12px var(--acc);}
+#cdot{width:4px;height:4px;background:var(--acc);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.5;}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1000;}
+.status-bar{position:fixed;top:0;left:0;right:0;height:2px;z-index:500;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0.65;}
+.corner{position:fixed;width:50px;height:50px;z-index:5;pointer-events:none;opacity:0.4;}
+.c-tl{top:14px;left:14px;border-top:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-tr{top:14px;right:14px;border-top:1px solid var(--acc);border-right:1px solid var(--acc);}
+.c-bl{bottom:14px;left:14px;border-bottom:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-br{bottom:14px;right:14px;border-bottom:1px solid var(--acc);border-right:1px solid var(--acc);}
+.page{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:50px 24px 60px;}
+.back-btn{position:fixed;top:18px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);background:rgba(10,18,10,0.8);border:1px solid var(--border);border-radius:5px;padding:5px 14px;cursor:none;z-index:100;transition:all .2s;text-decoration:none;}
+.back-btn:hover{color:var(--acc);border-color:var(--acc);}
+.header{text-align:center;margin-bottom:54px;animation:fadeDown .9s ease both;}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:6px;color:var(--dim);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:14px;}
+.ey-line{width:36px;height:1px;background:var(--border);}
+.title-wrap{position:relative;display:inline-block;}
+.title{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;line-height:1;background:linear-gradient(135deg,#c8e8c8,#ffffff,#8ac8a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.title-glow{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;color:var(--acc);opacity:0.07;position:absolute;top:3px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
+.subtitle{font-size:13px;color:var(--dim);letter-spacing:3px;font-weight:300;margin-top:10px;}
+.tagline{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(57,255,20,0.4);letter-spacing:2px;margin-top:14px;}
+
+/* 2-column grid for 4 labs */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:860px;width:100%;animation:fadeUp .9s .25s ease both;}
+@media(max-width:600px){.grid{grid-template-columns:1fr;max-width:420px;}}
+
+.exp-card{position:relative;border:1px solid var(--border);border-radius:14px;padding:30px 24px 26px;background:rgba(10,18,10,0.75);backdrop-filter:blur(8px);cursor:none;overflow:hidden;transition:transform .3s cubic-bezier(.22,.68,0,1.2),border-color .25s,box-shadow .25s;text-decoration:none;display:block;}
+.exp-card::before{content:'';position:absolute;inset:0;border-radius:14px;background:radial-gradient(ellipse at 20% 20%,var(--acc-glow),transparent 60%);opacity:0;transition:opacity .3s;}
+.exp-card:hover{transform:translateY(-7px) scale(1.02);border-color:var(--acc);box-shadow:0 0 35px rgba(57,255,20,0.12),0 18px 50px rgba(0,0,0,0.5);}
+.exp-card:hover::before{opacity:1;}
+.card-top-bar{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);border-radius:14px 14px 0 0;transition:height .25s;}
+.exp-card:hover .card-top-bar{height:3px;}
+.exp-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(57,255,20,0.4);margin-bottom:14px;display:block;}
+.exp-icon{font-size:30px;margin-bottom:14px;display:block;transition:transform .3s;}
+.exp-card:hover .exp-icon{transform:scale(1.15) rotate(-4deg);}
+.exp-name{font-family:'Orbitron',monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:#fff;margin-bottom:10px;line-height:1.3;}
+.exp-desc{font-size:12px;color:var(--dim);line-height:1.75;margin-bottom:20px;}
+.exp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px;}
+.tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;padding:2px 7px;border-radius:3px;background:rgba(57,255,20,0.05);border:1px solid rgba(57,255,20,0.18);color:rgba(57,255,20,0.6);}
+.exp-btn{width:100%;padding:11px;border:1px solid rgba(57,255,20,0.4);border-radius:7px;background:transparent;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--acc);cursor:none;transition:all .22s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;}
+.exp-card:hover .exp-btn{background:rgba(57,255,20,0.07);border-color:var(--acc);box-shadow:0 0 16px rgba(57,255,20,0.15);}
+.arrow{transition:transform .22s;}
+.exp-card:hover .arrow{transform:translateX(5px);}
+.footer{margin-top:54px;text-align:center;animation:fadeUp .9s .5s ease both;}
+.footer-line{width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 auto 16px;}
+.footer-txt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:3px;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="status-bar"></div>
+<div class="corner c-tl"></div><div class="corner c-tr"></div>
+<div class="corner c-bl"></div><div class="corner c-br"></div>
+<div id="cursor"></div><div id="cdot"></div>
+<canvas id="bgCanvas"></canvas>
+<a href="index.html" class="back-btn">← HOME</a>
+
+<div class="page">
+  <header class="header">
+    <div class="eyebrow"><div class="ey-line"></div>VIRTUAL SCIENCE LAB<div class="ey-line"></div></div>
+    <div class="title-wrap">
+      <h1 class="title">BIOLOGY LAB</h1>
+      <span class="title-glow">BIOLOGY LAB</span>
+    </div>
+    <p class="subtitle">CELLS · ORGANISMS · LIFE PROCESSES · ANATOMY</p>
+    <p class="tagline">// 4 EXPERIMENTS · REAL-TIME SIMULATION · DATA RECORDING</p>
+  </header>
+
+  <div class="grid">
+
+    <a href="photosynthesis-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 01</span>
+      <span class="exp-icon">🌿</span>
+      <div class="exp-name">PHOTOSYNTHESIS</div>
+      <p class="exp-desc">Investigate how light intensity, temperature, CO₂ concentration and wavelength affect the rate of photosynthesis in Elodea. Use the leaf disc assay and apply Blackman's limiting factor law.</p>
+      <div class="exp-tags"><span class="tag">INVERSE SQUARE LAW</span><span class="tag">ACTION SPECTRUM</span><span class="tag">BLACKMAN'S LAW</span></div>
+      <a href="photosynthesis-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="osmosis-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 02</span>
+      <span class="exp-icon">🧬</span>
+      <div class="exp-name">OSMOSIS</div>
+      <p class="exp-desc">Measure % mass change in potato strips, visking tubes and plant cells across a range of sucrose concentrations. Find the isotonic point and calculate water potential. Observe plasmolysis in onion epidermis.</p>
+      <div class="exp-tags"><span class="tag">WATER POTENTIAL Ψ</span><span class="tag">ISOTONIC POINT</span><span class="tag">PLASMOLYSIS</span></div>
+      <a href="osmosis-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="enzymes-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 03</span>
+      <span class="exp-icon">🧪</span>
+      <div class="exp-name">ENZYME EXPERIMENTS</div>
+      <p class="exp-desc">Study the effects of temperature, pH, substrate concentration and enzyme concentration on reaction rate. Test four enzymes — catalase, amylase, pepsin and lipase — and investigate competitive and non-competitive inhibitors.</p>
+      <div class="exp-tags"><span class="tag">MICHAELIS-MENTEN</span><span class="tag">DENATURATION</span><span class="tag">INHIBITORS</span></div>
+      <a href="enzymes-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="dissection-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 04</span>
+      <span class="exp-icon">🔬</span>
+      <div class="exp-name">DISSECTION LAB</div>
+      <p class="exp-desc">Perform virtual dissections on five specimens — mammalian heart, frog, eye, insect-pollinated flower, and bony fish. Use scalpel, forceps and probe to identify and label all key structures with detailed anatomical notes.</p>
+      <div class="exp-tags"><span class="tag">5 SPECIMENS</span><span class="tag">ANATOMY</span><span class="tag">IDENTIFICATION</span></div>
+      <a href="dissection-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="cell-observation-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 05</span>
+      <span class="exp-icon">🦠</span>
+      <div class="exp-name">CELL OBSERVATION EXPERIMENT</div>
+      <p class="exp-desc">View cellular structure, analyze the use of microscopes, calculate the cellular size, observe the action of different stains on cellular view undr microscope, view ; human cells, animall cells and root tip cells </p>
+      <div class="exp-tags"><span class="tag">VIEW CELLS</span><span class="tag">MICROSCOPY PREP</span><span class="tag">ACCURACY</span></div>
+      <a href="cell-observation-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="paternity-test-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 06</span>
+      <span class="exp-icon">👨‍🍼</span>
+      <div class="exp-name">PARTENITY TEST</div>
+      <p class="exp-desc">Observe paternity test using electrophoresis </p>
+      <div class="exp-tags"><span class="tag">Verify parents</span><span class="tag">PARTENITY PREP</span><span class="tag">ACCURACY</span></div>
+      <a href="paternity-test-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="pcr-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 06</span>
+      <span class="exp-icon">🔗</span>
+      <div class="exp-name">POLYMERASE CHAIN REACTION VERIFICATION</div>
+      <p class="exp-desc">View the processes of: denaturation, annealing and extension. Set temperatures to view the effects</p>
+      <a href="pcr-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-txt">BIOLOGY LAB — 4 EXPERIMENTS // VIRTUAL SCIENCE LAB SUITE</div>
+  </footer>
+</div>
+
+<script>
+const cur=document.getElementById('cursor'),cdot=document.getElementById('cdot');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function a(){cur.style.left=mx+'px';cur.style.top=my+'px';cdot.style.left=mx+'px';cdot.style.top=my+'px';requestAnimationFrame(a);})();
+function setHov(v){cur.className=v?'hov':'';}
+
+const bgc=document.getElementById('bgCanvas'),bx=bgc.getContext('2d');
+function rsz(){bgc.width=window.innerWidth;bgc.height=window.innerHeight;}
+window.addEventListener('resize',rsz);rsz();
+
+const STARS=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.3,a:Math.random(),da:(Math.random()-.5)*.004}));
+const PTS=Array.from({length:20},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0005,vy:(Math.random()-.5)*.0005,r:Math.random()*1.8+.8}));
+
+// DNA helix particles drifting upward
+const DNA=Array.from({length:16},(_,i)=>({t:i/16,speed:.0004+Math.random()*.0003,phase:Math.random()*Math.PI*2}));
+
+function drawBg(){
+  const W=bgc.width,H=bgc.height,ts=Date.now();
+  bx.clearRect(0,0,W,H);
+  const g=bx.createRadialGradient(W/2,H*.35,0,W/2,H*.35,W*.7);
+  g.addColorStop(0,'rgba(6,14,6,1)');g.addColorStop(1,'rgba(2,5,2,1)');
+  bx.fillStyle=g;bx.fillRect(0,0,W,H);
+  // Grid
+  bx.strokeStyle='rgba(26,58,26,0.2)';bx.lineWidth=.6;
+  const vpy=H*.6;
+  for(let i=0;i<=16;i++){const x=W*i/16;bx.beginPath();bx.moveTo(W/2,vpy);bx.lineTo(x,H);bx.stroke();}
+  for(let r=0;r<10;r++){const tt=Math.pow((r+1)/10,2),y=vpy+(H-vpy)*tt;bx.beginPath();bx.moveTo(0,y);bx.lineTo(W,y);bx.stroke();}
+  // Horizon
+  const hg=bx.createLinearGradient(0,vpy,W,vpy);
+  hg.addColorStop(0,'transparent');hg.addColorStop(.5,'rgba(57,255,20,0.25)');hg.addColorStop(1,'transparent');
+  bx.strokeStyle=hg;bx.lineWidth=1.2;bx.beginPath();bx.moveTo(0,vpy);bx.lineTo(W,vpy);bx.stroke();
+  // Stars (greenish)
+  STARS.forEach(s=>{s.a+=s.da;if(s.a>.9||s.a<.05)s.da*=-1;bx.beginPath();bx.arc(s.x*W,s.y*H*.62,s.r,0,Math.PI*2);bx.fillStyle=`rgba(57,255,20,${s.a*.5})`;bx.fill();});
+  // DNA helix drifting
+  DNA.forEach(d=>{
+    d.t=(d.t+d.speed)%1;
+    const x=W*.15+d.t*W*.7;
+    for(let strand=0;strand<2;strand++){
+      const y=H*.15+Math.sin(d.t*Math.PI*8+d.phase+strand*Math.PI)*H*.08;
+      bx.beginPath();bx.arc(x,y,2,0,Math.PI*2);
+      bx.fillStyle=`rgba(57,255,20,${0.12+strand*.05})`;bx.fill();
+    }
+  });
+  // Particles
+  PTS.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;bx.beginPath();bx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);bx.fillStyle='rgba(57,255,20,0.12)';bx.fill();});
+  // Nebula
+  const ng=bx.createRadialGradient(W*.75,H*.25,10,W*.75,H*.25,W*.28);
+  ng.addColorStop(0,'rgba(57,255,20,0.035)');ng.addColorStop(1,'transparent');
+  bx.fillStyle=ng;bx.fillRect(0,0,W,H);
+  requestAnimationFrame(drawBg);
+}
+requestAnimationFrame(drawBg);
+</script>
+</body>
+</html>

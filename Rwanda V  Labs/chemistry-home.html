@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemistry Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0705;--panel:#160e08;--panel2:#1a1008;
+  --border:#3a2010;--text:#e8d0c8;--dim:#8a5a3a;
+  --acc:#ff6b35;--acc-glow:rgba(255,107,53,0.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;cursor:none;}
+#cursor{width:12px;height:12px;border:1.5px solid rgba(255,107,53,0.8);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;mix-blend-mode:screen;}
+#cursor.hov{width:22px;height:22px;box-shadow:0 0 12px var(--acc);}
+#cdot{width:4px;height:4px;background:var(--acc);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.5;}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1000;}
+.status-bar{position:fixed;top:0;left:0;right:0;height:2px;z-index:500;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0.65;}
+.corner{position:fixed;width:50px;height:50px;z-index:5;pointer-events:none;opacity:0.4;}
+.c-tl{top:14px;left:14px;border-top:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-tr{top:14px;right:14px;border-top:1px solid var(--acc);border-right:1px solid var(--acc);}
+.c-bl{bottom:14px;left:14px;border-bottom:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-br{bottom:14px;right:14px;border-bottom:1px solid var(--acc);border-right:1px solid var(--acc);}
+.page{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:50px 24px 60px;}
+.back-btn{position:fixed;top:18px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);background:rgba(16,10,6,0.8);border:1px solid var(--border);border-radius:5px;padding:5px 14px;cursor:none;z-index:100;transition:all .2s;text-decoration:none;}
+.back-btn:hover{color:var(--acc);border-color:var(--acc);}
+.header{text-align:center;margin-bottom:54px;animation:fadeDown .9s ease both;}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:6px;color:var(--dim);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:14px;}
+.ey-line{width:36px;height:1px;background:var(--border);}
+.title-wrap{position:relative;display:inline-block;}
+.title{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;line-height:1;background:linear-gradient(135deg,#e8d0c8,#ffffff,#e0a888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.title-glow{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;color:var(--acc);opacity:0.07;position:absolute;top:3px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
+.subtitle{font-size:13px;color:var(--dim);letter-spacing:3px;font-weight:300;margin-top:10px;}
+.tagline{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,107,53,0.4);letter-spacing:2px;margin-top:14px;}
+
+/* 2-column grid for 2 labs — centred, wider cards */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:860px;width:100%;animation:fadeUp .9s .25s ease both;}
+@media(max-width:600px){.grid{grid-template-columns:1fr;max-width:420px;}}
+
+.exp-card{position:relative;border:1px solid var(--border);border-radius:14px;padding:32px 26px 28px;background:rgba(16,10,6,0.78);backdrop-filter:blur(8px);cursor:none;overflow:hidden;transition:transform .3s cubic-bezier(.22,.68,0,1.2),border-color .25s,box-shadow .25s;text-decoration:none;display:block;}
+.exp-card::before{content:'';position:absolute;inset:0;border-radius:14px;background:radial-gradient(ellipse at 20% 20%,var(--acc-glow),transparent 60%);opacity:0;transition:opacity .3s;}
+.exp-card:hover{transform:translateY(-7px) scale(1.02);border-color:var(--acc);box-shadow:0 0 35px rgba(255,107,53,0.14),0 18px 50px rgba(0,0,0,0.5);}
+.exp-card:hover::before{opacity:1;}
+.card-top-bar{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);border-radius:14px 14px 0 0;transition:height .25s;}
+.exp-card:hover .card-top-bar{height:3px;}
+.exp-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(255,107,53,0.4);margin-bottom:14px;display:block;}
+.exp-icon{font-size:30px;margin-bottom:14px;display:block;transition:transform .3s;}
+.exp-card:hover .exp-icon{transform:scale(1.15) rotate(-4deg);}
+.exp-name{font-family:'Orbitron',monospace;font-size:15px;font-weight:700;letter-spacing:1px;color:#fff;margin-bottom:10px;line-height:1.3;}
+.exp-desc{font-size:12px;color:var(--dim);line-height:1.78;margin-bottom:20px;}
+.exp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:20px;}
+.tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;padding:2px 7px;border-radius:3px;background:rgba(255,107,53,0.05);border:1px solid rgba(255,107,53,0.2);color:rgba(255,107,53,0.65);}
+.exp-btn{width:100%;padding:11px;border:1px solid rgba(255,107,53,0.4);border-radius:7px;background:transparent;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--acc);cursor:none;transition:all .22s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;}
+.exp-card:hover .exp-btn{background:rgba(255,107,53,0.08);border-color:var(--acc);box-shadow:0 0 16px rgba(255,107,53,0.18);}
+.arrow{transition:transform .22s;}
+.exp-card:hover .arrow{transform:translateX(5px);}
+
+/* COMING SOON badge */
+.soon-badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;padding:3px 9px;border-radius:4px;background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.25);color:rgba(255,107,53,0.5);margin-bottom:12px;}
+
+/* Periodic table decorative strip */
+.periodic-strip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:18px;margin-bottom:8px;opacity:0.35;}
+.el{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--acc);border:1px solid rgba(255,107,53,0.3);border-radius:3px;padding:2px 6px;letter-spacing:1px;}
+
+.footer{margin-top:54px;text-align:center;animation:fadeUp .9s .5s ease both;}
+.footer-line{width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 auto 16px;}
+.footer-txt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:3px;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="status-bar"></div>
+<div class="corner c-tl"></div><div class="corner c-tr"></div>
+<div class="corner c-bl"></div><div class="corner c-br"></div>
+<div id="cursor"></div><div id="cdot"></div>
+<canvas id="bgCanvas"></canvas>
+<a href="index.html" class="back-btn">← HOME</a>
+
+<div class="page">
+  <header class="header">
+    <div class="eyebrow"><div class="ey-line"></div>VIRTUAL SCIENCE LAB<div class="ey-line"></div></div>
+    <div class="title-wrap">
+      <h1 class="title">CHEMISTRY LAB</h1>
+      <span class="title-glow">CHEMISTRY LAB</span>
+    </div>
+    <p class="subtitle">ANALYSIS · REACTIONS · SOLUTIONS · ION TESTS</p>
+    <p class="tagline">// 2 EXPERIMENTS · REAL-TIME SIMULATION · DATA RECORDING</p>
+    <div class="periodic-strip">
+      <span class="el">Na</span><span class="el">Cl</span><span class="el">Cu</span><span class="el">Fe</span>
+      <span class="el">Ca</span><span class="el">K</span><span class="el">Pb</span><span class="el">NH₄</span>
+      <span class="el">SO₄</span><span class="el">CO₃</span><span class="el">NO₃</span>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <a href="standard-solution-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 01</span>
+      <span class="exp-icon">⚗</span>
+      <div class="exp-name">STANDARD SOLUTION</div>
+      <p class="exp-desc">Prepare a primary standard solution from first principles. Accurately weigh anhydrous sodium carbonate, dissolve in distilled water and make up to 250 cm³ in a volumetric flask. Calculate concentration and evaluate your accuracy against the target value.</p>
+      <div class="exp-tags"><span class="tag">c = n/V</span><span class="tag">MOLES</span><span class="tag">VOLUMETRIC FLASK</span><span class="tag">ACCURACY</span></div>
+      <a href="standard-solution-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="salt-analysis-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 02</span>
+      <span class="exp-icon">🧂</span>
+      <div class="exp-name">SALT ANALYSIS</div>
+      <p class="exp-desc">Systematically identify 8 unknown ionic salts through a full qualitative analysis workflow — preliminary observations, acid tests, flame tests, cation confirmations and anion tests. Record your results on a spotting tile and build a complete analytical report.</p>
+      <div class="exp-tags"><span class="tag">FLAME TESTS</span><span class="tag">PRECIPITATES</span><span class="tag">8 UNKNOWN SALTS</span><span class="tag">ION TESTS</span></div>
+      <a href="salt-analysis-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="titration-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 03</span>
+      <span class="exp-icon">🫗</span>
+      <div class="exp-name">TITRATION</div>
+      <p class="exp-desc">Carry out titration, identify the unknown pH and concentrations , view the equivalence point and study titration curves </p>
+      <div class="exp-tags"><span class="tag">Titrate</span><span class="tag">TITRATION PREP</span><span class="tag">ACCURACY</span></div>
+      <a href="titration-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="separation-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 04</span>
+      <span class="exp-icon">🥤</span>
+      <div class="exp-name">SEPARATION TECHNIQUES</div>
+      <p class="exp-desc">Separate mixtures using either filtration and distillation or </p>
+      <div class="exp-tags"><span class="tag">Separate</span><span class="tag">SEPARATION PREP</span><span class="tag">ACCURACY</span></div>
+      <a href="separation-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+     <a href="rate-of-reaction-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 05</span>
+      <span class="exp-icon">🫧</span>
+      <div class="exp-name">RATE OF REACTION EXP</div>
+      <p class="exp-desc">Identify rates of reactions in terms of temperature and the effects of catalysts with other factors</p>
+      <div class="exp-tags"><span class="tag">Observe the rate of reactions</span><span class="tag">RATE OF REACTION PREP</span><span class="tag">ACCURACY</span></div>
+      <a href="rate-of-reaction-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-txt">CHEMISTRY LAB — 2 EXPERIMENTS // VIRTUAL SCIENCE LAB SUITE</div>
+  </footer>
+</div>
+
+<script>
+const cur=document.getElementById('cursor'),cdot=document.getElementById('cdot');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function a(){cur.style.left=mx+'px';cur.style.top=my+'px';cdot.style.left=mx+'px';cdot.style.top=my+'px';requestAnimationFrame(a);})();
+function setHov(v){cur.className=v?'hov':'';}
+
+const bgc=document.getElementById('bgCanvas'),bx=bgc.getContext('2d');
+function rsz(){bgc.width=window.innerWidth;bgc.height=window.innerHeight;}
+window.addEventListener('resize',rsz);rsz();
+
+const STARS=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.3,a:Math.random(),da:(Math.random()-.5)*.004}));
+const PTS=Array.from({length:20},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0005,vy:(Math.random()-.5)*.0005,r:Math.random()*1.8+.8}));
+
+// Bubbles rising like flask reaction
+const BUBBLES=Array.from({length:22},(_,i)=>({x:Math.random(),y:Math.random(),vy:-.0003-.0002*Math.random(),r:1+Math.random()*2.5,a:.15+Math.random()*.25}));
+
+function drawBg(){
+  const W=bgc.width,H=bgc.height,ts=Date.now();
+  bx.clearRect(0,0,W,H);
+  const g=bx.createRadialGradient(W/2,H*.35,0,W/2,H*.35,W*.7);
+  g.addColorStop(0,'rgba(18,10,5,1)');g.addColorStop(1,'rgba(4,2,1,1)');
+  bx.fillStyle=g;bx.fillRect(0,0,W,H);
+  // Grid
+  bx.strokeStyle='rgba(58,32,16,0.2)';bx.lineWidth=.6;
+  const vpy=H*.6;
+  for(let i=0;i<=16;i++){const x=W*i/16;bx.beginPath();bx.moveTo(W/2,vpy);bx.lineTo(x,H);bx.stroke();}
+  for(let r=0;r<10;r++){const tt=Math.pow((r+1)/10,2),y=vpy+(H-vpy)*tt;bx.beginPath();bx.moveTo(0,y);bx.lineTo(W,y);bx.stroke();}
+  // Horizon
+  const hg=bx.createLinearGradient(0,vpy,W,vpy);
+  hg.addColorStop(0,'transparent');hg.addColorStop(.5,'rgba(255,107,53,0.22)');hg.addColorStop(1,'transparent');
+  bx.strokeStyle=hg;bx.lineWidth=1.2;bx.beginPath();bx.moveTo(0,vpy);bx.lineTo(W,vpy);bx.stroke();
+  // Stars (orange-warm)
+  STARS.forEach(s=>{s.a+=s.da;if(s.a>.9||s.a<.05)s.da*=-1;bx.beginPath();bx.arc(s.x*W,s.y*H*.62,s.r,0,Math.PI*2);bx.fillStyle=`rgba(255,${130+Math.round(s.a*80)},50,${s.a*.5})`;bx.fill();});
+  // Rising bubbles
+  BUBBLES.forEach(b=>{
+    b.y+=b.vy; if(b.y<0){b.y=1;b.x=Math.random();}
+    bx.beginPath();bx.arc(b.x*W,b.y*H,b.r,0,Math.PI*2);
+    bx.strokeStyle=`rgba(255,107,53,${b.a})`;bx.lineWidth=.8;bx.stroke();
+  });
+  // Particles
+  PTS.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;bx.beginPath();bx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);bx.fillStyle='rgba(255,107,53,0.12)';bx.fill();});
+  // Nebula glow
+  const ng=bx.createRadialGradient(W*.8,H*.2,10,W*.8,H*.2,W*.3);
+  ng.addColorStop(0,'rgba(255,107,53,0.04)');ng.addColorStop(1,'transparent');
+  bx.fillStyle=ng;bx.fillRect(0,0,W,H);
+  requestAnimationFrame(drawBg);
+}
+requestAnimationFrame(drawBg);
+</script>
+</body>
+</html>

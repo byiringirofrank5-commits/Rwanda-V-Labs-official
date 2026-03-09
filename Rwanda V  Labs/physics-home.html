@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050810;--panel:#0a0f1a;--panel2:#0d1522;
+  --border:#1a3356;--text:#c8d8e8;--dim:#4a6a8a;
+  --acc:#00d4ff;--acc-glow:rgba(0,212,255,0.18);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;cursor:none;}
+#cursor{width:12px;height:12px;border:1.5px solid rgba(0,212,255,0.8);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s;mix-blend-mode:screen;}
+#cursor.hov{width:22px;height:22px;box-shadow:0 0 12px var(--acc);}
+#cdot{width:4px;height:4px;background:var(--acc);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.5;}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.06) 2px,rgba(0,0,0,0.06) 4px);pointer-events:none;z-index:1000;}
+.status-bar{position:fixed;top:0;left:0;right:0;height:2px;z-index:500;background:linear-gradient(90deg,transparent,var(--acc),transparent);opacity:0.7;}
+.corner{position:fixed;width:50px;height:50px;z-index:5;pointer-events:none;opacity:0.4;}
+.c-tl{top:14px;left:14px;border-top:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-tr{top:14px;right:14px;border-top:1px solid var(--acc);border-right:1px solid var(--acc);}
+.c-bl{bottom:14px;left:14px;border-bottom:1px solid var(--acc);border-left:1px solid var(--acc);}
+.c-br{bottom:14px;right:14px;border-bottom:1px solid var(--acc);border-right:1px solid var(--acc);}
+.page{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:50px 24px 60px;}
+
+/* HEADER */
+.back-btn{position:fixed;top:18px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--dim);background:rgba(10,15,26,0.8);border:1px solid var(--border);border-radius:5px;padding:5px 14px;cursor:none;z-index:100;transition:all .2s;text-decoration:none;}
+.back-btn:hover{color:var(--acc);border-color:var(--acc);}
+.header{text-align:center;margin-bottom:54px;animation:fadeDown .9s ease both;}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:6px;color:var(--dim);margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:14px;}
+.ey-line{width:36px;height:1px;background:var(--border);}
+.title{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;line-height:1;background:linear-gradient(135deg,#c8d8e8,#fff,#8ab4d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+.title-glow{font-family:'Orbitron',monospace;font-size:clamp(28px,5vw,58px);font-weight:900;letter-spacing:4px;color:var(--acc);opacity:0.07;position:absolute;top:3px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
+.title-wrap{position:relative;display:inline-block;}
+.subtitle{font-size:13px;color:var(--dim);letter-spacing:3px;font-weight:300;margin-top:10px;}
+.tagline{font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,212,255,0.4);letter-spacing:2px;margin-top:14px;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1060px;width:100%;animation:fadeUp .9s .25s ease both;}
+@media(max-width:780px){.grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:500px){.grid{grid-template-columns:1fr;max-width:400px;}}
+
+/* EXPERIMENT CARD */
+.exp-card{position:relative;border:1px solid var(--border);border-radius:14px;padding:28px 22px 24px;background:rgba(10,15,26,0.75);backdrop-filter:blur(8px);cursor:none;overflow:hidden;transition:transform .3s cubic-bezier(.22,.68,0,1.2),border-color .25s,box-shadow .25s;text-decoration:none;display:block;}
+.exp-card::before{content:'';position:absolute;inset:0;border-radius:14px;background:radial-gradient(ellipse at 20% 20%,var(--acc-glow),transparent 60%);opacity:0;transition:opacity .3s;}
+.exp-card:hover{transform:translateY(-7px) scale(1.02);border-color:var(--acc);box-shadow:0 0 35px rgba(0,212,255,0.14),0 18px 50px rgba(0,0,0,0.5);}
+.exp-card:hover::before{opacity:1;}
+.card-top-bar{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);border-radius:14px 14px 0 0;transition:height .25s;}
+.exp-card:hover .card-top-bar{height:3px;}
+.exp-num{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(0,212,255,0.4);margin-bottom:14px;display:block;}
+.exp-icon{font-size:28px;margin-bottom:14px;display:block;transition:transform .3s;}
+.exp-card:hover .exp-icon{transform:scale(1.15) rotate(-4deg);}
+.exp-name{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:1px;color:#fff;margin-bottom:8px;line-height:1.3;}
+.exp-desc{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:18px;}
+.exp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:18px;}
+.tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;padding:2px 7px;border-radius:3px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.18);color:rgba(0,212,255,0.6);}
+.exp-btn{width:100%;padding:10px;border:1px solid rgba(0,212,255,0.4);border-radius:7px;background:transparent;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--acc);cursor:none;transition:all .22s;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;}
+.exp-card:hover .exp-btn{background:rgba(0,212,255,0.09);border-color:var(--acc);box-shadow:0 0 16px rgba(0,212,255,0.18);}
+.arrow{transition:transform .22s;}
+.exp-card:hover .arrow{transform:translateX(5px);}
+
+/* FOOTER */
+.footer{margin-top:54px;text-align:center;animation:fadeUp .9s .5s ease both;}
+.footer-line{width:160px;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 auto 16px;}
+.footer-txt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--dim);letter-spacing:3px;}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="status-bar"></div>
+<div class="corner c-tl"></div><div class="corner c-tr"></div>
+<div class="corner c-bl"></div><div class="corner c-br"></div>
+<div id="cursor"></div><div id="cdot"></div>
+<canvas id="bgCanvas"></canvas>
+<a href="index.html" class="back-btn">← HOME</a>
+
+<div class="page">
+  <header class="header">
+    <div class="eyebrow"><div class="ey-line"></div>VIRTUAL SCIENCE LAB<div class="ey-line"></div></div>
+    <div class="title-wrap">
+      <h1 class="title">PHYSICS LAB</h1>
+      <span class="title-glow">PHYSICS LAB</span>
+    </div>
+    <p class="subtitle">FORCES · ELECTRICITY · WAVES · MOTION</p>
+    <p class="tagline">// 6 EXPERIMENTS · REAL-TIME SIMULATION · DATA RECORDING</p>
+  </header>
+
+  <div class="grid">
+
+    <a href="ohms-law-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 01</span>
+      <span class="exp-icon">⚡</span>
+      <div class="exp-name">OHM'S LAW</div>
+      <p class="exp-desc">Investigate the relationship between voltage, current and resistance. Test ohmic and non-ohmic devices including LEDs, tungsten lamps and thermistors.</p>
+      <div class="exp-tags"><span class="tag">V = IR</span><span class="tag">I-V GRAPHS</span><span class="tag">NON-OHMIC</span></div>
+      <a href="ohms-law-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="hookes-law-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 02</span>
+      <span class="exp-icon">🌀</span>
+      <div class="exp-name">HOOKE'S LAW</div>
+      <p class="exp-desc">Measure spring extension against applied force. Explore series and parallel spring combinations, elastic limits, and hysteresis in rubber and bungee cords.</p>
+      <div class="exp-tags"><span class="tag">F = kx</span><span class="tag">ELASTIC LIMIT</span><span class="tag">HYSTERESIS</span></div>
+      <a href="hookes-law-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="pendulum-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 03</span>
+      <span class="exp-icon">🕰</span>
+      <div class="exp-name">SIMPLE PENDULUM</div>
+      <p class="exp-desc">Vary length, mass and amplitude to investigate pendulum period. Use T² vs L graphs to calculate g with realistic reaction-time noise and ODE simulation.</p>
+      <div class="exp-tags"><span class="tag">T = 2π√(L/g)</span><span class="tag">FIND g</span><span class="tag">ODE SOLVER</span></div>
+      <a href="pendulum-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="snells-law-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 04</span>
+      <span class="exp-icon">🔦</span>
+      <div class="exp-name">SNELL'S LAW</div>
+      <p class="exp-desc">Refract light through glass, perspex and diamond. Plot sin i vs sin r, find critical angles, observe total internal reflection and dispersion effects.</p>
+      <div class="exp-tags"><span class="tag">n₁sinθ₁=n₂sinθ₂</span><span class="tag">TIR</span><span class="tag">DISPERSION</span></div>
+      <a href="snells-law-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+    <a href="circuits-lab.html" class="exp-card" onmouseenter="setHov(true)" onmouseleave="setHov(false)">
+      <div class="card-top-bar"></div>
+      <span class="exp-num">// EXP 05</span>
+      <span class="exp-icon">🔌</span>
+      <div class="exp-name">CIRCUITS</div>
+      <p class="exp-desc">Build and analyse series, parallel and mixed circuits. Apply Kirchhoff's Laws, compare bulb brightness, and investigate internal resistance of a battery.</p>
+      <div class="exp-tags"><span class="tag">KVL / KCL</span><span class="tag">SERIES + PARALLEL</span><span class="tag">INTERNAL R</span></div>
+      <a href="circuits-lab.html" class="exp-btn">OPEN LAB <span class="arrow">→</span></a>
+    </a>
+
+  </div>
+
+  <footer class="footer">
+    <div class="footer-line"></div>
+    <div class="footer-txt">PHYSICS LAB — 6 EXPERIMENTS // VIRTUAL SCIENCE LAB SUITE</div>
+  </footer>
+</div>
+
+<script>
+// Cursor
+const cur=document.getElementById('cursor'),cdot=document.getElementById('cdot');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function a(){cur.style.left=mx+'px';cur.style.top=my+'px';cdot.style.left=mx+'px';cdot.style.top=my+'px';requestAnimationFrame(a);})();
+function setHov(v){cur.className=v?'hov':'';}
+
+// Background canvas
+const bgc=document.getElementById('bgCanvas');
+const bx=bgc.getContext('2d');
+function rsz(){bgc.width=window.innerWidth;bgc.height=window.innerHeight;}
+window.addEventListener('resize',rsz);rsz();
+
+const STARS=Array.from({length:140},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.3+0.3,a:Math.random(),da:(Math.random()-.5)*.004}));
+const PTS=Array.from({length:22},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0005,vy:(Math.random()-.5)*.0005,r:Math.random()*1.8+.8}));
+
+// Sine wave particles for physics theme
+const WAVES=Array.from({length:4},(_,i)=>({phase:i*Math.PI/2,speed:.0008+i*.0003,y:.2+i*.18,amp:.04}));
+
+function drawBg(){
+  const W=bgc.width,H=bgc.height,t=Date.now();
+  bx.clearRect(0,0,W,H);
+  // BG
+  const g=bx.createRadialGradient(W/2,H*.35,0,W/2,H*.35,W*.7);
+  g.addColorStop(0,'rgba(6,12,28,1)');g.addColorStop(1,'rgba(3,5,10,1)');
+  bx.fillStyle=g;bx.fillRect(0,0,W,H);
+  // Grid
+  bx.strokeStyle='rgba(26,51,86,0.22)';bx.lineWidth=.6;
+  const vp={x:W/2,y:H*.6};
+  for(let i=0;i<=16;i++){const x=W*i/16;bx.beginPath();bx.moveTo(vp.x,vp.y);bx.lineTo(x,H);bx.stroke();}
+  for(let r=0;r<10;r++){const t2=Math.pow((r+1)/10,2),y=vp.y+(H-vp.y)*t2;bx.beginPath();bx.moveTo(0,y);bx.lineTo(W,y);bx.stroke();}
+  // Horizon
+  const hg=bx.createLinearGradient(0,vp.y,W,vp.y);
+  hg.addColorStop(0,'transparent');hg.addColorStop(.5,'rgba(0,212,255,0.28)');hg.addColorStop(1,'transparent');
+  bx.strokeStyle=hg;bx.lineWidth=1.2;bx.beginPath();bx.moveTo(0,vp.y);bx.lineTo(W,vp.y);bx.stroke();
+  // Stars
+  STARS.forEach(s=>{s.a+=s.da;if(s.a>.9||s.a<.05)s.da*=-1;bx.beginPath();bx.arc(s.x*W,s.y*H*.62,s.r,0,Math.PI*2);bx.fillStyle=`rgba(0,212,255,${s.a*.6})`;bx.fill();});
+  // Sine waves
+  WAVES.forEach(w=>{
+    bx.strokeStyle=`rgba(0,212,255,0.08)`;bx.lineWidth=1.2;
+    bx.beginPath();
+    for(let i=0;i<=W;i+=2){
+      const py=w.y*H+Math.sin(i*.012+w.phase+t*w.speed)*w.amp*H;
+      i===0?bx.moveTo(i,py):bx.lineTo(i,py);
+    }
+    bx.stroke();
+  });
+  // Particles
+  PTS.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;bx.beginPath();bx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);bx.fillStyle='rgba(0,212,255,0.15)';bx.fill();});
+  // Nebula
+  const ng=bx.createRadialGradient(W*.2,H*.3,10,W*.2,H*.3,W*.25);
+  ng.addColorStop(0,'rgba(0,212,255,0.04)');ng.addColorStop(1,'transparent');
+  bx.fillStyle=ng;bx.fillRect(0,0,W,H);
+  requestAnimationFrame(drawBg);
+}
+requestAnimationFrame(drawBg);
+</script>
+</body>
+</html>

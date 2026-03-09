@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microscopic Cell Observation Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+    --bio:#44ff88;--bio2:#88ffcc;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#081a10,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--bio);text-shadow:0 0 20px rgba(68,255,136,0.4);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--bio);box-shadow:0 0 8px var(--bio);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--bio);background:rgba(68,255,136,0.04);}
+  .mode-tab.act-bio{color:var(--bio);border-bottom-color:var(--bio);background:rgba(68,255,136,0.06);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--bio);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .slide-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .slide-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .slide-card:hover{border-color:var(--bio);background:rgba(68,255,136,0.04);}
+  .slide-card.sel{border-color:var(--bio);box-shadow:0 0 10px rgba(68,255,136,0.15);}
+  .slide-card.sel::before{background:var(--bio);}
+  .si-icon{width:38px;height:28px;flex-shrink:0;}
+  .si-info{flex:1;}
+  .si-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .si-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .si-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-plant{background:rgba(68,255,136,0.1);color:#44ff88;border:1px solid rgba(68,255,136,0.3);}
+  .b-animal{background:rgba(255,107,53,0.1);color:#ff6b35;border:1px solid rgba(255,107,53,0.3);}
+  .b-micro{background:rgba(168,85,247,0.1);color:#a855f7;border:1px solid rgba(168,85,247,0.3);}
+  .b-blood{background:rgba(255,51,85,0.1);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-stained{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--bio);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--bio),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--bio);box-shadow:0 0 7px var(--bio);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-bio{border-color:var(--bio);color:var(--bio);}
+  .btn-bio:hover{background:rgba(68,255,136,0.1);box-shadow:0 0 14px rgba(68,255,136,0.2);}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn-yellow{border-color:var(--warning);color:var(--warning);}
+  .btn-yellow:hover{background:rgba(255,187,0,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;overflow:hidden;background:#000;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--bio);font-weight:bold;}
+  .rv.big{font-size:14px;}
+
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .label-entry{display:flex;justify-content:space-between;align-items:center;padding:4px 8px;margin-bottom:3px;background:var(--panel2);border-left:3px solid;border-radius:3px;font-size:10px;}
+  .le-arrow{font-family:'Share Tech Mono',monospace;font-size:9px;margin-right:4px;}
+
+  .obs-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:8px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .obs-box b{color:var(--text);}
+  .obs-box .feat{font-family:'Share Tech Mono',monospace;color:var(--bio);display:block;margin:1px 0;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--bio);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--bio);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--bio);color:var(--bio);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 MICROSCOPY CELL OBSERVATION LAB // BIOLOGY v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-bio"   id="tab0" onclick="setMode(0)">🌿 PLANT CELLS</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">🫀 ANIMAL CELLS</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">🩸 BLOOD SMEAR</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">🦠 MICROORGANISMS</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🔬 MITOSIS STAGES</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// specimen slides</div>
+    <div id="slideShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// microscope controls</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">MAGNIFICATION <span class="ctrl-val" id="vMag">×400</span></div>
+      <input type="range" id="slMag" min="0" max="3" step="1" value="1"
+        oninput="S.magIndex=+this.value;updateMag();drawLab();">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">FOCUS (FINE ADJUST) <span class="ctrl-val" id="vFocus">0</span></div>
+      <input type="range" id="slFocus" min="-10" max="10" step="1" value="0"
+        oninput="S.focus=+this.value;document.getElementById('vFocus').textContent=S.focus;drawLab();">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">LIGHT INTENSITY <span class="ctrl-val" id="vLight">75%</span></div>
+      <input type="range" id="slLight" min="20" max="100" step="5" value="75"
+        oninput="S.light=+this.value;document.getElementById('vLight').textContent=S.light+'%';drawLab();">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">STAIN <span class="ctrl-val" id="vStain">NONE</span></div>
+      <input type="range" id="slStain" min="0" max="3" step="1" value="0"
+        oninput="S.stainIndex=+this.value;updateStain();drawLab();">
+    </div>
+
+    <div class="ptitle" style="margin-top:6px;">// actions</div>
+    <button class="btn btn-bio"    id="btnLabel"  onclick="toggleLabels()">🏷 TOGGLE LABELS</button>
+    <button class="btn btn-cyan"   id="btnSnap"   onclick="takeSnapshot()" disabled>📷 TAKE SNAPSHOT</button>
+    <button class="btn btn-orange" id="btnMeasure" onclick="measureCell()"  disabled>📏 MEASURE CELL SIZE</button>
+    <button class="btn btn-purple" id="btnCompare" onclick="toggleCompare()">⧉ SPLIT VIEW COMPARE</button>
+    <button class="btn btn-yellow" id="btnAnnotate" onclick="cycleAnnotation()">✏ ANNOTATE STRUCTURES</button>
+    <button class="btn btn-red"                   onclick="resetAll()">↺ RESET</button>
+  </div>
+
+  <!-- CANVAS — MICROSCOPE VIEW -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// specimen data</div>
+    <div class="readout"><span class="rk">SPECIMEN</span><span class="rv" id="rdSpec">—</span></div>
+    <div class="readout"><span class="rk">MAGNIFICATION</span><span class="rv big" id="rdMag" style="color:var(--bio)">—</span></div>
+    <div class="readout"><span class="rk">STAIN APPLIED</span><span class="rv" id="rdStain">None</span></div>
+    <div class="readout"><span class="rk">CELL SIZE (μm)</span><span class="rv big" id="rdSize" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">CELL TYPE</span><span class="rv" id="rdType">—</span></div>
+    <div class="readout"><span class="rk">CELLS VISIBLE</span><span class="rv" id="rdCount">—</span></div>
+    <div class="readout"><span class="rk">SCALE BAR</span><span class="rv" id="rdScale">—</span></div>
+    <div class="readout"><span class="rk">SNAPSHOTS</span><span class="rv" id="rdSnaps">0</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A SPECIMEN SLIDE</div>
+
+    <div class="ptitle">// visible structures</div>
+    <div id="structureLabels"></div>
+
+    <div class="ptitle">// observations</div>
+    <div class="obs-box" id="obsBox">Select a slide to begin observations.</div>
+
+    <div class="ptitle">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Biology</span>
+    </div>
+    <div id="eduPanel" style="display:none">
+      <div class="obs-box" id="eduContent">Select a slide to see biology notes.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SPECIMEN</span><span class="fv" id="ftSpec">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MAG</span><span class="fv" id="ftMag">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">STAIN</span><span class="fv" id="ftStain">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SIZE</span><span class="fv" id="ftSize">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">FOCUS</span><span class="fv" id="ftFocus">0</span></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  SPECIMEN DATABASE
+// ═══════════════════════════════════════════
+const SPECIMENS = {
+  // ── PLANT ──
+  onion_epidermal: {
+    label:'Onion Epidermis', short:'Allium cepa',
+    type:'plant', cellType:'Epidermal cell',
+    sizeRange:[50,80], color:[220,200,60],
+    badge:'b-plant',
+    description:'Classic plant cell prep. Brick-like rectangular cells in a single layer. Clear cell wall visible.',
+    structures:['Cell wall','Cell membrane','Nucleus','Cytoplasm','Large central vacuole','Chloroplasts absent'],
+    keyFeatures:['No chloroplasts (non-photosynthetic)','Large central vacuole','Rectangular/brick shape','Cell wall gives rigidity'],
+    stainEffect:{0:[220,200,60,0.18],1:[160,20,60,0.55],2:[80,120,200,0.45],3:[40,160,80,0.35]},
+    drawFn:'drawOnionCells',
+    edu:'Onion epidermal cells show the classic plant cell structure. They lack chloroplasts because they are not exposed to light. Iodine staining makes the nucleus visible. Preparation: peel a layer of onion skin, mount on slide with water, add coverslip.',
+  },
+  leaf_mesophyll: {
+    label:'Leaf Mesophyll', short:'Chlorenchyma',
+    type:'plant', cellType:'Mesophyll cell',
+    sizeRange:[20,50], color:[40,180,60],
+    badge:'b-plant',
+    description:'Photosynthetic cells packed with chloroplasts. Irregular shapes with prominent green organelles.',
+    structures:['Cell wall','Cell membrane','Nucleus','Chloroplasts (green)','Vacuole','Intercellular spaces'],
+    keyFeatures:['Numerous chloroplasts','Site of photosynthesis','Palisade: columnar cells','Spongy: irregular + air spaces'],
+    stainEffect:{0:[40,180,60,0.4],1:[200,30,30,0.45],2:[40,120,200,0.4],3:[60,180,100,0.55]},
+    drawFn:'drawLeafCells',
+    edu:'Mesophyll cells are the main photosynthetic cells in leaves. Palisade mesophyll is tightly packed near the upper surface. Spongy mesophyll has air spaces for gas exchange. The green colour comes from chlorophyll in chloroplasts.',
+  },
+  root_tip: {
+    label:'Root Tip (Meristem)', short:'Allium root apex',
+    type:'plant', cellType:'Meristematic cell',
+    sizeRange:[10,25], color:[200,230,160],
+    badge:'b-plant',
+    description:'Zone of rapid cell division. Shows all stages of mitosis if prepared correctly.',
+    structures:['Cell wall','Nucleus (large)','Chromosomes (dividing)','Spindle fibres','Cell plate'],
+    keyFeatures:['Active mitosis','Small dense cells','Large nucleus:cytoplasm ratio','No large vacuole'],
+    stainEffect:{0:[200,230,160,0.25],1:[160,20,60,0.65],2:[80,80,220,0.55],3:[180,200,80,0.45]},
+    drawFn:'drawRootTipCells',
+    edu:'Root tip meristematic cells are ideal for observing mitosis because they divide constantly. The squash preparation (aceto-orcein stain + squash technique) spreads cells on a slide for viewing all mitosis stages simultaneously.',
+  },
+  // ── ANIMAL ──
+  cheek_cells: {
+    label:'Human Cheek Cells', short:'Buccal epithelium',
+    type:'animal', cellType:'Squamous epithelial',
+    sizeRange:[40,70], color:[255,220,180],
+    badge:'b-animal',
+    description:'Simple squamous epithelial cells from the inner cheek lining. Irregular flat shapes.',
+    structures:['Cell membrane','Nucleus','Cytoplasm','No cell wall','No chloroplasts','No large vacuole'],
+    keyFeatures:['No cell wall (flexible membrane)','Irregular/amoeboid shape','Smaller nucleus than plant cells','No chloroplasts or large vacuole'],
+    stainEffect:{0:[255,220,180,0.22],1:[200,50,80,0.5],2:[100,130,220,0.45],3:[220,160,100,0.4]},
+    drawFn:'drawCheekCells',
+    edu:'Cheek cells are a classic introduction to animal cells. Collected by gently scraping the inner cheek, they show typical animal cell features: no cell wall, flexible membrane, central nucleus. Methylene blue staining makes the nucleus visible.',
+  },
+  muscle_cells: {
+    label:'Striated Muscle', short:'Skeletal muscle fibre',
+    type:'animal', cellType:'Muscle fibre (syncytium)',
+    sizeRange:[10,50], color:[255,180,140],
+    badge:'b-animal',
+    description:'Long multinucleate fibres with visible cross-striations (bands of actin and myosin).',
+    structures:['Sarcolemma (membrane)','Multiple nuclei','A-bands (dark)','I-bands (light)','Z-lines','Mitochondria'],
+    keyFeatures:['Cross-striations (A and I bands)','Multinucleate','Very long cells','Striations = actin/myosin arrangement'],
+    stainEffect:{0:[255,180,140,0.25],1:[200,60,60,0.5],2:[80,100,200,0.45],3:[220,140,100,0.4]},
+    drawFn:'drawMuscleCells',
+    edu:'Skeletal muscle cells (fibres) are formed by fusion of myoblasts — hence multiple nuclei. Cross-striations result from the alternating arrangement of thick myosin (A-band) and thin actin (I-band) filaments. Haematoxylin and eosin (H&E) is the standard stain.',
+  },
+  // ── BLOOD ──
+  blood_smear: {
+    label:'Blood Smear', short:'Human blood (stained)',
+    type:'blood', cellType:'Mixed blood cells',
+    sizeRange:[6,12], color:[255,100,100],
+    badge:'b-blood',
+    description:'Wright-Giemsa stained peripheral blood smear showing erythrocytes, leucocytes, and platelets.',
+    structures:['Erythrocytes (RBC)','Neutrophil','Lymphocyte','Monocyte','Eosinophil','Platelets (thrombocytes)'],
+    keyFeatures:['RBC: biconcave, no nucleus','WBC: nucleated, larger','Platelets: tiny fragments','RBC most numerous (5 million/mm³)'],
+    stainEffect:{0:[255,100,100,0.3],1:[200,50,80,0.55],2:[80,100,220,0.5],3:[180,100,140,0.45]},
+    drawFn:'drawBloodSmear',
+    edu:'A blood smear is one of the most important medical slides. Erythrocytes (RBCs) are biconcave discs without a nucleus — maximising haemoglobin content. Leucocytes (WBCs) are nucleated and much larger. Wright-Giemsa stain colours different cell types distinctively.',
+  },
+  // ── MICROORGANISMS ──
+  bacteria_rod: {
+    label:'Bacillus (Rod bacteria)', short:'Bacillus subtilis',
+    type:'micro', cellType:'Prokaryote',
+    sizeRange:[1,5], color:[180,255,160],
+    badge:'b-micro',
+    description:'Rod-shaped bacteria (bacilli). Prokaryotic — no membrane-bound nucleus. Often seen in chains.',
+    structures:['Cell wall (peptidoglycan)','Cell membrane','Nucleoid (circular DNA)','Ribosomes','Flagella (some)','Capsule (some)'],
+    keyFeatures:['Prokaryotic — no nucleus','1-5 μm long','Cell wall of peptidoglycan','Rod-shaped (bacillus form)'],
+    stainEffect:{0:[180,255,160,0.5],1:[200,80,80,0.7],2:[100,160,240,0.6],3:[150,240,140,0.6]},
+    drawFn:'drawBacteria',
+    edu:'Bacteria are prokaryotic cells — much simpler than eukaryotic cells. They lack a membrane-bound nucleus, mitochondria, and other organelles. Their circular DNA lies freely in the cytoplasm (nucleoid region). Gram staining differentiates bacteria by cell wall structure.',
+  },
+  yeast: {
+    label:'Yeast Cells', short:'Saccharomyces cerevisiae',
+    type:'micro', cellType:'Unicellular fungus',
+    sizeRange:[5,10], color:[220,200,120],
+    badge:'b-micro',
+    description:'Oval eukaryotic fungal cells. Some show budding — asexual reproduction. Larger than bacteria.',
+    structures:['Cell wall (chitin)','Cell membrane','Nucleus','Vacuole','Mitochondria','Bud scars'],
+    keyFeatures:['Eukaryotic — has nucleus','5-10 μm','Reproduces by budding','Cell wall of chitin (not cellulose)'],
+    stainEffect:{0:[220,200,120,0.3],1:[200,80,50,0.55],2:[100,130,220,0.45],3:[160,200,100,0.5]},
+    drawFn:'drawYeast',
+    edu:'Yeast are unicellular fungi. As eukaryotes they have a membrane-bound nucleus, unlike bacteria. They reproduce asexually by budding — a small bud grows from the parent cell, eventually separating. Used in fermentation (bread, beer, wine) and as a model organism in genetics.',
+  },
+  // ── MITOSIS ──
+  mitosis_stages: {
+    label:'Mitosis (All Stages)', short:'Root tip squash',
+    type:'mitosis', cellType:'Dividing meristematic cells',
+    sizeRange:[10,25], color:[200,160,220],
+    badge:'b-plant',
+    description:'All stages of mitosis visible in a root tip squash preparation stained with aceto-orcein.',
+    structures:['Interphase nucleus','Prophase chromosomes','Metaphase plate','Anaphase separation','Telophase/cytokinesis'],
+    keyFeatures:['Interphase: nuclear envelope visible','Prophase: chromosomes condense','Metaphase: chromosomes at equator','Anaphase: chromatids separate','Telophase: two new nuclei form'],
+    stainEffect:{0:[200,160,220,0.25],1:[160,20,60,0.7],2:[80,80,220,0.6],3:[180,100,200,0.55]},
+    drawFn:'drawMitosis',
+    edu:'Mitosis produces two genetically identical daughter cells. The stages are PMAT: Prophase (chromosomes condense), Metaphase (line up at equator), Anaphase (chromatids pulled apart), Telophase (nuclear envelopes reform). Cytokinesis then divides the cytoplasm.',
+  },
+};
+
+const MAGS=[{val:100,label:'×100'},{val:400,label:'×400'},{val:1000,label:'×1000 (oil)'},{val:40,label:'×40'}];
+const STAINS=['None','Iodine','Methylene Blue','Acetocarmine','H&E'];
+const MODES=[
+  {name:'PLANT CELLS',     color:'act-bio',    keys:['onion_epidermal','leaf_mesophyll','root_tip']},
+  {name:'ANIMAL CELLS',    color:'act-cyan',   keys:['cheek_cells','muscle_cells']},
+  {name:'BLOOD SMEAR',     color:'act-orange', keys:['blood_smear']},
+  {name:'MICROORGANISMS',  color:'act-purple', keys:['bacteria_rod','yeast']},
+  {name:'MITOSIS STAGES',  color:'act-yellow', keys:['mitosis_stages','root_tip']},
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let appMode=0;
+let S={
+  specimen:null,
+  magIndex:1,
+  focus:0,
+  light:75,
+  stainIndex:0,
+  showLabels:true,
+  showAnnotation:0,  // 0=off, 1=arrows, 2=full
+  compareMode:false,
+  compareSpec:null,
+  snapCount:0,
+  timerID:null,
+  startTime:null,
+  eduMode:false,
+  animT:0,
+};
+
+// ═══════════════════════════════════════════
+//  BUILD SHELF
+// ═══════════════════════════════════════════
+function buildShelf(){
+  const shelf=document.getElementById('slideShelf');
+  shelf.innerHTML='';
+  const keys=MODES[appMode].keys;
+  keys.forEach(k=>{
+    const sp=SPECIMENS[k];
+    const el=document.createElement('div');
+    el.className='slide-card'+(S.specimen===sp?' sel':'');
+    el.id='sp-'+k;
+    el.onclick=()=>selectSpecimen(k);
+    const c=sp.color;
+    el.innerHTML=`<svg class="si-icon" viewBox="0 0 38 28">
+        <rect x="3" y="4" width="32" height="20" rx="3"
+          fill="rgba(${c[0]},${c[1]},${c[2]},0.2)"
+          stroke="rgba(${c[0]},${c[1]},${c[2]},0.5)" stroke-width="1"/>
+        <ellipse cx="19" cy="14" rx="8" ry="6"
+          fill="rgba(${c[0]},${c[1]},${c[2]},0.45)"/>
+        <ellipse cx="19" cy="14" rx="3" ry="2.5"
+          fill="rgba(${Math.max(0,c[0]-60)},${Math.max(0,c[1]-40)},${Math.max(0,c[2]-40)},0.6)"/>
+      </svg>
+      <div class="si-info">
+        <div class="si-name">${sp.label}</div>
+        <div class="si-desc" style="font-style:italic">${sp.short}</div>
+        <div class="si-meta">
+          <span class="badge ${sp.badge}">${sp.type.toUpperCase()}</span>
+          <span class="badge b-stained">${sp.cellType}</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function selectSpecimen(k){
+  S.specimen=SPECIMENS[k];
+  document.querySelectorAll('.slide-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('sp-'+k)?.classList.add('sel');
+  document.getElementById('btnSnap').disabled=false;
+  document.getElementById('btnMeasure').disabled=false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  updateReadouts(); updateLabels(); updateObs(); updateEdu(); drawLab();
+  toast('Slide loaded: '+S.specimen.label,'info');
+}
+
+function setMode(m){
+  appMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.className='mode-tab'+(i===m?' '+MODES[m].color:''));
+  S.specimen=null; S.compareMode=false;
+  buildShelf(); updateReadouts(); updateLabels(); updateObs(); drawLab();
+}
+
+function updateMag(){
+  const m=MAGS[S.magIndex];
+  document.getElementById('vMag').textContent=m.label;
+  document.getElementById('rdMag').textContent=m.label;
+  document.getElementById('ftMag').textContent=m.label;
+  updateReadouts();
+}
+
+function updateStain(){
+  const s=STAINS[S.stainIndex];
+  document.getElementById('vStain').textContent=s.toUpperCase();
+  document.getElementById('rdStain').textContent=s;
+  document.getElementById('ftStain').textContent=s;
+}
+
+function updateReadouts(){
+  if(!S.specimen){
+    ['rdSpec','rdSize','rdType','rdCount','rdScale'].forEach(id=>document.getElementById(id).textContent='—');
+    updateBadge(); return;
+  }
+  const sp=S.specimen;
+  const mag=MAGS[S.magIndex].val;
+  const sz=(sp.sizeRange[0]+sp.sizeRange[1])/2;
+  document.getElementById('rdSpec').textContent=sp.label;
+  document.getElementById('rdSize').textContent=sp.sizeRange[0]+'–'+sp.sizeRange[1]+' μm';
+  document.getElementById('rdType').textContent=sp.cellType;
+  document.getElementById('rdScale').textContent=(100/mag*1000).toFixed(0)+' μm per div';
+  document.getElementById('ftSpec').textContent=sp.label.slice(0,12);
+  document.getElementById('ftSize').textContent=sz.toFixed(0)+' μm';
+  // approx cells visible
+  const area=(600*500);
+  const cellArea=Math.PI*(sz/2)*(sz/2);
+  const scaleFactor=(mag/400)**2;
+  const vis=Math.round(area/(cellArea*scaleFactor*15));
+  document.getElementById('rdCount').textContent='~'+Math.max(1,vis);
+  updateBadge();
+}
+
+function updateLabels(){
+  const el=document.getElementById('structureLabels');
+  if(!S.specimen){el.innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:9px;color:var(--text-dim);padding:4px;">Select a slide to see structures.</div>';return;}
+  const colors={
+    'Cell wall':'#44ff88','Cell membrane':'#00d4ff','Nucleus':'#a855f7',
+    'Cytoplasm':'#88ffcc','Chloroplasts (green)':'#39ff14','Large central vacuole':'#00bfff',
+    'Vacuole':'#00bfff','Erythrocytes (RBC)':'#ff3355','Neutrophil':'#ffbb00',
+    'Lymphocyte':'#a855f7','Chromosomes (dividing)':'#ff6b35','Cell wall (peptidoglycan)':'#44ff88',
+    'Nucleoid (circular DNA)':'#a855f7','A-bands (dark)':'#ff3355','I-bands (light)':'#ffbb00',
+    'Multiple nuclei':'#a855f7','Platelets (thrombocytes)':'#ffbb00',
+    'Spindle fibres':'#00d4ff','Cell plate':'#39ff14',
+  };
+  el.innerHTML=S.specimen.structures.map(s=>{
+    const col=colors[s]||'#5a7a9a';
+    return `<div class="label-entry" style="border-left-color:${col}">
+      <span class="le-arrow" style="color:${col}">▸</span>
+      <span style="color:${col};font-size:10px;">${s}</span>
+    </div>`;
+  }).join('');
+}
+
+function updateObs(){
+  if(!S.specimen){document.getElementById('obsBox').innerHTML='Select a slide to begin observations.';return;}
+  const sp=S.specimen;
+  let html=`<b>${sp.label}</b><br><i style="color:var(--text-dim)">${sp.short}</i><br><br>${sp.description}<br><br><b>Key Features:</b>`;
+  sp.keyFeatures.forEach(f=>{ html+=`<span class="feat">✓ ${f}</span>`; });
+  document.getElementById('obsBox').innerHTML=html;
+}
+
+function updateEdu(){
+  if(!S.eduMode||!S.specimen){return;}
+  let h=`<b>${S.specimen.label}</b><br><br>${S.specimen.edu}`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.specimen){msg='SELECT A SPECIMEN SLIDE';color='var(--text-dim)';}
+  else if(S.focus!==0){msg='ADJUST FOCUS TO SHARPEN';color='var(--warning)';}
+  else if(S.stainIndex>0){msg='STAIN APPLIED — OBSERVE';color='var(--bio)';}
+  else{msg='IN FOCUS — OBSERVING';color='var(--bio)';}
+  sb.textContent=msg;sb.style.borderColor=color;sb.style.color=color;
+}
+
+// ═══════════════════════════════════════════
+//  ACTIONS
+// ═══════════════════════════════════════════
+function toggleLabels(){
+  S.showLabels=!S.showLabels;
+  document.getElementById('btnLabel').textContent=(S.showLabels?'🏷 HIDE':'🏷 SHOW')+' LABELS';
+  drawLab();
+}
+function takeSnapshot(){
+  S.snapCount++;
+  document.getElementById('rdSnaps').textContent=S.snapCount;
+  toast('📷 Snapshot '+S.snapCount+' saved — '+S.specimen.label+' ×'+MAGS[S.magIndex].val,'good');
+}
+function measureCell(){
+  if(!S.specimen) return;
+  const sp=S.specimen;
+  const sz=(sp.sizeRange[0]+sp.sizeRange[1])/2;
+  const mag=MAGS[S.magIndex].val;
+  const imgSize=(sz/mag*400).toFixed(1);
+  toast('Measured: '+sz.toFixed(0)+'μm actual | '+imgSize+'px at ×'+mag+' | Scale = '+(100/mag*1000).toFixed(0)+'μm/div','good');
+}
+function toggleCompare(){
+  S.compareMode=!S.compareMode;
+  document.getElementById('btnCompare').textContent=(S.compareMode?'⧉ EXIT':'⧉ SPLIT VIEW')+' COMPARE';
+  drawLab();
+  toast(S.compareMode?'Split view: current vs previous slide':'Single view mode','info');
+}
+function cycleAnnotation(){
+  S.showAnnotation=(S.showAnnotation+1)%3;
+  const labels=['✏ ANNOTATE STRUCTURES','✏ ARROWS ON','✏ FULL LABELS'];
+  document.getElementById('btnAnnotate').textContent=labels[S.showAnnotation];
+  drawLab();
+}
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+
+// ═══════════════════════════════════════════
+//  CANVAS RENDERING
+// ═══════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab(){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  if(S.compareMode && S.specimen){
+    // Split view
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W/2,H);ctx.clip();
+    drawMicroscopeView(ctx,W/2,H,0,0,S.specimen);
+    ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(W/2,0,W/2,H);ctx.clip();
+    // Draw second comparison specimen (next in list or unstained)
+    const keys=MODES[appMode].keys;
+    const idx=keys.findIndex(k=>SPECIMENS[k]===S.specimen);
+    const otherKey=keys[(idx+1)%keys.length];
+    drawMicroscopeView(ctx,W/2,H,W/2,0,SPECIMENS[otherKey]);
+    ctx.restore();
+    // Divider
+    ctx.strokeStyle='rgba(68,255,136,0.5)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+    // Labels
+    ctx.fillStyle='rgba(68,255,136,0.7)';ctx.font="9px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText(S.specimen.label,W/4,16);
+    ctx.fillText(SPECIMENS[keys[(keys.findIndex(k=>SPECIMENS[k]===S.specimen)+1)%keys.length]].label,W*3/4,16);
+  } else {
+    drawMicroscopeView(ctx,W,H,0,0,S.specimen);
+  }
+}
+
+function drawMicroscopeView(ctx,W,H,offX,offY,specimen){
+  const cx=offX+W/2, cy=offY+H/2;
+  const vR=Math.min(W,H)*0.45;
+
+  // Black surround (microscope body)
+  ctx.fillStyle='#000';ctx.fillRect(offX,offY,W,H);
+
+  if(!specimen){
+    // Empty slide
+    ctx.beginPath();ctx.arc(cx,cy,vR,0,Math.PI*2);
+    ctx.fillStyle='rgba(15,22,38,0.9)';ctx.fill();
+    ctx.strokeStyle='rgba(30,60,100,0.6)';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='rgba(0,212,255,0.12)';ctx.font="12px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('SELECT A SPECIMEN SLIDE',cx,cy);
+    ctx.font="9px 'Share Tech Mono'";ctx.fillStyle='rgba(0,212,255,0.07)';
+    ctx.fillText('FROM THE SHELF ON THE LEFT',cx,cy+20);
+    // Lens vignette
+    drawLensVignette(ctx,cx,cy,vR);
+    return;
+  }
+
+  // Focus blur amount
+  const blur=Math.abs(S.focus)*1.4;
+  const lightMult=S.light/100;
+
+  // Slide background
+  ctx.beginPath();ctx.arc(cx,cy,vR,0,Math.PI*2);
+  const stainCol=specimen.stainEffect[S.stainIndex];
+  const bgBrightness=Math.round(230*lightMult);
+  const stainR=Math.round((bgBrightness*(1-stainCol[3])+stainCol[0]*stainCol[3]));
+  const stainG=Math.round((bgBrightness*(1-stainCol[3])+stainCol[1]*stainCol[3]));
+  const stainB=Math.round((bgBrightness*(1-stainCol[3])+stainCol[2]*stainCol[3]));
+  ctx.fillStyle=`rgb(${stainR},${stainG},${stainB})`;ctx.fill();
+
+  // Clip to circular field of view
+  ctx.save();
+  ctx.beginPath();ctx.arc(cx,cy,vR-3,0,Math.PI*2);ctx.clip();
+
+  // Apply blur if out of focus
+  if(blur>0.5){
+    ctx.filter=`blur(${blur}px)`;
+  }
+
+  // Draw specimen cells
+  ctx.save();
+  callDrawFn(specimen.drawFn,ctx,cx,cy,vR,specimen,lightMult);
+  ctx.restore();
+  ctx.filter='none';
+
+  // Annotation overlays
+  if(S.showAnnotation>0 && S.showLabels){
+    drawAnnotations(ctx,cx,cy,vR,specimen);
+  }
+
+  // Scale bar
+  drawScaleBar(ctx,offX+W-120,offY+H-40,MAGS[S.magIndex].val,lightMult);
+
+  ctx.restore();
+
+  // Lens vignette + outer ring
+  drawLensVignette(ctx,cx,cy,vR);
+
+  // Magnification badge
+  ctx.fillStyle='rgba(0,0,0,0.7)';
+  rrect(ctx,cx-80,offY+10,160,24,4,true,false);
+  ctx.fillStyle='rgba(68,255,136,0.85)';ctx.font="bold 11px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(MAGS[S.magIndex].label+'  //  '+specimen.label,cx,offY+26);
+}
+
+function drawLensVignette(ctx,cx,cy,vR){
+  // Outer dark surround
+  ctx.save();
+  const vg=ctx.createRadialGradient(cx,cy,vR*0.82,cx,cy,vR+8);
+  vg.addColorStop(0,'rgba(0,0,0,0)');
+  vg.addColorStop(0.6,'rgba(0,0,0,0.6)');
+  vg.addColorStop(1,'rgba(0,0,0,0.98)');
+  ctx.fillStyle=vg;ctx.beginPath();ctx.arc(cx,cy,vR+10,0,Math.PI*2);ctx.fill();
+  // Lens ring
+  ctx.strokeStyle='rgba(50,80,130,0.8)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(cx,cy,vR,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='rgba(0,212,255,0.2)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(cx,cy,vR+4,0,Math.PI*2);ctx.stroke();
+  // Lens reflection arc
+  ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(cx-vR*0.1,cy-vR*0.1,vR*0.7,Math.PI*1.1,Math.PI*1.5);ctx.stroke();
+  ctx.restore();
+}
+
+// ── CELL DRAWING FUNCTIONS ─────────────────
+
+function callDrawFn(fn,ctx,cx,cy,vR,sp,lm){
+  const fns={drawOnionCells,drawLeafCells,drawRootTipCells,drawCheekCells,
+    drawMuscleCells,drawBloodSmear,drawBacteria,drawYeast,drawMitosis};
+  if(fns[fn]) fns[fn](ctx,cx,cy,vR,sp,lm);
+}
+
+function drawOnionCells(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const cw=Math.round(65*scale), ch=Math.round(25*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const cols={
+    wall:`rgba(${Math.round(180*lm)},${Math.round(160*lm)},${Math.round(100*lm)},0.85)`,
+    cytoplasm:`rgba(${Math.round(st[0]*lm*0.5+200*lm*0.5)},${Math.round(st[1]*lm*0.5+200*lm*0.5)},${Math.round(st[2]*lm*0.5+200*lm*0.5)},0.3)`,
+    nucleus:`rgba(${Math.round(120*lm)},${Math.round(60*lm)},${Math.round(150*lm)},${0.6*st[3]+0.05})`,
+    vacuole:`rgba(${Math.round(200*lm)},${Math.round(220*lm)},${Math.round(240*lm)},0.35)`,
+  };
+  const rows=Math.ceil((vR*2)/ch)+2, cols2=Math.ceil((vR*2)/cw)+2;
+  for(let row=-1;row<rows;row++){
+    const offX2=row%2===0?0:cw*0.15;
+    for(let col=-1;col<cols2;col++){
+      const rx=cx-vR+col*cw+offX2, ry=cy-vR+row*ch;
+      if(Math.hypot(rx+cw/2-cx,ry+ch/2-cy)>vR+cw) continue;
+      // Cell body
+      ctx.fillStyle=cols.cytoplasm;
+      rrect(ctx,rx+2,ry+2,cw-4,ch-4,3,true,false);
+      // Vacuole
+      ctx.fillStyle=cols.vacuole;
+      rrect(ctx,rx+cw*0.15,ry+ch*0.2,cw*0.68,ch*0.6,4,true,false);
+      // Cell wall
+      ctx.strokeStyle=cols.wall;ctx.lineWidth=1.8;
+      rrect(ctx,rx+1,ry+1,cw-2,ch-2,3,false,true);
+      // Nucleus
+      if(S.stainIndex>0){
+        ctx.beginPath();ctx.ellipse(rx+cw*0.5,ry+ch*0.5,cw*0.12,ch*0.28,0,0,Math.PI*2);
+        ctx.fillStyle=cols.nucleus;ctx.fill();
+      }
+    }
+  }
+}
+
+function drawLeafCells(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const cs=Math.round(32*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const wallCol=`rgba(${Math.round(80*lm)},${Math.round(140*lm)},${Math.round(80*lm)},0.8)`;
+  const cpCol=`rgba(${Math.round(30*lm)},${Math.round(st[1]*lm)},${Math.round(50*lm)},0.75)`;
+  const rng=seededRNG(42);
+  for(let i=0;i<60;i++){
+    const rx=cx-vR+rng()*vR*2, ry=cy-vR+rng()*vR*2;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.92) continue;
+    const w=cs*(0.7+rng()*0.7), h=cs*(0.5+rng()*0.6);
+    const angle=(rng()-0.5)*0.4;
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);
+    // Cell body
+    ctx.fillStyle=`rgba(${Math.round(140*lm)},${Math.round(200*lm)},${Math.round(130*lm)},0.25)`;
+    rrect(ctx,-w/2,-h/2,w,h,4,true,false);
+    ctx.strokeStyle=wallCol;ctx.lineWidth=1.5;
+    rrect(ctx,-w/2,-h/2,w,h,4,false,true);
+    // Chloroplasts (3-6 per cell)
+    const ncp=3+Math.floor(rng()*4);
+    for(let j=0;j<ncp;j++){
+      const ex=(rng()-0.5)*w*0.6, ey=(rng()-0.5)*h*0.6;
+      ctx.beginPath();ctx.ellipse(ex,ey,cs*0.09,cs*0.06,rng()*Math.PI,0,Math.PI*2);
+      ctx.fillStyle=cpCol;ctx.fill();
+    }
+    // Nucleus
+    ctx.beginPath();ctx.ellipse(0,0,w*0.12,h*0.14,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(160*lm)},${Math.round(80*lm)},${Math.round(80*lm)},${0.4+S.stainIndex*0.1})`;ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawRootTipCells(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const cs=Math.round(18*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const wallCol=`rgba(${Math.round(160*lm)},${Math.round(170*lm)},${Math.round(120*lm)},0.7)`;
+  const rng=seededRNG(17);
+  for(let row=0;row<14;row++){
+    for(let col=0;col<9;col++){
+      const rx=cx-vR*0.55+col*cs*1.1, ry=cy-vR*0.65+row*cs*1.15;
+      if(Math.hypot(rx-cx,ry-cy)>vR*0.88) continue;
+      ctx.fillStyle=`rgba(${Math.round(190*lm)},${Math.round(210*lm)},${Math.round(165*lm)},0.2)`;
+      rrect(ctx,rx,ry,cs,cs*1.1,2,true,false);
+      ctx.strokeStyle=wallCol;ctx.lineWidth=1.2;
+      rrect(ctx,rx,ry,cs,cs*1.1,2,false,true);
+      // Large nucleus (root tip cells)
+      const nx=rx+cs*0.5, ny=ry+cs*0.5;
+      ctx.beginPath();ctx.ellipse(nx,ny,cs*0.35,cs*0.38,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.round(140*lm)},${Math.round(60*lm)},${Math.round(160*lm)},${0.3+S.stainIndex*0.15})`;ctx.fill();
+    }
+  }
+}
+
+function drawCheekCells(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const cs=Math.round(55*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const rng=seededRNG(77);
+  for(let i=0;i<18;i++){
+    const rx=cx-vR*0.8+rng()*vR*1.6, ry=cy-vR*0.8+rng()*vR*1.6;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.88) continue;
+    const w=cs*(0.5+rng()*1.0), h=cs*(0.3+rng()*0.6);
+    const angle=rng()*Math.PI;
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);
+    // Flat squamous cell — irregular polygon
+    ctx.beginPath();
+    const pts=8;
+    for(let j=0;j<pts;j++){
+      const a=(j/pts)*Math.PI*2;
+      const r=(w/2)*(0.75+rng()*0.4), rh=(h/2)*(0.75+rng()*0.4);
+      j===0?ctx.moveTo(Math.cos(a)*r,Math.sin(a)*rh):ctx.lineTo(Math.cos(a)*r,Math.sin(a)*rh);
+    }
+    ctx.closePath();
+    ctx.fillStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm*0.7+180*lm*0.3)},${Math.round(st[2]*lm*0.5+160*lm*0.5)},0.3)`;ctx.fill();
+    ctx.strokeStyle=`rgba(${Math.round(200*lm)},${Math.round(160*lm)},${Math.round(130*lm)},0.55)`;ctx.lineWidth=1.2;ctx.stroke();
+    // Nucleus
+    ctx.beginPath();ctx.ellipse(0,0,w*0.14,h*0.22,rng()*Math.PI*0.3,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(100*lm)},${Math.round(60*lm)},${Math.round(160*lm)},${0.5+S.stainIndex*0.15})`;ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawMuscleCells(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const fiberW=Math.round(14*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const nFibers=Math.ceil(vR*2/fiberW)+2;
+  for(let i=-1;i<nFibers;i++){
+    const fy=cy-vR+i*fiberW;
+    // Fiber fill
+    ctx.fillStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm*0.6+180*lm*0.4)},${Math.round(st[2]*lm*0.5+150*lm*0.5)},0.28)`;
+    ctx.fillRect(cx-vR,fy,vR*2,fiberW-1);
+    // A-bands (dark) and I-bands (light) — striations
+    const bandW=Math.round(4*scale);
+    const bandSpacing=Math.round(8*scale);
+    for(let bx=cx-vR;bx<cx+vR;bx+=bandSpacing){
+      // Dark A-band
+      ctx.fillStyle=`rgba(${Math.round(st[0]*lm*0.7)},${Math.round(st[1]*lm*0.4)},${Math.round(st[2]*lm*0.4)},0.45)`;
+      ctx.fillRect(bx,fy,bandW,fiberW-1);
+    }
+    // Fiber boundary
+    ctx.strokeStyle=`rgba(${Math.round(180*lm)},${Math.round(140*lm)},${Math.round(120*lm)},0.4)`;
+    ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(cx-vR,fy+fiberW-1);ctx.lineTo(cx+vR,fy+fiberW-1);ctx.stroke();
+    // Nuclei along fiber edge
+    if(i%3===0){
+      for(let nx=cx-vR*0.6;nx<cx+vR*0.6;nx+=vR*0.5){
+        ctx.beginPath();ctx.ellipse(nx+seededRNG(i*7+1)()*20,fy+fiberW*0.85,Math.round(8*scale),Math.round(3*scale),0.1,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${Math.round(120*lm)},${Math.round(60*lm)},${Math.round(150*lm)},${0.5+S.stainIndex*0.1})`;ctx.fill();
+      }
+    }
+  }
+}
+
+function drawBloodSmear(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const rbcR=Math.round(7*scale);
+  const rng=seededRNG(99);
+  // RBCs — many, biconcave
+  for(let i=0;i<120;i++){
+    const rx=cx-vR*0.9+rng()*vR*1.8, ry=cy-vR*0.9+rng()*vR*1.8;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.9) continue;
+    const angle=rng()*Math.PI;
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);
+    // Biconcave disc (donut-like)
+    ctx.beginPath();ctx.ellipse(0,0,rbcR,rbcR*0.7,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(220*lm)},${Math.round(80*lm+S.stainIndex*20*lm)},${Math.round(80*lm)},0.75)`;ctx.fill();
+    // Central pallor
+    ctx.beginPath();ctx.ellipse(0,0,rbcR*0.4,rbcR*0.28,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(240*lm)},${Math.round(180*lm)},${Math.round(160*lm)},0.5)`;ctx.fill();
+    ctx.restore();
+  }
+  // WBCs — a few, larger with nuclei
+  const wbcTypes=[
+    {r:rbcR*2.0,ncol:`rgba(${Math.round(100*lm)},${Math.round(60*lm)},${Math.round(180*lm)},0.85)`,nShape:'lobed',label:'Neutrophil'},
+    {r:rbcR*1.7,ncol:`rgba(${Math.round(120*lm)},${Math.round(40*lm)},${Math.round(160*lm)},0.85)`,nShape:'round',label:'Lymphocyte'},
+    {r:rbcR*2.3,ncol:`rgba(${Math.round(80*lm)},${Math.round(50*lm)},${Math.round(170*lm)},0.85)`,nShape:'kidney',label:'Monocyte'},
+  ];
+  for(let w=0;w<3;w++){
+    const wt=wbcTypes[w];
+    const wx=cx+(w-1)*vR*0.5+seededRNG(w*200)()*30-15;
+    const wy=cy+seededRNG(w*300)()*60-30;
+    if(Math.hypot(wx-cx,wy-cy)>vR*0.75) continue;
+    ctx.beginPath();ctx.arc(wx,wy,wt.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(230*lm)},${Math.round(220*lm)},${Math.round(240*lm)},0.8)`;ctx.fill();
+    ctx.strokeStyle=`rgba(180,140,200,0.5)`;ctx.lineWidth=1;ctx.stroke();
+    // Nucleus
+    if(wt.nShape==='lobed'){
+      for(let l=0;l<3;l++){
+        const la=l*(Math.PI*0.6)-Math.PI*0.3;
+        ctx.beginPath();ctx.ellipse(wx+Math.cos(la)*wt.r*0.4,wy+Math.sin(la)*wt.r*0.4,wt.r*0.28,wt.r*0.22,la,0,Math.PI*2);
+        ctx.fillStyle=wt.ncol;ctx.fill();
+      }
+    } else if(wt.nShape==='round'){
+      ctx.beginPath();ctx.arc(wx,wy,wt.r*0.6,0,Math.PI*2);ctx.fillStyle=wt.ncol;ctx.fill();
+    } else {
+      ctx.beginPath();ctx.ellipse(wx,wy,wt.r*0.6,wt.r*0.45,0.4,0,Math.PI*2);ctx.fillStyle=wt.ncol;ctx.fill();
+      ctx.beginPath();ctx.ellipse(wx+wt.r*0.2,wy,wt.r*0.35,wt.r*0.3,0.4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.round(30*lm)},0,${Math.round(100*lm)},0.4)`;ctx.fill();
+    }
+    if(S.showLabels&&S.showAnnotation>0){
+      ctx.fillStyle='rgba(255,187,0,0.8)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+      ctx.fillText(wt.label,wx,wy-wt.r-4);
+    }
+  }
+  // Platelets — tiny
+  for(let p=0;p<30;p++){
+    const px=cx-vR*0.8+rng()*vR*1.6, py=cy-vR*0.8+rng()*vR*1.6;
+    if(Math.hypot(px-cx,py-cy)>vR*0.88) continue;
+    ctx.beginPath();ctx.ellipse(px,py,rbcR*0.28,rbcR*0.18,rng()*Math.PI,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(200*lm)},${Math.round(160*lm)},${Math.round(220*lm)},0.7)`;ctx.fill();
+  }
+}
+
+function drawBacteria(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const bLen=Math.round(12*scale), bW=Math.round(4*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const rng=seededRNG(33);
+  for(let i=0;i<80;i++){
+    const rx=cx-vR*0.85+rng()*vR*1.7, ry=cy-vR*0.85+rng()*vR*1.7;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.88) continue;
+    const angle=rng()*Math.PI;
+    const inChain=rng()<0.35;
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);
+    const nInChain=inChain?Math.floor(rng()*3)+2:1;
+    for(let c=0;c<nInChain;c++){
+      const ox=c*bLen*0.95;
+      rrect(ctx,ox-bLen/2,-(bW/2),bLen,bW,bW/2,true,false);
+      ctx.fillStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm)},${Math.round(st[2]*lm)},${st[3]*0.9})`;ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.round(st[0]*lm*0.6)},${Math.round(st[1]*lm*0.6)},${Math.round(st[2]*lm*0.6)},0.4)`;
+      ctx.lineWidth=0.6;rrect(ctx,ox-bLen/2,-(bW/2),bLen,bW,bW/2,false,true);
+      // Nucleoid (if stained)
+      if(S.stainIndex>0){
+        ctx.beginPath();ctx.ellipse(ox,0,bLen*0.28,bW*0.32,0,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${Math.round(80*lm)},${Math.round(20*lm)},${Math.round(120*lm)},0.65)`;ctx.fill();
+      }
+    }
+    // Flagella
+    if(rng()<0.3){
+      ctx.strokeStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm)},${Math.round(st[2]*lm)},0.3)`;ctx.lineWidth=0.5;
+      ctx.beginPath();
+      ctx.moveTo(bLen/2,0);
+      ctx.quadraticCurveTo(bLen*0.9,bLen*0.3,bLen*1.5,0);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawYeast(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const yr=Math.round(8*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  const rng=seededRNG(55);
+  for(let i=0;i<45;i++){
+    const rx=cx-vR*0.85+rng()*vR*1.7, ry=cy-vR*0.85+rng()*vR*1.7;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.88) continue;
+    const wr=yr*(0.8+rng()*0.5), wh=wr*(0.8+rng()*0.35);
+    const angle=rng()*Math.PI;
+    ctx.save();ctx.translate(rx,ry);ctx.rotate(angle);
+    // Cell body
+    ctx.beginPath();ctx.ellipse(0,0,wr,wh,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(st[0]*lm*0.4+210*lm*0.6)},${Math.round(st[1]*lm*0.4+190*lm*0.6)},${Math.round(st[2]*lm*0.4+140*lm*0.6)},0.5)`;ctx.fill();
+    ctx.strokeStyle=`rgba(${Math.round(180*lm)},${Math.round(160*lm)},${Math.round(100*lm)},0.7)`;ctx.lineWidth=1.2;ctx.stroke();
+    // Nucleus (eukaryote!)
+    ctx.beginPath();ctx.ellipse(0,0,wr*0.32,wh*0.32,0.2,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(120*lm)},${Math.round(80*lm)},${Math.round(170*lm)},${0.45+S.stainIndex*0.1})`;ctx.fill();
+    // Vacuole
+    ctx.beginPath();ctx.ellipse(wr*0.3,wh*0.2,wr*0.22,wh*0.22,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(210*lm)},${Math.round(220*lm)},${Math.round(230*lm)},0.4)`;ctx.fill();
+    // Bud (25% chance)
+    if(rng()<0.28){
+      const ba=rng()*Math.PI*2;
+      const br=wr*0.55;
+      ctx.beginPath();ctx.ellipse(Math.cos(ba)*(wr+br*0.3),Math.sin(ba)*(wh+br*0.3)*0.7,br,br*0.85,ba,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.round(st[0]*lm*0.4+200*lm*0.6)},${Math.round(st[1]*lm*0.4+180*lm*0.6)},${Math.round(st[2]*lm*0.4+130*lm*0.6)},0.45)`;ctx.fill();
+      ctx.strokeStyle=`rgba(${Math.round(160*lm)},${Math.round(140*lm)},${Math.round(80*lm)},0.6)`;ctx.lineWidth=1;ctx.stroke();
+    }
+    // Bud scar
+    ctx.beginPath();ctx.arc(-wr*0.7,0,wr*0.1,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(160*lm)},${Math.round(130*lm)},${Math.round(80*lm)},0.35)`;ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawMitosis(ctx,cx,cy,vR,sp,lm){
+  const mag=MAGS[S.magIndex].val;
+  const scale=400/mag;
+  const cs=Math.round(30*scale);
+  const st=sp.stainEffect[S.stainIndex];
+  // Draw 5 specific cells showing each mitosis stage
+  const stages=[
+    {name:'Interphase',  cx:cx-vR*0.5, cy:cy-vR*0.35, drawStage:drawInterphase},
+    {name:'Prophase',    cx:cx+vR*0.4, cy:cy-vR*0.3,  drawStage:drawProphase},
+    {name:'Metaphase',   cx:cx+vR*0.05,cy:cy+vR*0.15, drawStage:drawMetaphase},
+    {name:'Anaphase',    cx:cx-vR*0.5, cy:cy+vR*0.3,  drawStage:drawAnaphase},
+    {name:'Telophase',   cx:cx+vR*0.45,cy:cy+vR*0.38, drawStage:drawTelophase},
+  ];
+  // Background cells (filler)
+  const rng=seededRNG(88);
+  for(let i=0;i<20;i++){
+    const rx=cx-vR*0.9+rng()*vR*1.8, ry=cy-vR*0.9+rng()*vR*1.8;
+    if(Math.hypot(rx-cx,ry-cy)>vR*0.9) continue;
+    rrect(ctx,rx-cs*0.5,ry-cs*0.6,cs,cs*1.15,3,true,false);
+    ctx.fillStyle=`rgba(${Math.round(190*lm)},${Math.round(205*lm)},${Math.round(165*lm)},0.18)`;ctx.fill();
+    ctx.strokeStyle=`rgba(${Math.round(160*lm)},${Math.round(170*lm)},${Math.round(120*lm)},0.5)`;ctx.lineWidth=1;
+    rrect(ctx,rx-cs*0.5,ry-cs*0.6,cs,cs*1.15,3,false,true);
+  }
+  // Stage cells
+  stages.forEach(s=>{
+    if(Math.hypot(s.cx-cx,s.cy-cy)>vR*0.82) return;
+    ctx.save();
+    s.drawStage(ctx,s.cx,s.cy,cs,lm,st);
+    ctx.restore();
+    if(S.showLabels&&S.showAnnotation>0){
+      ctx.fillStyle='rgba(255,187,0,0.9)';ctx.font="bold 9px 'Share Tech Mono'";ctx.textAlign='center';
+      ctx.fillText(s.name,s.cx,s.cy-cs*0.85);
+    }
+  });
+}
+
+function drawInterphase(ctx,x,y,cs,lm,st){
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,true,false);
+  ctx.fillStyle=`rgba(190,205,165,0.2)`;ctx.fill();
+  ctx.strokeStyle=`rgba(160,170,120,0.65)`;ctx.lineWidth=1.5;
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,false,true);
+  ctx.beginPath();ctx.ellipse(x,y,cs*0.28,cs*0.3,0,0,Math.PI*2);
+  ctx.fillStyle=`rgba(${Math.round(140*lm)},${Math.round(60*lm)},${Math.round(170*lm)},${0.5+st[3]*0.2})`;ctx.fill();
+  ctx.strokeStyle='rgba(180,100,200,0.5)';ctx.lineWidth=1;ctx.stroke();
+  // Nuclear envelope visible in interphase
+  ctx.beginPath();ctx.ellipse(x,y,cs*0.3,cs*0.32,0,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(180,100,200,0.3)`;ctx.lineWidth=0.8;ctx.stroke();
+}
+
+function drawProphase(ctx,x,y,cs,lm,st){
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,true,false);
+  ctx.fillStyle='rgba(190,205,165,0.2)';ctx.fill();
+  ctx.strokeStyle='rgba(160,170,120,0.65)';ctx.lineWidth=1.5;
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,false,true);
+  // Condensed chromosomes (X-shapes)
+  const chrs=[{dx:-cs*0.1,dy:-cs*0.15},{dx:cs*0.1,dy:cs*0.05},{dx:-cs*0.05,dy:cs*0.15},{dx:cs*0.12,dy:-cs*0.22}];
+  chrs.forEach(c=>{
+    ctx.save();ctx.translate(x+c.dx,y+c.dy);ctx.rotate(Math.random()*0.8);
+    drawChromosome(ctx,cs*0.12,lm,st);ctx.restore();
+  });
+}
+
+function drawMetaphase(ctx,x,y,cs,lm,st){
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,true,false);
+  ctx.fillStyle='rgba(190,205,165,0.2)';ctx.fill();
+  ctx.strokeStyle='rgba(160,170,120,0.65)';ctx.lineWidth=1.5;
+  rrect(ctx,x-cs*0.5,y-cs*0.6,cs,cs*1.15,3,false,true);
+  // Spindle fibres
+  ctx.strokeStyle=`rgba(0,200,200,${0.2+st[3]*0.2})`;ctx.lineWidth=0.6;ctx.setLineDash([2,3]);
+  [[-cs*0.18,-cs*0.45],[0,-cs*0.45],[cs*0.18,-cs*0.45]].forEach(([ex,ey])=>{
+    ctx.beginPath();ctx.moveTo(x+ex,y+ey);ctx.lineTo(x+ex*0.3,y);ctx.moveTo(x+ex,y+cs*0.55);ctx.lineTo(x+ex*0.3,y);ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  // Chromosomes aligned at metaphase plate
+  [[-cs*0.18,0],[0,0],[cs*0.18,0]].forEach(([dx,dy])=>{
+    ctx.save();ctx.translate(x+dx,y+dy);drawChromosome(ctx,cs*0.12,lm,st);ctx.restore();
+  });
+}
+
+function drawAnaphase(ctx,x,y,cs,lm,st){
+  rrect(ctx,x-cs*0.5,y-cs*0.65,cs,cs*1.3,3,true,false);
+  ctx.fillStyle='rgba(190,205,165,0.2)';ctx.fill();
+  ctx.strokeStyle='rgba(160,170,120,0.65)';ctx.lineWidth=1.5;
+  rrect(ctx,x-cs*0.5,y-cs*0.65,cs,cs*1.3,3,false,true);
+  // Two groups of chromatids moving apart
+  [[-1,1]].forEach(()=>{
+    [[-cs*0.18,-cs*0.3],[0,-cs*0.3],[cs*0.18,-cs*0.3]].forEach(([dx,dy])=>{
+      ctx.save();ctx.translate(x+dx,y+dy);
+      ctx.beginPath();ctx.ellipse(0,0,cs*0.08,cs*0.14,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.round(st[0]*lm*1.2)},${Math.round(st[1]*lm*0.3)},${Math.round(st[2]*lm*0.5)},0.75)`;ctx.fill();ctx.restore();
+    });
+    [[-cs*0.18,cs*0.3],[0,cs*0.3],[cs*0.18,cs*0.3]].forEach(([dx,dy])=>{
+      ctx.save();ctx.translate(x+dx,y+dy);
+      ctx.beginPath();ctx.ellipse(0,0,cs*0.08,cs*0.14,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.round(st[0]*lm*1.2)},${Math.round(st[1]*lm*0.3)},${Math.round(st[2]*lm*0.5)},0.75)`;ctx.fill();ctx.restore();
+    });
+  });
+}
+
+function drawTelophase(ctx,x,y,cs,lm,st){
+  // Two new cells forming
+  ctx.beginPath();ctx.ellipse(x,y-cs*0.35,cs*0.45,cs*0.42,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(190,205,165,0.2)';ctx.fill();
+  ctx.strokeStyle='rgba(160,170,120,0.65)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(x,y+cs*0.35,cs*0.45,cs*0.42,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(190,205,165,0.2)';ctx.fill();ctx.stroke();
+  // Cell plate
+  ctx.strokeStyle=`rgba(68,255,136,0.5)`;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(x-cs*0.45,y);ctx.lineTo(x+cs*0.45,y);ctx.stroke();ctx.setLineDash([]);
+  // Two nuclei reforming
+  [{ny:-cs*0.35},{ny:cs*0.35}].forEach(n=>{
+    ctx.beginPath();ctx.ellipse(x,y+n.ny,cs*0.2,cs*0.22,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${Math.round(140*lm)},${Math.round(60*lm)},${Math.round(170*lm)},${0.4+st[3]*0.2})`;ctx.fill();
+    ctx.strokeStyle='rgba(180,100,200,0.4)';ctx.lineWidth=0.8;ctx.stroke();
+  });
+}
+
+function drawChromosome(ctx,size,lm,st){
+  // X-shaped chromosome
+  ctx.beginPath();ctx.ellipse(0,-size*0.6,size*0.3,size*0.55,0,0,Math.PI*2);
+  ctx.fillStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm*0.4)},${Math.round(st[2]*lm*0.5)},0.8)`;ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,size*0.6,size*0.3,size*0.55,0,0,Math.PI*2);
+  ctx.fillStyle=`rgba(${Math.round(st[0]*lm)},${Math.round(st[1]*lm*0.4)},${Math.round(st[2]*lm*0.5)},0.8)`;ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,size*0.18,0,Math.PI*2);
+  ctx.fillStyle=`rgba(${Math.round(st[0]*lm*1.2)},${Math.round(st[1]*lm*0.3)},${Math.round(st[2]*lm*0.6)},0.9)`;ctx.fill();
+}
+
+// Annotation overlays
+function drawAnnotations(ctx,cx,cy,vR,sp){
+  if(!sp||S.showAnnotation===0) return;
+  const annots={
+    drawOnionCells:[{label:'Cell wall',x:0.18,y:-0.1,col:'#44ff88'},{label:'Nucleus',x:-0.15,y:0.05,col:'#a855f7'},{label:'Vacuole',x:0.05,y:0.12,col:'#00bfff'}],
+    drawLeafCells:[{label:'Chloroplast',x:0.1,y:-0.15,col:'#39ff14'},{label:'Cell wall',x:-0.2,y:0.2,col:'#44ff88'},{label:'Nucleus',x:0.0,y:0.0,col:'#a855f7'}],
+    drawCheekCells:[{label:'Nucleus',x:0.0,y:-0.05,col:'#a855f7'},{label:'Cytoplasm',x:0.2,y:0.15,col:'#88ffcc'},{label:'Cell membrane',x:-0.25,y:-0.2,col:'#00d4ff'}],
+    drawBloodSmear:[{label:'Erythrocyte',x:-0.1,y:0.2,col:'#ff3355'},{label:'WBC',x:0.45,y:0.0,col:'#ffbb00'},{label:'Platelets',x:-0.3,y:-0.3,col:'#a855f7'}],
+    drawBacteria:[{label:'Bacillus',x:0.1,y:-0.1,col:'#44ff88'},{label:'Nucleoid',x:-0.1,y:0.2,col:'#a855f7'},{label:'Cell wall',x:0.25,y:0.1,col:'#44ff88'}],
+    drawYeast:[{label:'Nucleus',x:-0.1,y:-0.1,col:'#a855f7'},{label:'Bud',x:0.25,y:-0.2,col:'#ffbb00'},{label:'Vacuole',x:0.1,y:0.15,col:'#00bfff'}],
+    drawMitosis:[{label:'Interphase',x:-0.5,y:-0.5,col:'#88ffcc'},{label:'Metaphase',x:0.05,y:0.1,col:'#ffbb00'},{label:'Anaphase',x:-0.5,y:0.25,col:'#ff6b35'}],
+  };
+  const list=annots[sp.drawFn];
+  if(!list) return;
+  list.forEach(a=>{
+    const ax=cx+a.x*vR, ay=cy+a.y*vR;
+    if(S.showAnnotation===2){
+      ctx.save();
+      ctx.strokeStyle=a.col+'99';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+(a.x>0?28:-28),ay-22);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='rgba(0,0,0,0.7)';rrect(ctx,ax+(a.x>0?28:-86),ay-34,58,14,3,true,false);
+      ctx.fillStyle=a.col;ctx.font="8px 'Share Tech Mono'";
+      ctx.textAlign=a.x>0?'left':'right';
+      ctx.fillText(a.label,ax+(a.x>0?32:-28),ay-24);
+      ctx.restore();
+    } else {
+      ctx.beginPath();ctx.arc(ax,ay,3,0,Math.PI*2);
+      ctx.fillStyle=a.col+'cc';ctx.fill();
+    }
+  });
+}
+
+function drawScaleBar(ctx,x,y,mag,lm){
+  const barUm=mag>=1000?10:mag>=400?20:mag>=100?50:100;
+  const barPx=barUm*(400/mag)*0.8;
+  ctx.fillStyle='rgba(0,0,0,0.6)';
+  ctx.fillRect(x-barPx-8,y-14,barPx+16,18);
+  ctx.fillStyle=`rgba(${Math.round(220*lm)},${Math.round(220*lm)},${Math.round(220*lm)},0.9)`;
+  ctx.fillRect(x-barPx,y-8,barPx,4);
+  ctx.fillStyle=`rgba(${Math.round(220*lm)},${Math.round(220*lm)},${Math.round(220*lm)},0.8)`;
+  ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(barUm+' μm',x-barPx/2,y+6);
+}
+
+// Seeded pseudo-random for deterministic cell positions
+function seededRNG(seed){
+  let s=seed;
+  return function(){s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;};
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  RESET & TIMER & TOAST
+// ═══════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={specimen:null,magIndex:1,focus:0,light:75,stainIndex:0,showLabels:true,
+    showAnnotation:0,compareMode:false,compareSpec:null,snapCount:0,
+    timerID:null,startTime:null,eduMode:S.eduMode};
+  document.getElementById('slMag').value=1;document.getElementById('vMag').textContent='×400';
+  document.getElementById('slFocus').value=0;document.getElementById('vFocus').textContent='0';
+  document.getElementById('slLight').value=75;document.getElementById('vLight').textContent='75%';
+  document.getElementById('slStain').value=0;document.getElementById('vStain').textContent='NONE';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('rdSnaps').textContent='0';
+  document.getElementById('rdStain').textContent='None';
+  document.getElementById('ftStain').textContent='None';
+  document.getElementById('ftMag').textContent=MAGS[1].label;
+  document.getElementById('btnLabel').textContent='🏷 TOGGLE LABELS';
+  document.getElementById('btnCompare').textContent='⧉ SPLIT VIEW COMPARE';
+  document.getElementById('btnAnnotate').textContent='✏ ANNOTATE STRUCTURES';
+  ['btnSnap','btnMeasure'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); updateReadouts(); updateLabels(); updateObs(); drawLab();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime)return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildShelf();
+updateReadouts();
+updateLabels();
+updateObs();
+drawLab();
+</script>
+</body>
+</html>

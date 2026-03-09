@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ohm's Law Verification Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  /* COMPONENT CARDS */
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .comp-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .comp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .comp-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .comp-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.15);}
+  .comp-card.sel::before{background:var(--accent2);}
+  .cc-icon{width:36px;height:28px;flex-shrink:0;}
+  .cc-info{flex:1;min-width:0;}
+  .cc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .cc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .cc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-ohmic{background:rgba(57,255,20,0.1);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .b-nonohmic{background:rgba(255,51,85,0.1);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-info{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-warn{background:rgba(255,187,0,0.1);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+
+  /* CONTROLS */
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 25%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  /* DATA TABLE */
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.header{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.v-good{color:var(--accent2);}
+  .data-cell.v-warn{color:var(--warning);}
+
+  /* GRAPH */
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:140px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:10px;margin:7px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:22px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ OHM'S LAW VERIFICATION LAB // CIRCUIT ANALYSIS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"    id="tab0" onclick="setMode(0)">⚡ V vs I (FIXED R)</div>
+  <div class="mode-tab"             id="tab1" onclick="setMode(1)">🔋 I vs R (FIXED V)</div>
+  <div class="mode-tab"             id="tab2" onclick="setMode(2)">💡 NON-OHMIC</div>
+  <div class="mode-tab"             id="tab3" onclick="setMode(3)">🔗 SERIES</div>
+  <div class="mode-tab"             id="tab4" onclick="setMode(4)">⚙ PARALLEL</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// component shelf</div>
+    <div class="shelf-label" id="shelfLabel">SELECT RESISTOR / COMPONENT</div>
+    <div id="compShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// circuit controls</div>
+    <div id="circuitControls"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// experiment actions</div>
+    <button class="btn btn-cyan"   id="btnRecord"   onclick="recordReading()"  disabled>📊 RECORD READING</button>
+    <button class="btn btn-green"  id="btnSweep"    onclick="autoSweep()"      disabled>⚡ AUTO SWEEP ALL V</button>
+    <button class="btn btn-orange" id="btnVerify"   onclick="verifyOhm()"      disabled>✓ VERIFY OHM'S LAW</button>
+    <button class="btn btn-purple" id="btnExport"   onclick="exportGraph()"    disabled>⬇ EXPORT GRAPH</button>
+    <button class="btn btn-red"                     onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">COMPONENT</span><span class="rv" id="rdComp">—</span></div>
+    <div class="readout"><span class="rk">MODE</span><span class="rv" id="rdMode">V vs I</span></div>
+    <div class="readout"><span class="rk">VOLTAGE V (volts)</span><span class="rv big" id="rdV" style="color:var(--warning)">0.00 V</span></div>
+    <div class="readout"><span class="rk">CURRENT I (mA)</span><span class="rv big" id="rdI" style="color:var(--accent2)">0.00 mA</span></div>
+    <div class="readout"><span class="rk">RESISTANCE R (Ω)</span><span class="rv big" id="rdR" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">POWER P (mW)</span><span class="rv" id="rdP">—</span></div>
+    <div class="readout"><span class="rk">NOMINAL R (Ω)</span><span class="rv" id="rdNominal">—</span></div>
+    <div class="readout"><span class="rk">% ERROR</span><span class="rv" id="rdError">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+    <div class="readout"><span class="rk">R² (linearity)</span><span class="rv" id="rdR2">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A COMPONENT</div>
+
+    <div class="ptitle">// V-I characteristic graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="140"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row header">
+      <div class="data-cell hd">V (V)</div>
+      <div class="data-cell hd">I (mA)</div>
+      <div class="data-cell hd">R (Ω)</div>
+      <div class="data-cell hd">P (mW)</div>
+    </div>
+    <div id="dataTable" style="max-height:100px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Physics</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a component to begin.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">COMPONENT</span><span class="fv" id="ftComp">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">V vs I</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">VOLTAGE</span><span class="fv" id="ftV">0.00 V</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">CURRENT</span><span class="fv" id="ftI">0.00 mA</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">R_CALC</span><span class="fv" id="ftR">— Ω</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ OHM'S LAW VERIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  COMPONENT DATABASE
+// ════════════════════════════════════════════
+const COMPONENTS = {
+  R100: {
+    label:'100 Ω', name:'Carbon Film Resistor',
+    R:100, ohmic:true, color:[255,165,0],
+    bands:['brown','black','brown','gold'],
+    desc:'±5% tolerance', type:'resistor',
+    maxV:12, maxI:120,
+    noiseLevel:0.01,
+    info:'Carbon film, 1/4W rated. Follows Ohm\'s law precisely within rated limits.',
+  },
+  R470: {
+    label:'470 Ω', name:'Carbon Film Resistor',
+    R:470, ohmic:true, color:[255,165,0],
+    bands:['yellow','violet','brown','gold'],
+    desc:'±5% tolerance', type:'resistor',
+    maxV:12, maxI:25,
+    noiseLevel:0.01,
+    info:'Standard carbon film. Linear V-I characteristic expected.',
+  },
+  R1k: {
+    label:'1 kΩ', name:'Carbon Film Resistor',
+    R:1000, ohmic:true, color:[255,165,0],
+    bands:['brown','black','red','gold'],
+    desc:'±5% tolerance', type:'resistor',
+    maxV:12, maxI:12,
+    noiseLevel:0.008,
+    info:'1 kΩ — ideal for demonstrating Ohm\'s law at low current.',
+  },
+  R2k2: {
+    label:'2.2 kΩ', name:'Carbon Film Resistor',
+    R:2200, ohmic:true, color:[255,165,0],
+    bands:['red','red','red','gold'],
+    desc:'±5% tolerance', type:'resistor',
+    maxV:12, maxI:5.5,
+    noiseLevel:0.008,
+    info:'2.2 kΩ series resistor value. Linear throughout.',
+  },
+  WIRE: {
+    label:'Resistance Wire', name:'Nichrome Wire (30cm)',
+    R:15, ohmic:true, color:[200,200,200],
+    bands:null,
+    desc:'L=30cm, d=0.5mm', type:'wire',
+    maxV:6, maxI:400,
+    noiseLevel:0.02,
+    info:'Resistance wire — ohmic over normal range, resistance increases slightly with temperature.',
+  },
+  LED: {
+    label:'LED (Red)', name:'Light Emitting Diode',
+    R:null, ohmic:false, color:[255,50,50],
+    bands:null,
+    desc:'Vf≈2.0V, If≈20mA', type:'diode',
+    maxV:3.5, maxI:30,
+    noiseLevel:0.03,
+    info:'Non-ohmic device. Current rises exponentially above forward voltage (Shockley diode equation).',
+    Vf:2.0, Is:1e-9, n:1.8,
+  },
+  BULB: {
+    label:'Lamp (Filament)', name:'Tungsten Filament Lamp',
+    R:null, ohmic:false, color:[255,220,100],
+    bands:null,
+    desc:'12V 0.6W MES lamp', type:'lamp',
+    maxV:12, maxI:80,
+    noiseLevel:0.025,
+    info:'Non-ohmic — resistance increases with temperature. R ∝ T for tungsten.',
+    R_cold:18, R_hot:240,
+  },
+  THERM: {
+    label:'NTC Thermistor', name:'Negative Temp. Coeff.',
+    R:null, ohmic:false, color:[100,200,100],
+    bands:null,
+    desc:'R₂₅=10kΩ, B=3950K', type:'thermistor',
+    maxV:5, maxI:0.5,
+    noiseLevel:0.015,
+    info:'NTC: resistance decreases as temperature rises. Non-ohmic — self-heating causes drift.',
+    R25:10000, B:3950,
+  },
+};
+
+// MODE DEFINITIONS
+const MODES = [
+  {name:'V vs I (Fixed R)',   color:'act-cyan',   desc:'Vary voltage, measure current — verify linearity'},
+  {name:'I vs R (Fixed V)',   color:'act-green',  desc:'Vary resistor, measure current — verify I=V/R'},
+  {name:'Non-Ohmic Devices',  color:'act-orange', desc:'Diode / bulb — observe non-linear V-I curves'},
+  {name:'Series Circuit',     color:'act-purple', desc:'R_total = R₁ + R₂ — verify series rule'},
+  {name:'Parallel Circuit',   color:'act-yellow', desc:'1/R_t = 1/R₁ + 1/R₂ — verify parallel rule'},
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let appMode = 0;
+let S = {
+  comp: null,
+  comp2: null,        // second resistor for series/parallel
+  voltage: 1.0,
+  resistance: 100,
+  dataPoints: [],     // {V, I, R_calc, P}
+  currentV: 0,
+  currentI: 0,
+  currentR: null,
+  verified: false,
+  rSquared: null,
+  slopeR: null,
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  // animation
+  electrons: [],
+  sweeping: false,
+  switchOn: false,
+};
+
+// ════════════════════════════════════════════
+//  CURRENT CALCULATION  (with noise + component model)
+// ════════════════════════════════════════════
+function calcCurrent(V, comp) {
+  if(!comp) return 0;
+  const noise = () => (Math.random() - 0.5) * 2 * comp.noiseLevel;
+
+  if(comp.type === 'resistor' || comp.type === 'wire') {
+    // Ohmic: I = V/R  with small Gaussian noise
+    return Math.max(0, (V / comp.R) * 1000 * (1 + noise())); // mA
+  }
+  if(comp.type === 'diode') {
+    // Shockley: I = Is(e^(V/nVt) - 1)   Vt=0.02585V at 25°C
+    if(V < 0) return 0;
+    const Vt = 0.02585;
+    const I = comp.Is * (Math.exp(V / (comp.n * Vt)) - 1) * 1000; // mA
+    return Math.min(I * (1 + noise()), comp.maxI);
+  }
+  if(comp.type === 'lamp') {
+    // Filament: R increases with V (self-heating model)
+    const R = comp.R_cold + (comp.R_hot - comp.R_cold) * Math.pow(V / comp.maxV, 0.6);
+    return Math.max(0, (V / R) * 1000 * (1 + noise()));
+  }
+  if(comp.type === 'thermistor') {
+    // NTC: R = R25 * exp(B*(1/T - 1/T25)),  self-heating: T rises with power
+    const T0 = 298.15;
+    const I_guess = V / comp.R25 * 1000;
+    const P = V * I_guess / 1000;
+    const dT = P * 50; // thermal resistance ~50K/W
+    const T = T0 + dT;
+    const R = comp.R25 * Math.exp(comp.B * (1/T - 1/T0));
+    return Math.max(0, (V / R) * 1000 * (1 + noise()));
+  }
+  return 0;
+}
+
+function calcCurrentMode(V) {
+  if(!S.comp) return 0;
+  if(appMode === 3) {
+    // Series: R_total = R1 + R2
+    const R2 = S.comp2 ? S.comp2.R : 100;
+    const Rtotal = S.comp.R + R2;
+    return Math.max(0, (V / Rtotal) * 1000 * (1 + (Math.random()-0.5)*0.02));
+  }
+  if(appMode === 4) {
+    // Parallel: 1/Rt = 1/R1 + 1/R2
+    const R2 = S.comp2 ? S.comp2.R : 100;
+    const Rtotal = (S.comp.R * R2) / (S.comp.R + R2);
+    return Math.max(0, (V / Rtotal) * 1000 * (1 + (Math.random()-0.5)*0.02));
+  }
+  return calcCurrent(V, S.comp);
+}
+
+function getEffectiveR() {
+  if(!S.comp) return null;
+  if(appMode === 3) {
+    const R2 = S.comp2 ? S.comp2.R : 100;
+    return S.comp.R + R2;
+  }
+  if(appMode === 4) {
+    const R2 = S.comp2 ? S.comp2.R : 100;
+    return (S.comp.R * R2) / (S.comp.R + R2);
+  }
+  if(S.comp.ohmic) return S.comp.R;
+  return null; // dynamic for non-ohmic
+}
+
+// ════════════════════════════════════════════
+//  BUILD UI
+// ════════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('compShelf');
+  shelf.innerHTML = '';
+  const label = document.getElementById('shelfLabel');
+
+  const allowedTypes = appMode === 2
+    ? ['diode','lamp','thermistor']
+    : ['resistor','wire'];
+  const showAll = (appMode === 3 || appMode === 4);
+
+  const entries = Object.entries(COMPONENTS).filter(([k,c]) =>
+    showAll ? (c.type==='resistor'||c.type==='wire') : allowedTypes.includes(c.type)
+  );
+
+  label.textContent = appMode === 2 ? 'SELECT NON-OHMIC DEVICE' : 'SELECT RESISTOR / COMPONENT';
+
+  entries.forEach(([k,c]) => {
+    const el = document.createElement('div');
+    el.className = 'comp-card'; el.id = 'cp-'+k;
+    el.onclick = () => selectComp(k);
+    el.innerHTML = `${componentSVG(c)}
+      <div class="cc-info">
+        <div class="cc-name">${c.label}</div>
+        <div class="cc-desc">${c.name}</div>
+        <div class="cc-meta">
+          <span class="badge ${c.ohmic?'b-ohmic':'b-nonohmic'}">${c.ohmic?'OHMIC':'NON-OHMIC'}</span>
+          <span class="badge b-info">${c.desc}</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+
+  // Second component for series/parallel
+  if(appMode === 3 || appMode === 4) {
+    const lbl = document.createElement('div');
+    lbl.className = 'shelf-label';
+    lbl.style.marginTop='10px';
+    lbl.textContent = '2ND RESISTOR (R₂)';
+    shelf.appendChild(lbl);
+    ['R100','R470','R1k','R2k2'].forEach(k => {
+      const c = COMPONENTS[k];
+      const el = document.createElement('div');
+      el.className = 'comp-card'; el.id = 'cp2-'+k;
+      el.onclick = () => selectComp2(k);
+      el.innerHTML = `${componentSVG(c)}
+        <div class="cc-info">
+          <div class="cc-name">${c.label}</div>
+          <div class="cc-desc">${c.name}</div>
+          <div class="cc-meta"><span class="badge b-warn">R₂</span><span class="badge b-info">${c.desc}</span></div>
+        </div>`;
+      shelf.appendChild(el);
+    });
+  }
+}
+
+function componentSVG(c) {
+  if(c.type === 'resistor') {
+    const bands = c.bands || ['grey','grey','grey','gold'];
+    const bc = {brown:'#8B4513',black:'#111',red:'#DD2200',orange:'#FF8C00',yellow:'#FFD700',green:'#228B22',blue:'#0000FF',violet:'#8B008B',grey:'#808080',white:'#FFFFFF',gold:'#FFD700',silver:'#C0C0C0'};
+    return `<svg class="cc-icon" viewBox="0 0 36 28">
+      <rect x="0" y="11" width="7" height="2" fill="#aaa"/>
+      <rect x="29" y="11" width="7" height="2" fill="#aaa"/>
+      <rect x="6" y="6" width="24" height="16" rx="4" fill="rgba(200,180,140,0.9)" stroke="rgba(180,160,120,0.8)" stroke-width="1"/>
+      <rect x="10" y="6" width="3" height="16" fill="${bc[bands[0]]}88"/>
+      <rect x="15" y="6" width="3" height="16" fill="${bc[bands[1]]}88"/>
+      <rect x="20" y="6" width="3" height="16" fill="${bc[bands[2]]}88"/>
+      <rect x="25" y="6" width="2" height="16" fill="${bc[bands[3]]}88"/>
+    </svg>`;
+  }
+  if(c.type === 'wire') {
+    return `<svg class="cc-icon" viewBox="0 0 36 28">
+      <line x1="0" y1="14" x2="36" y2="14" stroke="#aaa" stroke-width="2"/>
+      <rect x="4" y="11" width="28" height="6" rx="3" fill="rgba(200,200,200,0.5)" stroke="rgba(220,220,220,0.7)" stroke-width="1"/>
+    </svg>`;
+  }
+  if(c.type === 'diode') {
+    return `<svg class="cc-icon" viewBox="0 0 36 28">
+      <line x1="0" y1="14" x2="10" y2="14" stroke="#aaa" stroke-width="2"/>
+      <line x1="26" y1="14" x2="36" y2="14" stroke="#aaa" stroke-width="2"/>
+      <polygon points="10,7 10,21 24,14" fill="rgba(255,80,80,0.7)" stroke="rgba(255,120,120,0.9)" stroke-width="1"/>
+      <line x1="24" y1="7" x2="24" y2="21" stroke="rgba(255,120,120,0.9)" stroke-width="2"/>
+    </svg>`;
+  }
+  if(c.type === 'lamp') {
+    return `<svg class="cc-icon" viewBox="0 0 36 28">
+      <line x1="0" y1="14" x2="8" y2="14" stroke="#aaa" stroke-width="2"/>
+      <line x1="28" y1="14" x2="36" y2="14" stroke="#aaa" stroke-width="2"/>
+      <circle cx="18" cy="14" r="9" fill="rgba(255,220,100,0.2)" stroke="rgba(255,220,100,0.7)" stroke-width="1.5"/>
+      <path d="M13,14 Q18,8 23,14 Q18,20 13,14" fill="none" stroke="rgba(255,200,80,0.8)" stroke-width="1.5"/>
+    </svg>`;
+  }
+  if(c.type === 'thermistor') {
+    return `<svg class="cc-icon" viewBox="0 0 36 28">
+      <line x1="0" y1="14" x2="8" y2="14" stroke="#aaa" stroke-width="2"/>
+      <line x1="28" y1="14" x2="36" y2="14" stroke="#aaa" stroke-width="2"/>
+      <rect x="8" y="8" width="20" height="12" rx="6" fill="rgba(100,200,100,0.4)" stroke="rgba(100,200,100,0.8)" stroke-width="1.5"/>
+      <text x="18" y="17" font-size="7" fill="rgba(100,220,100,0.9)" text-anchor="middle" font-family="monospace">NTC</text>
+    </svg>`;
+  }
+  return `<svg class="cc-icon" viewBox="0 0 36 28"><rect x="4" y="8" width="28" height="12" rx="3" fill="rgba(100,140,200,0.4)" stroke="rgba(100,140,200,0.7)" stroke-width="1"/></svg>`;
+}
+
+function buildControls() {
+  const el = document.getElementById('circuitControls');
+  el.innerHTML = '';
+
+  // Voltage slider (always shown)
+  const maxV = S.comp ? Math.min(S.comp.maxV, 12) : 12;
+  el.innerHTML += `
+    <div class="ctrl-group">
+      <div class="ctrl-label">SUPPLY VOLTAGE (V) <span class="ctrl-val" id="vVolt">${S.voltage.toFixed(2)}</span></div>
+      <input type="range" id="slVolt" min="0" max="${maxV*10}" step="1" value="${Math.round(S.voltage*10)}"
+        oninput="S.voltage=+this.value/10;document.getElementById('vVolt').textContent=S.voltage.toFixed(2);liveUpdate();">
+    </div>`;
+
+  // Mode-specific
+  if(appMode === 1) {
+    // Fix voltage, show resistance selector info
+    el.innerHTML += `<div class="ctrl-group">
+      <div class="ctrl-label">FIXED VOLTAGE (V) <span class="ctrl-val">6.00</span></div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);padding:4px 0;">
+        Select different resistors above to vary R. Current = V/R will be plotted against 1/R.
+      </div>
+    </div>`;
+  }
+
+  if(appMode === 3 || appMode === 4) {
+    const R2 = S.comp2 ? S.comp2.R : '—';
+    const R1 = S.comp ? S.comp.R : '—';
+    const formula = appMode === 3
+      ? `R_total = R₁ + R₂ = ${R1!=='—'&&R2!=='—'?R1+'+'+R2+'='+(+R1+ +R2)+'Ω':R1+' + '+R2}`
+      : `1/R_t = 1/R₁ + 1/R₂${R1!=='—'&&R2!=='—'?' → R_t = '+(((+R1)*(+R2))/(+R1+ +R2)).toFixed(1)+'Ω':''}`;
+    el.innerHTML += `<div class="ctrl-group">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);padding:5px 8px;background:var(--panel2);border:1px solid var(--border);border-radius:4px;line-height:1.7;">
+        ${formula}
+      </div>
+    </div>`;
+  }
+
+  // Switch button
+  el.innerHTML += `<div class="ctrl-group">
+    <button class="btn ${S.switchOn?'btn-green':'btn-cyan'}" onclick="toggleSwitch()" style="margin-bottom:0">
+      ${S.switchOn?'🟢 SWITCH ON — CIRCUIT CLOSED':'⭕ SWITCH OFF — OPEN CIRCUIT'}
+    </button>
+  </div>`;
+}
+
+// ════════════════════════════════════════════
+//  INTERACTIONS
+// ════════════════════════════════════════════
+function setMode(m) {
+  appMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className = 'mode-tab'+(i===m?' '+MODES[m].color:'');
+  });
+  document.getElementById('ftMode').textContent = MODES[m].name.toUpperCase();
+  document.getElementById('rdMode').textContent = MODES[m].name;
+  S.comp = null; S.comp2 = null; S.dataPoints = []; S.switchOn = false;
+  buildShelf(); buildControls(); updateReadouts(); drawLab(); drawGraph();
+  toast(MODES[m].desc,'info');
+}
+
+function selectComp(k) {
+  S.comp = COMPONENTS[k];
+  S.dataPoints = []; S.switchOn = false;
+  document.querySelectorAll('.comp-card').forEach(c=>{ if(!c.id.startsWith('cp2-')) c.classList.remove('sel'); });
+  document.getElementById('cp-'+k).classList.add('sel');
+  document.getElementById('ftComp').textContent = S.comp.label;
+  document.getElementById('rdComp').textContent = S.comp.label+' ('+S.comp.name+')';
+  document.getElementById('rdNominal').textContent = S.comp.ohmic ? S.comp.R+'Ω' : 'Non-ohmic';
+  document.getElementById('btnRecord').disabled = false;
+  document.getElementById('btnSweep').disabled = false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  buildControls(); liveUpdate(); drawLab(); updateEdu();
+  toast('Component: '+S.comp.label+' — adjust voltage and record readings','info');
+}
+
+function selectComp2(k) {
+  S.comp2 = COMPONENTS[k];
+  document.querySelectorAll('[id^="cp2-"]').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('cp2-'+k).classList.add('sel');
+  S.dataPoints = [];
+  buildControls(); liveUpdate(); drawLab(); drawGraph();
+  toast('R₂ = '+S.comp2.label+' selected','info');
+}
+
+function toggleSwitch() {
+  S.switchOn = !S.switchOn;
+  spawnElectrons();
+  buildControls(); liveUpdate(); drawLab();
+}
+
+function liveUpdate() {
+  if(!S.comp || !S.switchOn) {
+    S.currentV = S.switchOn ? S.voltage : 0;
+    S.currentI = 0;
+    S.currentR = null;
+  } else {
+    S.currentV = S.voltage;
+    S.currentI = calcCurrentMode(S.voltage);
+    S.currentR = S.currentI > 0.001 ? (S.currentV / (S.currentI/1000)) : null;
+  }
+  updateReadouts();
+}
+
+function updateReadouts() {
+  const V = S.currentV, I = S.currentI;
+  const R = S.currentR;
+  const P = V * I;
+  document.getElementById('rdV').textContent = V.toFixed(2)+' V';
+  document.getElementById('rdI').textContent = I.toFixed(3)+' mA';
+  document.getElementById('rdR').textContent = R ? R.toFixed(1)+' Ω' : '—';
+  document.getElementById('rdP').textContent = P > 0 ? P.toFixed(2)+' mW' : '—';
+  document.getElementById('ftV').textContent = V.toFixed(2)+' V';
+  document.getElementById('ftI').textContent = I.toFixed(2)+' mA';
+  document.getElementById('ftR').textContent = R ? R.toFixed(0)+' Ω' : '—';
+  // Colour code R
+  if(R && S.comp && S.comp.ohmic) {
+    const errPct = Math.abs(R - getEffectiveR()) / getEffectiveR() * 100;
+    document.getElementById('rdR').className = 'rv big'+(errPct<5?' good':errPct<15?' warn':' bad');
+    document.getElementById('rdError').textContent = errPct.toFixed(1)+'%';
+    document.getElementById('rdError').className = 'rv'+(errPct<5?' good':errPct<15?' warn':' bad');
+  } else {
+    document.getElementById('rdR').className = 'rv big';
+    document.getElementById('rdError').textContent = 'N/A';
+    document.getElementById('rdError').className = 'rv';
+  }
+  updateBadge();
+}
+
+function recordReading() {
+  if(!S.comp){toast('Select a component first!'); return;}
+  if(!S.switchOn){toast('Close the switch first!'); return;}
+  if(S.voltage < 0.05){toast('Increase voltage above 0 V first!'); return;}
+  const V = S.currentV;
+  const I = calcCurrentMode(V); // fresh reading with noise
+  const R_calc = I>0.001 ? V/(I/1000) : null;
+  const P = V * I;
+  S.dataPoints.push({V, I, R_calc, P});
+  S.dataPoints.sort((a,b)=>a.V-b.V);
+  addDataRow({V,I,R_calc,P});
+  document.getElementById('rdPoints').textContent = S.dataPoints.length;
+  if(S.dataPoints.length >= 3) document.getElementById('btnVerify').disabled = false;
+  calcRegression();
+  drawGraph();
+  toast('✓ Reading recorded: V='+V.toFixed(2)+'V, I='+I.toFixed(2)+'mA','good');
+}
+
+function addDataRow(d) {
+  const el=document.getElementById('dataTable');
+  const row=document.createElement('div');
+  row.className='data-row';
+  const Rdisp=d.R_calc?d.R_calc.toFixed(0):'—';
+  const Pdisp=d.P.toFixed(2);
+  const Rclass = d.R_calc&&S.comp&&S.comp.ohmic&&Math.abs(d.R_calc-getEffectiveR())/getEffectiveR()<0.05?'data-cell v-good':'data-cell v-warn';
+  row.innerHTML=`<div class="data-cell">${d.V.toFixed(2)}</div>
+    <div class="data-cell">${d.I.toFixed(2)}</div>
+    <div class="${Rclass}">${Rdisp}</div>
+    <div class="data-cell">${Pdisp}</div>`;
+  el.appendChild(row);
+  el.scrollTop=el.scrollHeight;
+}
+
+function autoSweep() {
+  if(!S.comp){toast('Select a component first!'); return;}
+  if(S.sweeping) return;
+  S.sweeping = true; S.switchOn = true; S.dataPoints = [];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  const maxV = S.comp.maxV;
+  const steps = 10;
+  let i = 0;
+  toast('Auto-sweeping voltage 0→'+maxV+'V...','info');
+  const iv = setInterval(()=>{
+    const V = maxV * i / steps;
+    const sl = document.getElementById('slVolt');
+    if(sl) sl.value = Math.round(V*10);
+    document.getElementById('vVolt').textContent = V.toFixed(2);
+    S.voltage = V; liveUpdate();
+    if(V > 0.05) recordReading();
+    i++;
+    if(i > steps){ clearInterval(iv); S.sweeping=false; calcRegression(); drawGraph();
+      toast('✓ Sweep complete — '+S.dataPoints.length+' data points collected','good'); }
+  }, 280);
+}
+
+function calcRegression() {
+  if(S.dataPoints.length < 2) return;
+  // Linear regression V vs I (Ohm's law predicts V=I*R → slope=R)
+  const pts = S.dataPoints.filter(p=>p.I>0.01);
+  if(pts.length < 2) return;
+  const n = pts.length;
+  const sumX = pts.reduce((s,p)=>s+p.I/1000,0);
+  const sumY = pts.reduce((s,p)=>s+p.V,0);
+  const sumXY= pts.reduce((s,p)=>s+(p.I/1000)*p.V,0);
+  const sumX2= pts.reduce((s,p)=>s+(p.I/1000)**2,0);
+  const slope = (n*sumXY - sumX*sumY)/(n*sumX2 - sumX**2);
+  const intercept=(sumY - slope*sumX)/n;
+  // R² calculation
+  const yMean=sumY/n;
+  const SStot=pts.reduce((s,p)=>s+(p.V-yMean)**2,0);
+  const SSres=pts.reduce((s,p)=>s+(p.V-(slope*(p.I/1000)+intercept))**2,0);
+  const r2=1-SSres/SStot;
+  S.rSquared = r2;
+  S.slopeR = slope;
+  document.getElementById('rdR2').textContent=r2.toFixed(4);
+  document.getElementById('rdR2').className='rv'+(r2>0.998?' good':r2>0.99?' warn':' bad');
+}
+
+function verifyOhm() {
+  if(S.dataPoints.length < 3){toast('Need at least 3 data points!'); return;}
+  calcRegression();
+  const R_nominal = getEffectiveR();
+  const R_measured = S.slopeR;
+  const errPct = R_nominal ? Math.abs(R_measured-R_nominal)/R_nominal*100 : null;
+  const isVerified = S.rSquared > 0.99 && (!errPct || errPct < 10);
+  S.verified = isVerified;
+
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  let tableStr='';
+  S.dataPoints.forEach(p=>{tableStr+=`  ${p.V.toFixed(2)}V   ${p.I.toFixed(2)}mA   ${p.R_calc?p.R_calc.toFixed(0)+'Ω':'—'}\n`;});
+
+  document.getElementById('resTitle').textContent = isVerified ? '✓ OHM\'S LAW VERIFIED' : '⚠ RESULTS INCONSISTENT';
+  document.getElementById('resTitle').style.color = isVerified ? 'var(--accent2)':'var(--warning)';
+  document.getElementById('resultBox').style.borderColor = isVerified ? 'var(--accent2)':'var(--warning)';
+
+  document.getElementById('resBody').innerHTML=`
+    <p>Component: <b>${S.comp.label}</b> — ${S.comp.name}</p>
+    <p>Mode: <b>${MODES[appMode].name}</b></p>
+    <div class="res-big">${S.comp.ohmic?'V = I × R':'Non-Ohmic Device'}</div>
+    <div class="res-formula">  V (V)    I (mA)   R (Ω)\n${tableStr}</div>
+    <p>Slope (R from graph): <b>${R_measured?R_measured.toFixed(1)+' Ω':'—'}</b></p>
+    ${R_nominal?`<p>Nominal R: <b>${R_nominal} Ω</b> &nbsp;|&nbsp; Error: <b>${errPct?errPct.toFixed(1)+'%':'—'}</b></p>`:''}
+    <p>R² (linearity): <b>${S.rSquared?S.rSquared.toFixed(4):'—'}</b></p>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;color:${isVerified?'var(--accent2)':'var(--warning)'}">
+      ${isVerified?'✓ V-I graph is linear through origin — Ohm\'s Law confirmed.':S.comp.ohmic?'⚠ Linearity below threshold — check connections or add more points.':'⚠ Non-linear as expected — device does NOT obey Ohm\'s Law.'}
+    </p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+  clearInterval(S.timerID);
+}
+
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ════════════════════════════════════════════
+//  CANVAS — CIRCUIT DIAGRAM
+// ════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab(){
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H*0.3,30,W/2,H*0.3,W*0.8);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench
+  const benchY=H*0.82;
+  const bg2=ctx.createLinearGradient(0,benchY,0,H);
+  bg2.addColorStop(0,'#18263a');bg2.addColorStop(0.07,'#0d1828');bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,benchY,W,H-benchY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,benchY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,benchY);ctx.lineTo(W,benchY);ctx.stroke();
+
+  const cx=W*0.5, cy=H*0.48;
+
+  if(!S.comp){
+    ctx.fillStyle='rgba(0,212,255,0.12)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT A COMPONENT TO BUILD THE CIRCUIT',W/2,H*0.48);
+    ctx.font="10px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.07)';
+    ctx.fillText('THEN CLOSE THE SWITCH AND RECORD V-I READINGS',W/2,H*0.48+24);
+    // Draw empty bench equipment
+    ctx.save(); drawPSU(ctx,cx-200,benchY-10,H,0,false); ctx.restore();
+    ctx.save(); drawVoltmeter(ctx,cx,H*0.3,H,0); ctx.restore();
+    ctx.save(); drawAmmeter(ctx,cx+160,benchY-10,H,0); ctx.restore();
+  } else {
+    ctx.save(); drawCircuit(ctx,cx,cy,W,H,benchY); ctx.restore();
+    ctx.save(); drawPSU(ctx,cx-220,benchY-10,H,S.voltage,S.switchOn); ctx.restore();
+    ctx.save(); drawVoltmeter(ctx,cx,H*0.22,H,S.currentV); ctx.restore();
+    ctx.save(); drawAmmeter(ctx,cx+200,benchY-10,H,S.currentI); ctx.restore();
+    // Electrons
+    drawElectrons(ctx,cx,cy,W,H,benchY);
+  }
+
+  // Mode label
+  ctx.fillStyle='rgba(0,212,255,0.28)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('MODE: '+MODES[appMode].name.toUpperCase(),W/2,H*0.97);
+}
+
+// ─── CIRCUIT DIAGRAM ───
+function drawCircuit(ctx,cx,cy,W,H,benchY){
+  const rx=170, ry=130; // circuit rectangle half-sizes
+  const isOn=S.switchOn;
+  const wireCol=isOn?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.3)';
+  const wireW=isOn?2.5:1.8;
+
+  // Define circuit nodes
+  const TL={x:cx-rx, y:cy-ry}; // top-left
+  const TR={x:cx+rx, y:cy-ry}; // top-right
+  const BR={x:cx+rx, y:cy+ry}; // bottom-right
+  const BL={x:cx-rx, y:cy+ry}; // bottom-left
+
+  // Draw wires
+  ctx.strokeStyle=wireCol; ctx.lineWidth=wireW; ctx.lineCap='round';
+
+  if(appMode===3||appMode===4){
+    // Two components
+    const midX=cx;
+    // Top wire: TL → midpoint → TR
+    ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(midX-30,TL.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(midX+30,TL.y);ctx.lineTo(TR.x,TL.y);ctx.stroke();
+    // Bottom
+    ctx.beginPath();ctx.moveTo(BL.x,BL.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+    // Left side
+    ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(BL.x,BL.y);ctx.stroke();
+    // Right side
+    ctx.beginPath();ctx.moveTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+    // Draw 2 components
+    if(appMode===3){
+      // Series: side by side on top wire
+      drawComponentSymbol(ctx,midX-80,TL.y,S.comp,false);
+      if(S.comp2) drawComponentSymbol(ctx,midX+80,TL.y,S.comp2,false);
+    } else {
+      // Parallel: stacked on right side
+      const midY=(TL.y+BL.y)/2;
+      // Extra horizontal wires
+      ctx.beginPath();ctx.moveTo(TR.x,TL.y);ctx.lineTo(TR.x,TL.y+(midY-TL.y)/2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(TR.x,midY+(BL.y-midY)/2);ctx.lineTo(TR.x,BR.y);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx+rx-30,TL.y+(midY-TL.y)/2);ctx.lineTo(TR.x,TL.y+(midY-TL.y)/2);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(cx+rx-30,midY+(BL.y-midY)/2);ctx.lineTo(TR.x,midY+(BL.y-midY)/2);ctx.stroke();
+      drawComponentSymbol(ctx,TR.x,TL.y+(midY-TL.y)/4*2,S.comp,true);
+      if(S.comp2) drawComponentSymbol(ctx,TR.x+45,TL.y+(midY-TL.y)/4*2,S.comp2,true);
+      // Top component on main line
+      drawComponentSymbol(ctx,midX,TL.y,null,false);
+    }
+  } else {
+    // Single component on top wire
+    ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(cx-50,TL.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+50,TL.y);ctx.lineTo(TR.x,TL.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(BL.x,BL.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(BL.x,BL.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+    drawComponentSymbol(ctx,cx,TL.y,S.comp,false);
+  }
+
+  // Switch on bottom left wire
+  drawSwitch(ctx,BL.x+rx*0.5,BL.y,S.switchOn);
+
+  // Voltmeter connection (dashed, across component)
+  ctx.strokeStyle='rgba(255,187,0,0.4)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx-50,TL.y);ctx.lineTo(cx-50,TL.y-50);
+  ctx.lineTo(cx,TL.y-50);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx+50,TL.y);ctx.lineTo(cx+50,TL.y-50);
+  ctx.lineTo(cx,TL.y-50);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Ammeter on right wire (series)
+  ctx.strokeStyle=wireCol; ctx.lineWidth=wireW; ctx.lineCap='round';
+  drawAmmeterSymbol(ctx,TR.x,cy);
+
+  // Node dots
+  [[TL.x,TL.y],[TR.x,TR.y],[BL.x,BL.y],[BR.x,BR.y]].forEach(([nx,ny])=>{
+    ctx.beginPath(); ctx.arc(nx,ny,4,0,Math.PI*2);
+    ctx.fillStyle=isOn?'rgba(57,255,20,0.8)':'rgba(0,212,255,0.4)'; ctx.fill();
+  });
+
+  // Voltage arrow label
+  ctx.fillStyle='rgba(255,187,0,0.7)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('V = '+S.currentV.toFixed(2)+' V', TL.x-5, TL.y-18);
+}
+
+function drawComponentSymbol(ctx, x, y, comp, vertical) {
+  if(!comp) return;
+  const len=55;
+  ctx.strokeStyle='rgba(150,215,255,0.55)'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.setLineDash([]);
+  if(comp.type==='resistor'||comp.type==='wire'){
+    if(!vertical){
+      ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+      ctx.fillStyle='rgba(200,180,140,0.7)';
+      rrect(ctx,x-20,y-8,40,16,4,true,false);
+      ctx.strokeStyle='rgba(200,180,140,0.5)'; ctx.lineWidth=1;
+      rrect(ctx,x-20,y-8,40,16,4,false,true);
+    } else {
+      ctx.beginPath();ctx.moveTo(x,y-len/2);ctx.lineTo(x,y+len/2);ctx.stroke();
+      ctx.fillStyle='rgba(200,180,140,0.7)';
+      rrect(ctx,x-8,y-20,16,40,4,true,false);
+      ctx.strokeStyle='rgba(200,180,140,0.5)'; ctx.lineWidth=1;
+      rrect(ctx,x-8,y-20,16,40,4,false,true);
+    }
+    // Draw colour bands
+    const bands=comp.bands||[];
+    const bc={brown:'#8B4513',black:'#222',red:'#DD2200',orange:'#FF8C00',yellow:'#FFD700',green:'#228B22',blue:'#0000FF',violet:'#8B008B',grey:'#808080',gold:'#FFD700'};
+    bands.forEach((b,i)=>{
+      ctx.fillStyle=(bc[b]||'#888')+'bb';
+      if(!vertical) ctx.fillRect(x-18+(i*8),y-8,4,16);
+      else ctx.fillRect(x-8,y-18+(i*8),16,4);
+    });
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(comp.label, x, y+(vertical?35:24));
+  }
+  if(comp.type==='diode'){
+    ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x-14,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+14,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-14,y-12);ctx.lineTo(x-14,y+12);ctx.lineTo(x+14,y);ctx.closePath();
+    ctx.fillStyle='rgba(255,80,80,0.55)'; ctx.fill();
+    ctx.strokeStyle='rgba(255,120,120,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+14,y-12);ctx.lineTo(x+14,y+12);ctx.stroke();
+    ctx.fillStyle='rgba(255,100,100,0.7)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('D / LED',x,y+22);
+  }
+  if(comp.type==='lamp'){
+    ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x-12,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+12,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,220,100,0.15)'; ctx.fill();
+    ctx.strokeStyle='rgba(255,220,100,0.65)'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-8,y);ctx.quadraticCurveTo(x-4,y-7,x,y);ctx.quadraticCurveTo(x+4,y+7,x+8,y);
+    ctx.strokeStyle='rgba(255,200,80,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
+    if(S.switchOn&&S.currentI>1){
+      ctx.save();ctx.shadowBlur=20;ctx.shadowColor='rgba(255,220,100,0.8)';
+      ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);
+      ctx.strokeStyle='rgba(255,220,100,0.5)'; ctx.lineWidth=2; ctx.stroke();ctx.restore();
+    }
+    ctx.fillStyle='rgba(255,220,100,0.6)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('LAMP',x,y+24);
+  }
+  if(comp.type==='thermistor'){
+    ctx.beginPath();ctx.moveTo(x-len/2,y);ctx.lineTo(x-16,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+16,y);ctx.lineTo(x+len/2,y);ctx.stroke();
+    rrect(ctx,x-16,y-10,32,20,6,true,false);
+    ctx.fillStyle='rgba(100,200,100,0.3)'; ctx.fill();
+    ctx.strokeStyle='rgba(100,200,100,0.7)'; ctx.lineWidth=1.5;
+    rrect(ctx,x-16,y-10,32,20,6,false,true);
+    ctx.fillStyle='rgba(100,220,100,0.8)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('NTC',x,y+5); ctx.fillText('THERMISTOR',x,y+24);
+  }
+}
+
+function drawAmmeterSymbol(ctx, x, y) {
+  ctx.strokeStyle='rgba(57,255,20,0.5)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(x,y,16,0,Math.PI*2);
+  ctx.fillStyle='rgba(10,30,20,0.8)'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(57,255,20,0.8)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('A',x,y+4);
+}
+
+function drawSwitch(ctx, x, y, closed) {
+  ctx.strokeStyle=closed?'rgba(57,255,20,0.8)':'rgba(0,212,255,0.4)'; ctx.lineWidth=2; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-16,y);ctx.lineTo(x-4,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+4,y);ctx.lineTo(x+16,y);ctx.stroke();
+  // Pivot
+  ctx.beginPath();ctx.arc(x-4,y,3,0,Math.PI*2);
+  ctx.fillStyle=closed?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.4)'; ctx.fill();
+  // Blade
+  ctx.beginPath();ctx.moveTo(x-4,y);
+  ctx.lineTo(x+4,closed?y:y-14);
+  ctx.strokeStyle=closed?'rgba(57,255,20,0.9)':'rgba(0,212,255,0.6)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle=closed?'rgba(57,255,20,0.5)':'rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(closed?'CLOSED':'OPEN', x, y+14);
+}
+
+function drawPSU(ctx, x, y, H, voltage, on) {
+  // Power supply unit on bench
+  rrect(ctx,x-38,y-68,76,68,5,true,false);
+  ctx.fillStyle='rgba(20,35,60,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(0,212,255,0.35)'; ctx.lineWidth=1;
+  rrect(ctx,x-38,y-68,76,68,5,false,true);
+  // Display
+  rrect(ctx,x-28,y-60,56,28,3,true,false);
+  ctx.fillStyle='rgba(0,20,10,0.95)'; ctx.fill();
+  ctx.strokeStyle='rgba(57,255,20,0.3)'; ctx.lineWidth=0.8;
+  rrect(ctx,x-28,y-60,56,28,3,false,true);
+  // Voltage readout
+  ctx.fillStyle='rgba(57,255,20,0.9)'; ctx.font="bold 12px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(voltage.toFixed(2)+' V', x, y-42);
+  // Knob
+  ctx.beginPath();ctx.arc(x,y-16,9,0,Math.PI*2);
+  ctx.fillStyle='rgba(60,80,110,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(100,140,180,0.5)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.strokeStyle='rgba(0,212,255,0.6)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x,y-16);ctx.lineTo(x,y-24);ctx.stroke();
+  // Terminals
+  [x-16,x+16].forEach((tx,i)=>{
+    ctx.beginPath();ctx.arc(tx,y-4,5,0,Math.PI*2);
+    ctx.fillStyle=i===0?'rgba(255,50,50,0.8)':'rgba(0,0,0,0.8)'; ctx.fill();
+    ctx.strokeStyle='rgba(200,200,200,0.4)'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.fillStyle='rgba(200,200,200,0.6)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(i===0?'+':'—',tx,y+8);
+  });
+  // On light
+  ctx.beginPath();ctx.arc(x+28,y-58,4,0,Math.PI*2);
+  ctx.fillStyle=on?'rgba(57,255,20,0.9)':'rgba(60,60,60,0.8)'; ctx.fill();
+  if(on){ctx.save();ctx.shadowBlur=8;ctx.shadowColor='rgba(57,255,20,0.8)';ctx.fill();ctx.restore();}
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('PSU',x,y+14);
+}
+
+function drawVoltmeter(ctx, x, y, H, V) {
+  ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);
+  ctx.fillStyle='rgba(20,35,60,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(255,187,0,0.5)'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle='rgba(255,187,0,0.9)'; ctx.font="bold 8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('V',x,y-6);
+  ctx.font="bold 10px 'Share Tech Mono'";
+  ctx.fillText(V.toFixed(2),x,y+8);
+  ctx.font="7px 'Share Tech Mono'"; ctx.fillStyle='rgba(255,187,0,0.5)';
+  ctx.fillText('VOLTMETER',x,y+30);
+}
+
+function drawAmmeter(ctx, x, y, H, I_mA) {
+  rrect(ctx,x-30,y-58,60,58,5,true,false);
+  ctx.fillStyle='rgba(20,35,60,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(57,255,20,0.4)'; ctx.lineWidth=1;
+  rrect(ctx,x-30,y-58,60,58,5,false,true);
+  rrect(ctx,x-22,y-50,44,28,3,true,false);
+  ctx.fillStyle='rgba(0,20,10,0.95)'; ctx.fill();
+  ctx.strokeStyle='rgba(57,255,20,0.3)'; ctx.lineWidth=0.8;
+  rrect(ctx,x-22,y-50,44,28,3,false,true);
+  ctx.fillStyle='rgba(57,255,20,0.9)'; ctx.font="bold 11px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(I_mA.toFixed(2),x,y-32);
+  ctx.font="7px 'Share Tech Mono'"; ctx.fillStyle='rgba(57,255,20,0.55)';
+  ctx.fillText('mA',x,y-20);
+  // Needle area
+  ctx.beginPath();ctx.arc(x,y-8,9,0,Math.PI*2);
+  ctx.fillStyle='rgba(30,50,40,0.8)'; ctx.fill();
+  const needleAngle=-Math.PI*0.8+Math.min(1,I_mA/50)*Math.PI*1.6;
+  ctx.strokeStyle='rgba(57,255,20,0.8)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x,y-8);ctx.lineTo(x+Math.cos(needleAngle)*7,y-8+Math.sin(needleAngle)*7);ctx.stroke();
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('AMMETER',x,y+10);
+}
+
+// ─── ELECTRONS (animated) ───
+function spawnElectrons() {
+  S.electrons = [];
+  if(!S.switchOn||!S.comp) return;
+  for(let i=0;i<14;i++){
+    S.electrons.push({pos:Math.random(), speed:0.002+Math.random()*0.002, size:3});
+  }
+}
+
+function drawElectrons(ctx, cx, cy, W, H, benchY) {
+  if(!S.switchOn||!S.comp||S.electrons.length===0) return;
+  const rx=170, ry=130;
+  const perimeter=2*(rx*2+ry*2);
+  const rate=S.currentI/50;
+  S.electrons.forEach(e=>{
+    e.pos=(e.pos+e.speed*Math.max(0.3,rate))%1;
+    const d=e.pos*perimeter;
+    let ex,ey;
+    const topL=rx*2, rightL=ry*2, botL=rx*2, leftL=ry*2;
+    if(d<topL){ex=cx-rx+d;ey=cy-ry;}
+    else if(d<topL+rightL){ex=cx+rx;ey=cy-ry+(d-topL);}
+    else if(d<topL+rightL+botL){ex=cx+rx-(d-topL-rightL);ey=cy+ry;}
+    else{ex=cx-rx;ey=cy+ry-(d-topL-rightL-botL);}
+    const glow=ctx.createRadialGradient(ex,ey,0,ex,ey,e.size*2.5);
+    glow.addColorStop(0,'rgba(57,255,20,0.9)');
+    glow.addColorStop(1,'rgba(57,255,20,0)');
+    ctx.save();ctx.shadowBlur=6;ctx.shadowColor='rgba(57,255,20,0.6)';
+    ctx.beginPath();ctx.arc(ex,ey,e.size,0,Math.PI*2);
+    ctx.fillStyle='rgba(57,255,20,0.85)'; ctx.fill();
+    ctx.restore();
+  });
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ════════════════════════════════════════════
+//  GRAPH — V-I CHARACTERISTIC
+// ════════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width, H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.95)'; gx.fillRect(0,0,W,H);
+
+  const PAD={l:36,r:12,t:16,b:24};
+  const gW=W-PAD.l-PAD.r, gH=H-PAD.t-PAD.b;
+
+  // Axes
+  gx.strokeStyle='rgba(0,212,255,0.3)'; gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);
+  gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+
+  // Axis labels
+  gx.fillStyle='rgba(0,212,255,0.45)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('CURRENT I (mA)',PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);
+  gx.fillText('VOLTAGE V (V)',0,0);gx.restore();
+
+  if(S.dataPoints.length===0){
+    gx.fillStyle='rgba(0,212,255,0.15)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Record data points to plot V-I curve',W/2,H/2);
+    return;
+  }
+
+  // Scale
+  const maxI=Math.max(1,...S.dataPoints.map(p=>p.I))*1.15;
+  const maxV=Math.max(0.5,...S.dataPoints.map(p=>p.V))*1.15;
+  const toX=i=>PAD.l+(i/maxI)*gW;
+  const toY=v=>PAD.t+gH-(v/maxV)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.4)'; gx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const x=PAD.l+gW*i/4; gx.beginPath();gx.moveTo(x,PAD.t);gx.lineTo(x,PAD.t+gH);gx.stroke();
+    const y=PAD.t+gH*i/4; gx.beginPath();gx.moveTo(PAD.l,y);gx.lineTo(PAD.l+gW,y);gx.stroke();
+    gx.fillStyle='rgba(0,212,255,0.3)'; gx.font="7px 'Share Tech Mono'";
+    gx.textAlign='center'; gx.fillText((maxI*i/4).toFixed(1),x,PAD.t+gH+12);
+    gx.textAlign='right'; gx.fillText((maxV*(4-i)/4).toFixed(1),PAD.l-3,y+3);
+  }
+
+  // Best-fit line (Ohm's law)
+  if(S.slopeR&&S.comp&&S.comp.ohmic){
+    gx.strokeStyle='rgba(0,212,255,0.35)'; gx.lineWidth=1.5; gx.setLineDash([5,4]);
+    const I1=0, I2=maxI;
+    gx.beginPath();gx.moveTo(toX(I1),toY(I1/1000*S.slopeR));
+    gx.lineTo(toX(I2),toY(I2/1000*S.slopeR));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='left';
+    gx.fillText('R='+S.slopeR.toFixed(0)+'Ω',PAD.l+4,PAD.t+10);
+  }
+
+  // Data points + connecting line
+  gx.strokeStyle='rgba(57,255,20,0.5)'; gx.lineWidth=1.5;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{
+    const x=toX(p.I), y=toY(p.V);
+    i===0?gx.moveTo(x,y):gx.lineTo(x,y);
+  });
+  gx.stroke();
+
+  // Points
+  S.dataPoints.forEach(p=>{
+    const x=toX(p.I), y=toY(p.V);
+    gx.save();gx.shadowBlur=6;gx.shadowColor='rgba(57,255,20,0.6)';
+    gx.beginPath();gx.arc(x,y,4,0,Math.PI*2);
+    gx.fillStyle='#39ff14'; gx.fill();gx.restore();
+  });
+
+  // Origin line (theoretical)
+  if(S.comp&&S.comp.ohmic){
+    const R=getEffectiveR();
+    gx.strokeStyle='rgba(255,107,53,0.25)'; gx.lineWidth=1; gx.setLineDash([3,5]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));gx.lineTo(toX(maxI),toY(maxI/1000*R));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(255,107,53,0.45)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+    gx.fillText('Theoretical',PAD.l+gW-2,PAD.t+gH-4);
+  }
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='vi-characteristic.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ════════════════════════════════════════════
+//  EDUCATION
+// ════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(!S.comp){h='Select a component to see physics.';document.getElementById('eduContent').innerHTML=h;return;}
+  const c=S.comp;
+  h+=`<b>${c.label} — ${c.name}</b><br>`;
+  h+=`<span class="eq">${c.info}</span>`;
+  h+=`<br><b>Ohm's Law:</b>`;
+  h+=`<span class="eq">V = I × R</span>`;
+  h+=`<span class="eq">I = V / R</span>`;
+  h+=`<span class="eq">R = V / I</span>`;
+  if(c.ohmic){
+    h+=`<br><b>This component:</b> OHMIC`;
+    h+=`<span class="eq">R = ${c.R} Ω (nominal)</span>`;
+    h+=`<span class="eq">V-I graph: straight line through origin</span>`;
+    h+=`<span class="eq">Gradient = R = ${c.R} Ω</span>`;
+  } else {
+    h+=`<br><b>This component: NON-OHMIC</b>`;
+    if(c.type==='diode') h+=`<span class="eq">Shockley: I = Is(e^(V/nVt) − 1)</span><span class="eq">Vf ≈ ${c.Vf}V (forward voltage)</span>`;
+    if(c.type==='lamp')  h+=`<span class="eq">R_cold=${c.R_cold}Ω → R_hot=${c.R_hot}Ω</span><span class="eq">R increases with T (positive TCR)</span>`;
+    if(c.type==='thermistor') h+=`<span class="eq">R = R₂₅·exp(B·(1/T − 1/T₂₅))</span><span class="eq">NTC: R decreases as T rises</span>`;
+  }
+  h+=`<br><b>Power:</b>`;
+  h+=`<span class="eq">P = V × I = I²R = V²/R</span>`;
+  if(appMode===3) h+=`<br><b>Series:</b><span class="eq">R_total = R₁ + R₂ + ... = ${S.comp.R+(S.comp2?S.comp2.R:100)}Ω</span><span class="eq">Same I, V splits across components</span>`;
+  if(appMode===4){const R2=S.comp2?S.comp2.R:100;h+=`<br><b>Parallel:</b><span class="eq">1/R_t = 1/R₁ + 1/R₂ → R_t = ${((S.comp.R*R2)/(S.comp.R+R2)).toFixed(1)}Ω</span><span class="eq">Same V, I splits at junction</span>`;}
+  if(S.rSquared) h+=`<br><b>Your R²: ${S.rSquared.toFixed(4)}</b><span class="eq">${S.rSquared>0.999?'Excellent linearity — Ohm\'s Law confirmed!':S.rSquared>0.99?'Good linearity':'Poor fit — check setup'}</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ════════════════════════════════════════════
+//  BADGE
+// ════════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.comp){msg='SELECT A COMPONENT';color='var(--text-dim)';}
+  else if(!S.switchOn){msg='CLOSE THE SWITCH';color='var(--warning)';}
+  else if(S.dataPoints.length===0){msg='RECORD FIRST READING';color='var(--accent)';}
+  else if(S.dataPoints.length<3){msg='VARY VOLTAGE — ADD MORE POINTS';color='var(--accent3)';}
+  else if(S.verified){msg='OHM\'S LAW VERIFIED ✓';color='var(--accent2)';}
+  else{msg='READY TO VERIFY';color='var(--accent2)';}
+  sb.textContent=msg; sb.style.borderColor=color; sb.style.color=color;
+}
+
+// ════════════════════════════════════════════
+//  RESET
+// ════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={comp:null,comp2:null,voltage:1.0,resistance:100,dataPoints:[],currentV:0,currentI:0,
+    currentR:null,verified:false,rSquared:null,slopeR:null,timerID:null,startTime:null,
+    eduMode:S.eduMode,electrons:[],sweeping:false,switchOn:false};
+  document.querySelectorAll('.comp-card').forEach(c=>c.classList.remove('sel'));
+  ['rdComp','rdR','rdNominal','rdError','rdR2','rdP'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdV').textContent='0.00 V';
+  document.getElementById('rdI').textContent='0.00 mA';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('ftComp').textContent='—';
+  document.getElementById('ftV').textContent='0.00 V';
+  document.getElementById('ftI').textContent='0.00 mA';
+  document.getElementById('ftR').textContent='— Ω';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('statusBadge').textContent='SELECT A COMPONENT';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnRecord','btnSweep','btnVerify','btnExport'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); buildControls(); updateEdu(); drawLab(); drawGraph();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ════════════════════════════════════════════
+//  RENDER LOOP
+// ════════════════════════════════════════════
+function renderLoop(){drawLab();requestAnimationFrame(renderLoop);}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+buildShelf();
+buildControls();
+drawLab();
+drawGraph();
+renderLoop();
+</script>
+</body>
+</html>

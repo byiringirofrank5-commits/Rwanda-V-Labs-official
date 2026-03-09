@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Pendulum Experiment Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .param-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .param-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .param-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .param-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.15);}
+  .param-card.sel::before{background:var(--accent2);}
+  .pc-icon{width:30px;height:30px;flex-shrink:0;}
+  .pc-info{flex:1;}
+  .pc-val{font-family:'Share Tech Mono',monospace;font-size:12px;color:#fff;font-weight:bold;}
+  .pc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-sel{background:rgba(57,255,20,0.1);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .b-info{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-warn{background:rgba(255,187,0,0.1);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 20%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.hdr{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.good{color:var(--accent2);}
+  .data-cell.warn{color:var(--warning);}
+
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:145px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:540px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:10px;margin:7px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:22px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔵 SIMPLE PENDULUM EXPERIMENT // PERIODIC MOTION ANALYSIS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"  id="tab0" onclick="setMode(0)">📏 T vs LENGTH</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">⚖ T vs MASS</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">📐 T vs AMPLITUDE</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">🌍 FIND g</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">📊 T² vs L GRAPH</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// pendulum setup</div>
+
+    <div class="shelf-label">STRING LENGTH (cm)</div>
+    <div id="lengthCards"></div>
+
+    <div class="shelf-label" style="margin-top:10px;">BOB MASS (g)</div>
+    <div id="massCards"></div>
+
+    <div class="shelf-label" style="margin-top:10px;">AMPLITUDE (°)</div>
+    <div id="ampCards"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// timing controls</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">OSCILLATIONS TO TIME <span class="ctrl-val" id="vOsc">10</span></div>
+      <input type="range" id="slOsc" min="5" max="50" step="5" value="10"
+        oninput="S.oscCount=+this.value;document.getElementById('vOsc').textContent=S.oscCount;">
+    </div>
+
+    <div class="ptitle" style="margin-top:6px;">// actions</div>
+    <button class="btn btn-cyan"   id="btnRelease" onclick="releasePendulum()" disabled>▶ RELEASE PENDULUM</button>
+    <button class="btn btn-orange" id="btnStop"    onclick="stopPendulum()"    disabled>■ STOP &amp; RECORD TIME</button>
+    <button class="btn btn-green"  id="btnRecord"  onclick="recordPoint()"     disabled>📊 RECORD DATA POINT</button>
+    <button class="btn btn-cyan"   id="btnSweep"   onclick="autoSweep()"       disabled>⚡ AUTO SWEEP</button>
+    <button class="btn btn-purple" id="btnVerify"  onclick="verifyPendulum()"  disabled>✓ CALCULATE g / VERIFY</button>
+    <button class="btn btn-red"                    onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">LENGTH L (cm)</span><span class="rv big" id="rdL" style="color:var(--accent)">—</span></div>
+    <div class="readout"><span class="rk">MASS m (g)</span><span class="rv" id="rdM">—</span></div>
+    <div class="readout"><span class="rk">AMPLITUDE θ (°)</span><span class="rv" id="rdA">—</span></div>
+    <div class="readout"><span class="rk">TIME FOR n OSC (s)</span><span class="rv big" id="rdTime" style="color:var(--warning)">—</span></div>
+    <div class="readout"><span class="rk">PERIOD T (s)</span><span class="rv big" id="rdT" style="color:var(--accent2)">—</span></div>
+    <div class="readout"><span class="rk">T² (s²)</span><span class="rv" id="rdT2">—</span></div>
+    <div class="readout"><span class="rk">THEORETICAL T (s)</span><span class="rv" id="rdTtheo">—</span></div>
+    <div class="readout"><span class="rk">% ERROR</span><span class="rv" id="rdErr">—</span></div>
+    <div class="readout"><span class="rk">CALCULATED g (m/s²)</span><span class="rv big" id="rdG" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+    <div class="readout"><span class="rk">R² (fit quality)</span><span class="rv" id="rdR2">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT LENGTH TO BEGIN</div>
+
+    <div class="ptitle">// T² vs L / T vs √L graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="145"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd">L (cm)</div>
+      <div class="data-cell hd">T (s)</div>
+      <div class="data-cell hd">T² (s²)</div>
+      <div class="data-cell hd">g (m/s²)</div>
+    </div>
+    <div id="dataTable" style="max-height:88px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Physics</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a length to begin.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">LENGTH</span><span class="fv" id="ftL">— cm</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">T vs L</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">PERIOD T</span><span class="fv" id="ftT">— s</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">g_calc</span><span class="fv" id="ftG">— m/s²</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">STATUS</span><span class="fv" id="ftStatus">IDLE</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ PENDULUM LAW VERIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  CONSTANTS & LOOKUPS
+// ════════════════════════════════════════════
+const G_REAL = 9.81; // m/s²
+
+const LENGTHS_CM = [20, 30, 40, 50, 60, 70, 80, 90, 100]; // cm
+const MASSES_G   = [50, 100, 150, 200, 250];               // grams
+const AMPS_DEG   = [5, 10, 15, 20, 25, 30];                // degrees
+
+// Theoretical period: T = 2π√(L/g)
+function theoreticalT(L_cm) {
+  return 2 * Math.PI * Math.sqrt((L_cm / 100) / G_REAL);
+}
+
+// Measurement noise: realistic stopwatch scatter
+function noise(sigma) {
+  // Box-Muller Gaussian noise
+  const u = 1 - Math.random(), v = Math.random();
+  return sigma * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+// Large-angle correction factor (beyond small-angle approx)
+function angleCorrection(deg) {
+  const theta = deg * Math.PI / 180;
+  return 1 + (1/16)*theta*theta + (11/3072)*theta*theta*theta*theta;
+}
+
+// ════════════════════════════════════════════
+//  MODES
+// ════════════════════════════════════════════
+const MODES = [
+  { name:'T vs LENGTH',    color:'act-cyan',   desc:'Vary length — show T ∝ √L' },
+  { name:'T vs MASS',      color:'act-green',  desc:'Vary bob mass — T is independent of mass' },
+  { name:'T vs AMPLITUDE', color:'act-orange', desc:'Vary amplitude — T independent for small angles' },
+  { name:'FIND g',         color:'act-purple', desc:'Use T² vs L graph slope to calculate g' },
+  { name:'T² vs L GRAPH',  color:'act-yellow', desc:'Plot T² vs L — straight line, gradient = 4π²/g' },
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let appMode = 0;
+let S = {
+  length: null,      // cm
+  mass: 100,         // g
+  amplitude: 10,     // degrees
+  oscCount: 10,
+  swinging: false,
+  timeElapsed: 0,
+  timerRunning: false,
+  measuredTime: null,
+  measuredT: null,
+  dataPoints: [],    // {L, mass, amp, time, T, T2, g_calc}
+  pendAngle: 0,      // current angle in radians (animation)
+  pendVel: 0,
+  pendPhase: 0,
+  pendOscDone: 0,
+  oscTarget: 0,
+  rSquared: null,
+  slopeVal: null,
+  g_calculated: null,
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  sweeping: false,
+  animStart: null,
+  countdownEnd: null,
+};
+
+// ════════════════════════════════════════════
+//  BUILD PARAMETER CARDS
+// ════════════════════════════════════════════
+function buildCards() {
+  // Length cards
+  const lc = document.getElementById('lengthCards');
+  lc.innerHTML = '';
+  LENGTHS_CM.forEach(L => {
+    const el = document.createElement('div');
+    el.className = 'param-card' + (S.length===L?' sel':'');
+    el.id = 'lc-'+L;
+    el.onclick = () => selectLength(L);
+    el.innerHTML = `<svg class="pc-icon" viewBox="0 0 30 30">
+        <line x1="15" y1="2" x2="15" y2="26" stroke="rgba(0,212,255,0.6)" stroke-width="1.5"/>
+        <circle cx="15" cy="26" r="4" fill="rgba(255,165,0,0.7)" stroke="rgba(255,200,100,0.6)" stroke-width="1"/>
+      </svg>
+      <div class="pc-info">
+        <div class="pc-val">${L} cm</div>
+        <div class="pc-desc">T = ${theoreticalT(L).toFixed(3)} s (theoretical)</div>
+      </div>`;
+    lc.appendChild(el);
+  });
+
+  // Mass cards
+  const mc = document.getElementById('massCards');
+  mc.innerHTML = '';
+  MASSES_G.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'param-card' + (S.mass===m?' sel':'');
+    el.id = 'mc-'+m;
+    el.onclick = () => selectMass(m);
+    const r = 3 + m/40;
+    el.innerHTML = `<svg class="pc-icon" viewBox="0 0 30 30">
+        <circle cx="15" cy="18" r="${r}" fill="rgba(255,140,0,0.7)" stroke="rgba(255,180,80,0.6)" stroke-width="1"/>
+      </svg>
+      <div class="pc-info">
+        <div class="pc-val">${m} g</div>
+        <div class="pc-desc">Bob mass</div>
+      </div>`;
+    mc.appendChild(el);
+  });
+
+  // Amplitude cards
+  const ac = document.getElementById('ampCards');
+  ac.innerHTML = '';
+  AMPS_DEG.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'param-card' + (S.amplitude===a?' sel':'');
+    el.id = 'ac-'+a;
+    el.onclick = () => selectAmp(a);
+    const small = a <= 15;
+    el.innerHTML = `<svg class="pc-icon" viewBox="0 0 30 30">
+        <line x1="15" y1="2" x2="${15+Math.sin(a*Math.PI/180)*12}" y2="${2+Math.cos(a*Math.PI/180)*20}"
+          stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+        <circle cx="${15+Math.sin(a*Math.PI/180)*12}" cy="${2+Math.cos(a*Math.PI/180)*20}" r="3.5"
+          fill="rgba(255,140,0,0.7)"/>
+      </svg>
+      <div class="pc-info">
+        <div class="pc-val">${a}°</div>
+        <div class="pc-desc">${small?'Small angle ✓':'Large angle ⚠'}</div>
+      </div>`;
+    ac.appendChild(el);
+  });
+}
+
+function selectLength(L) {
+  S.length = L; S.swinging = false; S.timerRunning = false;
+  S.measuredTime = null; S.measuredT = null; S.pendOscDone = 0;
+  document.querySelectorAll('[id^="lc-"]').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('lc-'+L).classList.add('sel');
+  document.getElementById('rdL').textContent = L+' cm';
+  document.getElementById('ftL').textContent = L+' cm';
+  const theo = theoreticalT(L);
+  document.getElementById('rdTtheo').textContent = theo.toFixed(4)+' s';
+  document.getElementById('btnRelease').disabled = false;
+  document.getElementById('btnSweep').disabled = false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  updateReadouts(); updateBadge(); updateEdu();
+  toast('Length set: '+L+' cm — T_theo = '+theo.toFixed(3)+' s','info');
+}
+
+function selectMass(m) {
+  S.mass = m; S.swinging = false; S.pendOscDone=0;
+  document.querySelectorAll('[id^="mc-"]').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('mc-'+m).classList.add('sel');
+  document.getElementById('rdM').textContent = m+' g';
+  updateEdu();
+}
+
+function selectAmp(a) {
+  S.amplitude = a; S.swinging = false; S.pendOscDone=0;
+  document.querySelectorAll('[id^="ac-"]').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('ac-'+a).classList.add('sel');
+  document.getElementById('rdA').textContent = a+'°';
+  if(a > 15) toast('⚠ Amplitude >15° — small angle approximation less accurate','');
+  updateEdu();
+}
+
+function setMode(m) {
+  appMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className = 'mode-tab'+(i===m?' '+MODES[m].color:'');
+  });
+  document.getElementById('ftMode').textContent = MODES[m].name;
+  S.dataPoints = []; S.swinging = false; S.timerRunning = false;
+  S.measuredTime = null; S.measuredT = null; S.pendOscDone = 0;
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  buildCards(); updateReadouts(); drawGraph();
+  toast(MODES[m].desc,'info');
+}
+
+// ════════════════════════════════════════════
+//  PENDULUM MECHANICS
+// ════════════════════════════════════════════
+function releasePendulum() {
+  if(!S.length){ toast('Select a length first!'); return; }
+  S.swinging = true;
+  S.timerRunning = true;
+  S.measuredTime = null;
+  S.measuredT = null;
+  S.pendOscDone = 0;
+  S.pendAngle = S.amplitude * Math.PI / 180;
+  S.pendVel = 0;
+  S.animStart = performance.now();
+  S.countdownEnd = performance.now() + theoreticalT(S.length) * S.oscCount * 1000;
+  document.getElementById('btnRelease').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+  document.getElementById('ftStatus').textContent = 'SWINGING';
+  document.getElementById('sysStatus').textContent = 'RUNNING';
+  updateBadge();
+  toast('Pendulum released — timing '+S.oscCount+' oscillations...','info');
+}
+
+function stopPendulum() {
+  if(!S.swinging) return;
+  // Calculate how many complete periods elapsed (with human reaction noise)
+  const elapsed = (performance.now() - S.animStart) / 1000;
+  const reactionErr = noise(0.08); // ~80ms human reaction noise
+  S.measuredTime = Math.max(0.1, elapsed + reactionErr);
+  // Snap to nearest complete oscillation
+  const theo = theoreticalT(S.length);
+  const fractionalOsc = S.measuredTime / theo;
+  S.pendOscDone = Math.max(1, Math.round(fractionalOsc));
+  S.measuredTime = S.pendOscDone * theo * (1 + noise(0.003));
+  S.measuredT = S.measuredTime / S.pendOscDone;
+
+  S.swinging = false; S.timerRunning = false;
+  document.getElementById('btnRelease').disabled = false;
+  document.getElementById('btnStop').disabled = true;
+  document.getElementById('btnRecord').disabled = false;
+  document.getElementById('ftStatus').textContent = 'STOPPED';
+  document.getElementById('sysStatus').textContent = 'READY';
+  updateReadouts(); updateBadge();
+  toast('✓ Timed '+S.pendOscDone+' oscillations: '+S.measuredTime.toFixed(3)+'s → T='+S.measuredT.toFixed(4)+'s','good');
+}
+
+function recordPoint() {
+  if(!S.length || !S.measuredT){ toast('Release and stop pendulum first!'); return; }
+  const T = S.measuredT;
+  const T2 = T * T;
+  const L_m = S.length / 100;
+  const g_calc = (4 * Math.PI * Math.PI * L_m) / T2;
+  const pt = { L:S.length, mass:S.mass, amp:S.amplitude, time:S.measuredTime, T, T2, g_calc };
+  S.dataPoints.push(pt);
+  S.dataPoints.sort((a,b)=>a.L-b.L);
+  addDataRow(pt);
+  document.getElementById('rdPoints').textContent = S.dataPoints.length;
+  if(S.dataPoints.length >= 3) document.getElementById('btnVerify').disabled = false;
+  S.measuredTime = null; S.measuredT = null;
+  document.getElementById('btnRecord').disabled = true;
+  calcRegression(); drawGraph(); updateEdu();
+  toast('✓ Data point saved: L='+S.length+'cm, T='+T.toFixed(4)+'s, g='+g_calc.toFixed(3),'good');
+}
+
+function addDataRow(d) {
+  const el = document.getElementById('dataTable');
+  const row = document.createElement('div');
+  row.className = 'data-row';
+  const errG = Math.abs(d.g_calc - G_REAL)/G_REAL*100;
+  const gcls = errG<2?'data-cell good':errG<5?'data-cell warn':'data-cell';
+  row.innerHTML=`<div class="data-cell">${d.L}</div>
+    <div class="data-cell">${d.T.toFixed(4)}</div>
+    <div class="data-cell">${d.T2.toFixed(4)}</div>
+    <div class="${gcls}">${d.g_calc.toFixed(3)}</div>`;
+  el.appendChild(row);
+  el.scrollTop = el.scrollHeight;
+}
+
+function autoSweep() {
+  if(!S.length || S.sweeping) return;
+  S.sweeping = true;
+  S.dataPoints = [];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  const lengths = appMode===1 ? LENGTHS_CM : appMode===0 ? LENGTHS_CM :
+                  appMode===2 ? LENGTHS_CM.slice(0,5) : LENGTHS_CM;
+  let i = 0;
+  toast('Auto sweep starting...','info');
+  const iv = setInterval(()=>{
+    if(i >= lengths.length){ clearInterval(iv); S.sweeping=false;
+      calcRegression(); drawGraph();
+      toast('✓ Sweep done — '+S.dataPoints.length+' points collected','good'); return; }
+    const L = lengths[i];
+    selectLength(L);
+    // Simulate timed measurement
+    const theo = theoreticalT(L);
+    const nOsc = S.oscCount;
+    const measured = nOsc * theo * (1 + noise(0.003));
+    S.measuredTime = measured; S.measuredT = measured/nOsc; S.pendOscDone=nOsc;
+    recordPoint();
+    i++;
+  }, 400);
+}
+
+function updateReadouts() {
+  if(!S.length) return;
+  const T = S.measuredT;
+  const theo = theoreticalT(S.length);
+  document.getElementById('rdM').textContent = S.mass+' g';
+  document.getElementById('rdA').textContent = S.amplitude+'°';
+  if(S.measuredTime) document.getElementById('rdTime').textContent = S.measuredTime.toFixed(3)+' s ('+S.pendOscDone+' osc)';
+  if(T){
+    document.getElementById('rdT').textContent = T.toFixed(4)+' s';
+    document.getElementById('rdT2').textContent = (T*T).toFixed(4)+' s²';
+    const L_m = S.length/100;
+    const g_c = (4*Math.PI*Math.PI*L_m)/(T*T);
+    S.g_calculated = g_c;
+    document.getElementById('rdG').textContent = g_c.toFixed(4)+' m/s²';
+    const errPct = Math.abs(g_c-G_REAL)/G_REAL*100;
+    document.getElementById('rdG').className = 'rv big'+(errPct<2?' good':errPct<5?' warn':' bad');
+    document.getElementById('rdErr').textContent = errPct.toFixed(2)+'%';
+    document.getElementById('rdErr').className = 'rv'+(errPct<2?' good':errPct<5?' warn':' bad');
+    document.getElementById('ftT').textContent = T.toFixed(3)+' s';
+    document.getElementById('ftG').textContent = g_c.toFixed(2)+' m/s²';
+  }
+}
+
+function calcRegression() {
+  if(S.dataPoints.length < 2) return;
+  // For T² vs L: T² = (4π²/g) * L  → slope = 4π²/g
+  const pts = S.dataPoints;
+  const n = pts.length;
+  const sumX = pts.reduce((s,p)=>s+p.L/100,0);
+  const sumY = pts.reduce((s,p)=>s+p.T2,0);
+  const sumXY= pts.reduce((s,p)=>s+(p.L/100)*p.T2,0);
+  const sumX2= pts.reduce((s,p)=>s+(p.L/100)**2,0);
+  const slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX**2);
+  const yMean=sumY/n;
+  const SStot=pts.reduce((s,p)=>s+(p.T2-yMean)**2,0);
+  const SSres=pts.reduce((s,p)=>s+(p.T2-(slope*(p.L/100)))**2,0);
+  const r2=Math.max(0,1-SSres/SStot);
+  S.rSquared=r2; S.slopeVal=slope;
+  const g_from_slope = (4*Math.PI*Math.PI)/slope;
+  S.g_calculated = g_from_slope;
+  document.getElementById('rdR2').textContent=r2.toFixed(4);
+  document.getElementById('rdR2').className='rv'+(r2>0.999?' good':r2>0.99?' warn':' bad');
+  document.getElementById('rdG').textContent = g_from_slope.toFixed(4)+' m/s²';
+  const errPct=Math.abs(g_from_slope-G_REAL)/G_REAL*100;
+  document.getElementById('rdG').className='rv big'+(errPct<2?' good':errPct<5?' warn':' bad');
+  document.getElementById('ftG').textContent = g_from_slope.toFixed(2)+' m/s²';
+}
+
+// ════════════════════════════════════════════
+//  VERIFY
+// ════════════════════════════════════════════
+function verifyPendulum() {
+  if(S.dataPoints.length<3){ toast('Need at least 3 data points!'); return; }
+  calcRegression();
+  const g = S.g_calculated;
+  const errPct = Math.abs(g-G_REAL)/G_REAL*100;
+  const verified = S.rSquared>0.995 && errPct<5;
+  const elapsed = S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  let tableStr = '';
+  S.dataPoints.forEach(p=>{
+    tableStr+=`  ${String(p.L).padStart(3)}cm  ${p.T.toFixed(4)}s  T²=${p.T2.toFixed(4)}  g=${p.g_calc.toFixed(3)}\n`;
+  });
+  document.getElementById('resTitle').textContent = verified?'✓ PENDULUM LAW VERIFIED':'⚠ ANALYSIS COMPLETE';
+  document.getElementById('resTitle').style.color = verified?'var(--accent2)':'var(--warning)';
+  document.getElementById('resultBox').style.borderColor = verified?'var(--accent2)':'var(--warning)';
+  document.getElementById('resBody').innerHTML=`
+    <p>Mode: <b>${MODES[appMode].name}</b></p>
+    <div class="res-big">T = 2π√(L/g)</div>
+    <div class="res-formula">  L(cm)  T(s)      T²(s²)    g(m/s²)\n${tableStr}</div>
+    <p>Slope of T² vs L: <b>${S.slopeVal?S.slopeVal.toFixed(4):' —'} s²/m</b></p>
+    <p>g calculated: <b>${g?g.toFixed(4):' —'} m/s²</b> &nbsp;|&nbsp; % error: <b>${errPct.toFixed(2)}%</b></p>
+    <p>R² (linearity): <b>${S.rSquared?S.rSquared.toFixed(4):' —'}</b></p>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;color:${verified?'var(--accent2)':'var(--warning)'}">
+      ${verified
+        ? '✓ T² ∝ L confirmed. g = '+g.toFixed(3)+' m/s² (accepted: 9.81 m/s²)'
+        : errPct<5
+          ? '✓ g within 5% of accepted value — good result.'
+          : '⚠ Large discrepancy — check timing technique or string length measurement.'}
+    </p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+  clearInterval(S.timerID);
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ════════════════════════════════════════════
+//  CANVAS — PENDULUM ANIMATION
+// ════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+let lastFrame=0;
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();});
+resizeCvs();
+
+function updatePendulumPhysics(dt) {
+  if(!S.swinging || !S.length) return;
+  // Simple pendulum ODE: θ'' = -(g/L)sinθ
+  const L_m = S.length / 100;
+  const omega2 = G_REAL / L_m;
+  const alpha = -omega2 * Math.sin(S.pendAngle);
+  S.pendVel += alpha * dt;
+  S.pendVel *= 0.9999; // tiny damping
+  S.pendAngle += S.pendVel * dt;
+  // Count oscillations (zero crossings from positive to negative going right→left)
+  if(S._prevAngle !== undefined && S._prevAngle > 0 && S.pendAngle <= 0) {
+    S.pendOscDone += 0.5;
+    if(S.pendOscDone >= S.oscCount) {
+      stopPendulum();
+    }
+  }
+  S._prevAngle = S.pendAngle;
+}
+
+function drawLab(ts) {
+  const dt = Math.min(0.05, (ts - lastFrame)/1000);
+  lastFrame = ts;
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H*0.2,20,W/2,H*0.2,W*0.85);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Floor
+  const floorY=H*0.92;
+  const bg2=ctx.createLinearGradient(0,floorY,0,H);
+  bg2.addColorStop(0,'#18263a');bg2.addColorStop(0.07,'#0d1828');bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,floorY,W,H-floorY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,floorY-1,W,3);
+
+  // Ceiling
+  const ceilY = H*0.07;
+  ctx.fillStyle='rgba(40,65,100,0.8)';
+  ctx.fillRect(0,ceilY-7,W,14);
+  ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,ceilY+7);ctx.lineTo(W,ceilY+7);ctx.stroke();
+
+  updatePendulumPhysics(dt);
+
+  const pivotX = W*0.5, pivotY = ceilY + 8;
+
+  // Pivot bracket
+  ctx.save(); drawPivotBracket(ctx, pivotX, pivotY); ctx.restore();
+
+  if(!S.length) {
+    ctx.fillStyle='rgba(0,212,255,0.12)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT A STRING LENGTH TO BEGIN',W/2,H*0.5);
+    ctx.font="10px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.07)';
+    ctx.fillText('THEN RELEASE AND TIME THE OSCILLATIONS',W/2,H*0.5+24);
+    requestAnimationFrame(drawLab); return;
+  }
+
+  // String length in pixels — scale so 100cm fills ~70% of height
+  const scale = (H * 0.72) / 100;
+  const L_px = S.length * scale;
+  const angle = S.swinging ? S.pendAngle : S.amplitude*Math.PI/180;
+
+  const bobX = pivotX + Math.sin(angle) * L_px;
+  const bobY = pivotY + Math.cos(angle) * L_px;
+  const bobR = 3 + S.mass/35;
+
+  // Ghost trail (motion trace)
+  if(S.swinging){
+    const trailCount = 6;
+    for(let i=1;i<=trailCount;i++){
+      const tAngle = S.amplitude*Math.PI/180 * Math.sin(
+        -(performance.now()-S.animStart)/1000*(Math.PI*2/theoreticalT(S.length))
+        - i*0.18
+      );
+      const tx=pivotX+Math.sin(tAngle)*L_px, ty=pivotY+Math.cos(tAngle)*L_px;
+      ctx.beginPath();ctx.arc(tx,ty,bobR*(1-i/trailCount)*0.7,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,212,255,${0.07*(1-i/trailCount)})`; ctx.fill();
+    }
+  }
+
+  // String
+  ctx.save();
+  const strGrad=ctx.createLinearGradient(pivotX,pivotY,bobX,bobY);
+  strGrad.addColorStop(0,'rgba(200,220,255,0.8)');
+  strGrad.addColorStop(1,'rgba(200,220,255,0.4)');
+  ctx.strokeStyle=strGrad; ctx.lineWidth=1.8; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(bobX,bobY);ctx.stroke();
+  ctx.restore();
+
+  // Bob
+  ctx.save();
+  if(S.swinging){ctx.shadowBlur=18;ctx.shadowColor='rgba(255,165,0,0.6)';}
+  const bobGrad=ctx.createRadialGradient(bobX-bobR*0.3,bobY-bobR*0.3,1,bobX,bobY,bobR);
+  bobGrad.addColorStop(0,'rgba(255,210,100,0.95)');
+  bobGrad.addColorStop(0.6,'rgba(220,140,30,0.9)');
+  bobGrad.addColorStop(1,'rgba(160,80,0,0.8)');
+  ctx.beginPath();ctx.arc(bobX,bobY,bobR,0,Math.PI*2);
+  ctx.fillStyle=bobGrad; ctx.fill();
+  ctx.strokeStyle='rgba(255,200,80,0.6)'; ctx.lineWidth=1; ctx.stroke();
+  ctx.restore();
+
+  // Equilibrium line (dashed)
+  ctx.strokeStyle='rgba(0,212,255,0.15)'; ctx.lineWidth=1; ctx.setLineDash([5,6]);
+  ctx.beginPath();ctx.moveTo(pivotX,pivotY);ctx.lineTo(pivotX,pivotY+L_px+bobR);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Angle arc indicator
+  if(!S.swinging && S.amplitude>0){
+    ctx.save();
+    ctx.strokeStyle='rgba(255,187,0,0.35)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+    ctx.beginPath();
+    ctx.arc(pivotX,pivotY,40,-Math.PI/2,angle-Math.PI/2,false);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,187,0,0.55)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(S.amplitude+'°',pivotX+28*Math.sin(angle/2),pivotY+22);
+    ctx.restore();
+  }
+
+  // Length annotation
+  ctx.save(); drawLengthAnnotation(ctx, pivotX, pivotY, bobX, bobY, L_px, angle); ctx.restore();
+
+  // Oscillation counter & timer
+  ctx.save(); drawTimerDisplay(ctx, W, H, pivotX, pivotY); ctx.restore();
+
+  // Stroboscope arcs (show multiple positions if not swinging)
+  if(!S.swinging && S.length){
+    ctx.save(); drawStrobePaths(ctx, pivotX, pivotY, L_px, S.amplitude); ctx.restore();
+  }
+
+  // Bottom label
+  ctx.fillStyle='rgba(0,212,255,0.28)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('T = 2π√(L/g)  //  '+MODES[appMode].name, W/2, H*0.97);
+
+  requestAnimationFrame(drawLab);
+}
+
+function drawPivotBracket(ctx, x, y){
+  // Clamp on ceiling
+  ctx.fillStyle='rgba(60,85,130,0.85)';
+  rrect(ctx,x-22,y-7,44,16,3,true,false);
+  ctx.strokeStyle='rgba(100,140,200,0.5)'; ctx.lineWidth=1;
+  rrect(ctx,x-22,y-7,44,16,3,false,true);
+  // Screw details
+  [-8,8].forEach(dx=>{
+    ctx.beginPath();ctx.arc(x+dx,y+1,2.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(150,170,200,0.5)'; ctx.fill();
+  });
+  // Pivot hole
+  ctx.beginPath();ctx.arc(x,y+8,3,0,Math.PI*2);
+  ctx.fillStyle='rgba(20,30,50,0.9)'; ctx.fill();
+  ctx.strokeStyle='rgba(150,200,255,0.4)'; ctx.lineWidth=0.8; ctx.stroke();
+  ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('PIVOT',x,y-10);
+}
+
+function drawLengthAnnotation(ctx, px, py, bx, by, Lpx, angle){
+  if(!S.length) return;
+  // Right-side length arrow
+  const ox = px+80;
+  ctx.strokeStyle='rgba(0,212,255,0.35)'; ctx.lineWidth=1;
+  // vertical double-headed arrow
+  ctx.beginPath();ctx.moveTo(ox,py);ctx.lineTo(ox,py+Lpx);ctx.stroke();
+  // arrowheads
+  [[ox,py,1],[ox,py+Lpx,-1]].forEach(([ax,ay,dir])=>{
+    ctx.beginPath();ctx.moveTo(ax-4,ay+dir*6);ctx.lineTo(ax,ay);ctx.lineTo(ax+4,ay+dir*6);
+    ctx.strokeStyle='rgba(0,212,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+  });
+  // tick at top and bottom
+  ctx.beginPath();ctx.moveTo(ox-6,py);ctx.lineTo(ox+6,py);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox-6,py+Lpx);ctx.lineTo(ox+6,py+Lpx);ctx.stroke();
+  // Label
+  ctx.fillStyle='rgba(0,212,255,0.6)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('L = '+S.length+' cm',ox+10,(py+py+Lpx)/2+4);
+}
+
+function drawTimerDisplay(ctx, W, H, px, py){
+  const tx=px-180, ty=py+20;
+  // Panel bg
+  rrect(ctx,tx,ty,155,90,6,true,false);
+  ctx.fillStyle='rgba(8,16,32,0.92)'; ctx.fill();
+  ctx.strokeStyle='rgba(0,212,255,0.3)'; ctx.lineWidth=1;
+  rrect(ctx,tx,ty,155,90,6,false,true);
+
+  // Timer label
+  ctx.fillStyle='rgba(0,212,255,0.45)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('// STOPWATCH',tx+8,ty+14);
+
+  // Elapsed time (live while swinging)
+  let dispTime='0.000 s';
+  if(S.swinging && S.animStart){
+    dispTime=((performance.now()-S.animStart)/1000).toFixed(3)+' s';
+  } else if(S.measuredTime){
+    dispTime=S.measuredTime.toFixed(3)+' s';
+  }
+  ctx.fillStyle='rgba(57,255,20,0.9)'; ctx.font="bold 18px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText(dispTime,tx+8,ty+38);
+
+  // Oscillation count
+  ctx.fillStyle='rgba(255,187,0,0.6)'; ctx.font="8px 'Share Tech Mono'";
+  ctx.fillText('OSCILLATIONS: '+S.pendOscDone.toFixed(1)+' / '+S.oscCount,tx+8,ty+54);
+
+  // Period if measured
+  if(S.measuredT){
+    ctx.fillStyle='rgba(0,212,255,0.7)'; ctx.font="bold 11px 'Share Tech Mono'";
+    ctx.fillText('T = '+S.measuredT.toFixed(4)+' s',tx+8,ty+70);
+    const g_c=(4*Math.PI*Math.PI*(S.length/100))/(S.measuredT*S.measuredT);
+    ctx.fillStyle='rgba(255,107,53,0.7)'; ctx.font="9px 'Share Tech Mono'";
+    ctx.fillText('g = '+g_c.toFixed(3)+' m/s²',tx+8,ty+84);
+  } else if(S.swinging){
+    ctx.fillStyle='rgba(255,51,85,0.7)'; ctx.font="8px 'Share Tech Mono'";
+    ctx.fillText('● TIMING IN PROGRESS',tx+8,ty+70);
+  }
+}
+
+function drawStrobePaths(ctx, px, py, Lpx, ampDeg){
+  // Show a few ghost positions (stroboscope effect)
+  const positions = 7;
+  for(let i=0;i<positions;i++){
+    const phase = (i/(positions-1))*2-1; // -1 to 1
+    const a = phase * ampDeg * Math.PI/180;
+    const bx=px+Math.sin(a)*Lpx, by=py+Math.cos(a)*Lpx;
+    const alpha=0.04+(1-Math.abs(phase))*0.08;
+    ctx.beginPath();ctx.arc(bx,by,3+S.mass/50,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,180,50,${alpha})`;ctx.fill();
+    if(Math.abs(phase)<0.05){
+      ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=0.8; ctx.setLineDash([3,4]);
+      ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ════════════════════════════════════════════
+//  GRAPH — T² vs L
+// ════════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width, H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.95)'; gx.fillRect(0,0,W,H);
+  const PAD={l:36,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r, gH=H-PAD.t-PAD.b;
+
+  // Axes
+  gx.strokeStyle='rgba(0,212,255,0.3)'; gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);
+  gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+  gx.fillStyle='rgba(0,212,255,0.45)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+
+  const xLabel = appMode===4 ? 'LENGTH L (m)' : 'LENGTH L (cm)';
+  const yLabel = appMode===4 ? 'T² (s²)' : 'PERIOD T (s)';
+  gx.fillText(xLabel,PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText(yLabel,0,0);gx.restore();
+
+  if(S.dataPoints.length===0){
+    gx.fillStyle='rgba(0,212,255,0.15)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Record data points to plot graph',W/2,H/2);
+    return;
+  }
+
+  const useT2 = (appMode===3||appMode===4);
+  const xData = S.dataPoints.map(p => useT2 ? p.L/100 : p.L);
+  const yData = S.dataPoints.map(p => useT2 ? p.T2 : p.T);
+  const maxX = Math.max(...xData)*1.1;
+  const maxY = Math.max(...yData)*1.15;
+  const toX=v=>PAD.l+(v/maxX)*gW;
+  const toY=v=>PAD.t+gH-(v/maxY)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.4)'; gx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const lx=PAD.l+gW*i/4; gx.beginPath();gx.moveTo(lx,PAD.t);gx.lineTo(lx,PAD.t+gH);gx.stroke();
+    const ly=PAD.t+gH*i/4; gx.beginPath();gx.moveTo(PAD.l,ly);gx.lineTo(PAD.l+gW,ly);gx.stroke();
+    gx.fillStyle='rgba(0,212,255,0.3)'; gx.font="7px 'Share Tech Mono'";
+    gx.textAlign='center'; gx.fillText((maxX*i/4).toFixed(useT2?2:0),lx,PAD.t+gH+12);
+    gx.textAlign='right'; gx.fillText((maxY*(4-i)/4).toFixed(3),PAD.l-3,ly+3);
+  }
+
+  // Theoretical curve
+  const nTh=60;
+  gx.strokeStyle='rgba(255,107,53,0.2)'; gx.lineWidth=1; gx.setLineDash([3,5]);
+  gx.beginPath();
+  for(let i=0;i<=nTh;i++){
+    const xv=maxX*i/nTh;
+    const L_m=useT2?xv:xv/100;
+    const T=2*Math.PI*Math.sqrt(L_m/G_REAL);
+    const yv=useT2?T*T:T;
+    i===0?gx.moveTo(toX(xv),toY(yv)):gx.lineTo(toX(xv),toY(yv));
+  }
+  gx.stroke(); gx.setLineDash([]);
+  gx.fillStyle='rgba(255,107,53,0.4)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+  gx.fillText('Theoretical',PAD.l+gW-2,PAD.t+gH-4);
+
+  // Best-fit line
+  if(S.slopeVal&&useT2){
+    gx.strokeStyle='rgba(0,212,255,0.35)'; gx.lineWidth=1.5; gx.setLineDash([5,4]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));
+    gx.lineTo(toX(maxX),toY(S.slopeVal*maxX));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='left';
+    gx.fillText('slope='+S.slopeVal.toFixed(2),PAD.l+4,PAD.t+10);
+  }
+
+  // Data points + line
+  gx.strokeStyle='rgba(57,255,20,0.5)'; gx.lineWidth=1.5;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{
+    const xv=useT2?p.L/100:p.L, yv=useT2?p.T2:p.T;
+    i===0?gx.moveTo(toX(xv),toY(yv)):gx.lineTo(toX(xv),toY(yv));
+  });
+  gx.stroke();
+  S.dataPoints.forEach(p=>{
+    const xv=useT2?p.L/100:p.L, yv=useT2?p.T2:p.T;
+    gx.save();gx.shadowBlur=6;gx.shadowColor='rgba(57,255,20,0.6)';
+    gx.beginPath();gx.arc(toX(xv),toY(yv),4,0,Math.PI*2);
+    gx.fillStyle='#39ff14';gx.fill();gx.restore();
+  });
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='pendulum-graph.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ════════════════════════════════════════════
+//  EDUCATION
+// ════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='<b>Simple Pendulum</b><br>';
+  h+=`<span class="eq">T = 2π√(L/g)</span>`;
+  h+=`<span class="eq">g = 4π²L / T²</span>`;
+  h+=`<span class="eq">T² = (4π²/g) × L</span>`;
+  if(S.length){
+    const T=theoreticalT(S.length);
+    h+=`<br><b>Current settings:</b>`;
+    h+=`<span class="eq">L = ${S.length} cm = ${S.length/100} m</span>`;
+    h+=`<span class="eq">T_theoretical = ${T.toFixed(4)} s</span>`;
+    h+=`<span class="eq">f = ${(1/T).toFixed(3)} Hz</span>`;
+  }
+  if(appMode===0) h+=`<br><b>T ∝ √L</b><span class="eq">Doubling L → T increases by √2 ≈ 1.41×</span>`;
+  if(appMode===1) h+=`<br><b>T independent of mass</b><span class="eq">All bobs swing with same period</span><span class="eq">Galileo's discovery (≈1602)</span>`;
+  if(appMode===2){
+    h+=`<br><b>Small angle approximation:</b>`;
+    h+=`<span class="eq">Valid for θ &lt; 15° (sin θ ≈ θ)</span>`;
+    h+=`<span class="eq">Large θ: T ≈ T₀(1 + θ²/16 + ...)</span>`;
+    h+=`<span class="eq">At 30°: ~2% longer than predicted</span>`;
+  }
+  if(appMode===3||appMode===4){
+    h+=`<br><b>Finding g from T² vs L slope:</b>`;
+    h+=`<span class="eq">slope = 4π²/g = ${(4*Math.PI*Math.PI/G_REAL).toFixed(4)} s²/m</span>`;
+    h+=`<span class="eq">g = 4π² / slope</span>`;
+    if(S.slopeVal) h+=`<span class="eq">Your slope = ${S.slopeVal.toFixed(4)} → g = ${(4*Math.PI*Math.PI/S.slopeVal).toFixed(3)} m/s²</span>`;
+  }
+  h+=`<br><b>Timing tip:</b>`;
+  h+=`<span class="eq">Time 10+ oscillations to reduce</span>`;
+  h+=`<span class="eq">human reaction time error (~0.2s)</span>`;
+  h+=`<span class="eq">T = total time / n oscillations</span>`;
+  if(S.rSquared) h+=`<br><b>R² = ${S.rSquared.toFixed(4)}</b><span class="eq">${S.rSquared>0.999?'Excellent — law confirmed!':S.rSquared>0.99?'Good fit':'Improve technique'}</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ════════════════════════════════════════════
+//  BADGE & STATUS
+// ════════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.length){msg='SELECT A STRING LENGTH';color='var(--text-dim)';}
+  else if(S.swinging){msg='TIMING IN PROGRESS...';color='var(--danger)';}
+  else if(S.measuredT){msg='READY TO RECORD';color='var(--accent2)';}
+  else if(S.dataPoints.length===0){msg='RELEASE PENDULUM';color='var(--warning)';}
+  else if(S.dataPoints.length<3){msg='VARY LENGTH — ADD MORE';color='var(--accent3)';}
+  else if(S.rSquared&&S.rSquared>0.999){msg='PENDULUM LAW VERIFIED ✓';color='var(--accent2)';}
+  else{msg='READY TO VERIFY';color='var(--accent2)';}
+  sb.textContent=msg; sb.style.borderColor=color; sb.style.color=color;
+  document.getElementById('ftStatus').textContent=msg.split(' ').slice(0,2).join(' ');
+}
+
+// ════════════════════════════════════════════
+//  RESET
+// ════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={length:null,mass:100,amplitude:10,oscCount:10,swinging:false,timeElapsed:0,
+    timerRunning:false,measuredTime:null,measuredT:null,dataPoints:[],unloadPoints:[],
+    pendAngle:0,pendVel:0,pendPhase:0,pendOscDone:0,oscTarget:0,
+    rSquared:null,slopeVal:null,g_calculated:null,
+    timerID:null,startTime:null,eduMode:S.eduMode,sweeping:false,animStart:null};
+  document.querySelectorAll('.param-card').forEach(c=>c.classList.remove('sel'));
+  ['rdL','rdTime','rdT','rdT2','rdTtheo','rdErr','rdG','rdR2'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdM').textContent='—';
+  document.getElementById('rdA').textContent='—';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('ftL').textContent='— cm';
+  document.getElementById('ftT').textContent='— s';
+  document.getElementById('ftG').textContent='— m/s²';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('statusBadge').textContent='SELECT LENGTH TO BEGIN';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnRelease','btnStop','btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildCards(); updateEdu(); drawGraph();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime)return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+buildCards();
+drawGraph();
+requestAnimationFrame(drawLab);
+</script>
+</body>
+</html>

@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photosynthesis Experiment Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+    --green2:#22c55e;--green3:#86efac;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#091408,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent2);text-shadow:0 0 20px rgba(57,255,20,0.4);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent2);background:rgba(57,255,20,0.03);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent2);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .var-card{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .var-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .var-card:hover{border-color:var(--accent2);background:rgba(57,255,20,0.03);}
+  .var-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.14);}
+  .var-card.sel::before{background:var(--accent2);}
+  .vc-icon{width:32px;height:30px;flex-shrink:0;}
+  .vc-info{flex:1;}
+  .vc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .vc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-g{background:rgba(57,255,20,0.08);color:#39ff14;border:1px solid rgba(57,255,20,0.25);}
+  .b-c{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-o{background:rgba(255,107,53,0.08);color:#ff6b35;border:1px solid rgba(255,107,53,0.2);}
+
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent2);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent2),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent2);box-shadow:0 0 7px var(--accent2);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#061210 0%,#060a0d 70%);}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.mid{color:var(--warning)!important;}
+  .rv.low{color:var(--danger)!important;}
+
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.hdr{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.good{color:var(--accent2);}
+  .data-cell.mid{color:var(--warning);}
+
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:140px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent2);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(4,10,6,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent2);font-size:10px;margin:7px 0;background:rgba(57,255,20,0.04);border:1px solid rgba(57,255,20,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:20px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 PHOTOSYNTHESIS EXPERIMENT LAB // RATE OF PHOTOSYNTHESIS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-green" id="tab0" onclick="setMode(0)">💡 LIGHT INTENSITY</div>
+  <div class="mode-tab"          id="tab1" onclick="setMode(1)">🌡 TEMPERATURE</div>
+  <div class="mode-tab"          id="tab2" onclick="setMode(2)">💨 CO₂ CONC.</div>
+  <div class="mode-tab"          id="tab3" onclick="setMode(3)">🌈 LIGHT COLOUR</div>
+  <div class="mode-tab"          id="tab4" onclick="setMode(4)">🌿 LEAF DISCS</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// variable control</div>
+    <div id="varShelf"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// fixed conditions</div>
+    <div class="ctrl-group" id="fixedLightGroup">
+      <div class="ctrl-label">LIGHT DIST. (cm) <span class="ctrl-val" id="vFixLight">20</span></div>
+      <input type="range" id="slFixLight" min="5" max="100" step="5" value="20"
+        oninput="S.fixedLight=+this.value;document.getElementById('vFixLight').textContent=S.fixedLight;compute();">
+    </div>
+    <div class="ctrl-group" id="fixedTempGroup">
+      <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vFixTemp">25</span></div>
+      <input type="range" id="slFixTemp" min="5" max="45" step="1" value="25"
+        oninput="S.fixedTemp=+this.value;document.getElementById('vFixTemp').textContent=S.fixedTemp;compute();">
+    </div>
+    <div class="ctrl-group" id="fixedCO2Group">
+      <div class="ctrl-label">CO₂ CONC. (%) <span class="ctrl-val" id="vFixCO2">0.04</span></div>
+      <input type="range" id="slFixCO2" min="0.01" max="2.0" step="0.01" value="0.04"
+        oninput="S.fixedCO2=+this.value;document.getElementById('vFixCO2').textContent=S.fixedCO2.toFixed(2);compute();">
+    </div>
+
+    <div class="ptitle" style="margin-top:4px;">// experiment</div>
+    <button class="btn btn-green"  id="btnRecord" onclick="recordPoint()" disabled>📊 COUNT BUBBLES / RECORD</button>
+    <button class="btn btn-cyan"   id="btnSweep"  onclick="autoSweep()"   disabled>⚡ AUTO SWEEP ALL VALUES</button>
+    <button class="btn btn-purple" id="btnVerify" onclick="verifyResult()" disabled>✓ ANALYSE RESULTS</button>
+    <button class="btn btn-red"                   onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">MODE</span><span class="rv" id="rdMode">LIGHT INTENSITY</span></div>
+    <div class="readout"><span class="rk">VARIABLE VALUE</span><span class="rv big" id="rdVar" style="color:var(--accent2)">—</span></div>
+    <div class="readout"><span class="rk">BUBBLES / MIN</span><span class="rv big" id="rdBubbles" style="color:var(--accent2)">—</span></div>
+    <div class="readout"><span class="rk">O₂ RATE (rel. units)</span><span class="rv big" id="rdO2" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">TEMPERATURE (°C)</span><span class="rv" id="rdTemp">—</span></div>
+    <div class="readout"><span class="rk">CO₂ CONC. (%)</span><span class="rv" id="rdCO2">—</span></div>
+    <div class="readout"><span class="rk">LIGHT DISTANCE (cm)</span><span class="rv" id="rdLight">—</span></div>
+    <div class="readout"><span class="rk">LIGHT INTENSITY (1/d²)</span><span class="rv" id="rdLux">—</span></div>
+    <div class="readout"><span class="rk">LIMITING FACTOR</span><span class="rv" id="rdLimit">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT VARIABLE VALUE</div>
+
+    <div class="ptitle">// rate graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="140"></canvas></div>
+    <button class="btn btn-green" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd" id="colHdr">Dist (cm)</div>
+      <div class="data-cell hd">Bubbles</div>
+      <div class="data-cell hd">O₂ Rate</div>
+      <div class="data-cell hd">Limit</div>
+    </div>
+    <div id="dataTable" style="max-height:80px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Biology</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent"></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">LIGHT</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">VARIABLE</span><span class="fv" id="ftVar">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">BUBBLES/MIN</span><span class="fv" id="ftBubbles">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">O₂ RATE</span><span class="fv" id="ftO2">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">LIMITING</span><span class="fv" id="ftLimit">—</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ RESULTS ANALYSED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  EXPERIMENT MODES & VARIABLES
+// ═══════════════════════════════════════════
+const MODES = [
+  { name:'LIGHT INTENSITY', color:'act-green',  xLabel:'Distance (cm)', unit:'cm',
+    desc:'Rate ∝ 1/d² (inverse square law) — light is limiting factor' },
+  { name:'TEMPERATURE',     color:'act-cyan',   xLabel:'Temperature (°C)', unit:'°C',
+    desc:'Rate rises with temp until enzyme denaturation ~40°C' },
+  { name:'CO₂ CONCENTRATION',color:'act-orange',xLabel:'CO₂ conc. (%)', unit:'%',
+    desc:'More CO₂ → faster Calvin cycle — until light becomes limiting' },
+  { name:'LIGHT COLOUR',    color:'act-yellow', xLabel:'Wavelength (nm)', unit:'nm',
+    desc:'Red & blue light drive photosynthesis most (chlorophyll absorption)' },
+  { name:'LEAF DISC ASSAY', color:'act-purple', xLabel:'Light dist. (cm)', unit:'cm',
+    desc:'Leaf discs float when O₂ accumulates — measure time to float' },
+];
+
+// Variable presets per mode
+const VAR_SETS = [
+  // 0: Light intensity (distance)
+  [5,10,15,20,25,30,40,50,60,80,100],
+  // 1: Temperature
+  [5,10,15,20,25,30,35,40,42,45],
+  // 2: CO2 concentration
+  [0.01,0.02,0.04,0.1,0.2,0.4,0.8,1.0,1.5,2.0],
+  // 3: Wavelength (colour)
+  [400,430,470,520,560,590,620,660,700],
+  // 4: Leaf disc (distance)
+  [5,10,15,20,30,40,50,60,80,100],
+];
+
+// Colour for each wavelength
+const WL_COLS = {400:'#9400d3',430:'#7b00ff',470:'#0044ff',520:'#00cc44',
+  560:'#aacc00',590:'#ffaa00',620:'#ff5500',660:'#ff1100',700:'#880000'};
+
+// ═══════════════════════════════════════════
+//  PHOTOSYNTHESIS RATE MODELS
+// ═══════════════════════════════════════════
+function noise(sigma){ const u=1-Math.random(),v=Math.random(); return sigma*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+
+// Returns bubbles/min and O2 rate (0-100 scale), limiting factor label
+function calcRate(mode, varVal) {
+  let rate=0, limiting='';
+  const T=S.fixedTemp, co2=S.fixedCO2, d=S.fixedLight;
+
+  if(mode===0) {
+    // LIGHT INTENSITY — inverse square: I ∝ 1/d²
+    // Rate limited by light at high d, by CO2/temp at low d
+    const I = 10000/(varVal*varVal);
+    const tempFactor = tempEffect(T);
+    const co2Factor = Math.min(1, co2/0.04 * 0.8 + 0.2);
+    const lightLimited = I/(I+50);
+    rate = 85 * lightLimited * tempFactor * co2Factor;
+    if(lightLimited < 0.5) limiting='LIGHT';
+    else if(tempFactor < 0.5) limiting='TEMP';
+    else limiting='CO₂';
+  }
+  if(mode===1) {
+    // TEMPERATURE — enzyme kinetics (Q10≈2) then denaturation >40°C
+    const I = 10000/(d*d);
+    const lightFactor = Math.min(1, I/200);
+    const tF = tempEffect(varVal);
+    const co2Factor = Math.min(1, co2/0.04 * 0.8 + 0.2);
+    rate = 80 * tF * lightFactor * co2Factor;
+    if(varVal > 42) limiting='ENZYME DENATURE';
+    else if(tF < 0.4) limiting='TEMP';
+    else if(lightFactor < 0.5) limiting='LIGHT';
+    else limiting='CO₂';
+  }
+  if(mode===2) {
+    // CO2 CONCENTRATION — saturates at ~1%
+    const I = 10000/(d*d);
+    const lightFactor = Math.min(1, I/200);
+    const tF = tempEffect(T);
+    const co2F = Math.min(1, varVal/0.3);
+    rate = 85 * co2F * lightFactor * tF;
+    if(co2F < 0.5) limiting='CO₂';
+    else if(lightFactor < 0.5) limiting='LIGHT';
+    else limiting='TEMP';
+  }
+  if(mode===3) {
+    // WAVELENGTH — chlorophyll absorption spectrum
+    const wl=varVal;
+    const absorp = chlorophyllAbsorption(wl);
+    const tF=tempEffect(T);
+    const co2Factor=Math.min(1,co2/0.04*0.8+0.2);
+    const I=10000/(d*d);
+    const lightFactor=Math.min(1,I/200);
+    rate = 85 * absorp * tF * co2Factor * lightFactor;
+    if(absorp < 0.3) limiting='WAVELENGTH';
+    else if(lightFactor < 0.5) limiting='LIGHT';
+    else limiting='CO₂';
+  }
+  if(mode===4) {
+    // LEAF DISC — time to float (inversely related to rate)
+    const I=10000/(varVal*varVal);
+    const lightF=Math.min(1,I/200);
+    const tF=tempEffect(T);
+    const co2F=Math.min(1,co2/0.04*0.8+0.2);
+    rate=80*lightF*tF*co2F;
+    if(lightF<0.5) limiting='LIGHT';
+    else if(tF<0.5) limiting='TEMP';
+    else limiting='CO₂';
+  }
+
+  rate = Math.max(0, rate + noise(2.5));
+  const bubbles = Math.round(rate * 0.6 + noise(1));
+  return { rate: Math.max(0,rate), bubbles: Math.max(0,bubbles), limiting };
+}
+
+function tempEffect(T) {
+  if(T<=0) return 0.02;
+  if(T<=40) return (1 - Math.exp(-T/10)) * Math.exp(-0.003*(T-25)*(T-25));
+  // Denaturation
+  return Math.max(0, 1 - (T-40)*0.25);
+}
+
+function chlorophyllAbsorption(wl) {
+  // Chlorophyll a+b absorption — peaks at 430nm (violet/blue) and 662nm (red)
+  const b1=Math.exp(-Math.pow(wl-430,2)/(2*22*22));
+  const b2=Math.exp(-Math.pow(wl-470,2)/(2*18*18));
+  const r1=Math.exp(-Math.pow(wl-662,2)/(2*20*20));
+  const r2=Math.exp(-Math.pow(wl-640,2)/(2*22*22));
+  return Math.min(1, b1*0.9 + b2*0.55 + r1*1.0 + r2*0.65);
+}
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let appMode=0;
+let S={
+  varVal: null,
+  fixedLight:20, fixedTemp:25, fixedCO2:0.04,
+  dataPoints:[],
+  timerID:null, startTime:null,
+  eduMode:false, sweeping:false,
+  bubbleParticles:[],
+  result:null,
+};
+
+// ═══════════════════════════════════════════
+//  BUILD UI
+// ═══════════════════════════════════════════
+function buildShelf(){
+  const shelf=document.getElementById('varShelf');
+  shelf.innerHTML='';
+  const vars=VAR_SETS[appMode];
+  document.getElementById('colHdr').textContent = appMode===2?'CO₂(%)':appMode===3?'Wave(nm)':appMode===1?'Temp(°C)':'Dist(cm)';
+
+  vars.forEach(v=>{
+    const res=calcRate(appMode,v);
+    const el=document.createElement('div');
+    el.className='var-card'+(S.varVal===v?' sel':'');
+    el.id='vc-'+v;
+    el.onclick=()=>selectVar(v);
+    el.innerHTML=`${varIconSVG(appMode,v)}
+      <div class="vc-info">
+        <div class="vc-name">${formatVar(appMode,v)}</div>
+        <div class="vc-desc">Est. rate: ${res.rate.toFixed(1)} | ${res.limiting}</div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+
+  // Show/hide fixed condition sliders based on mode
+  document.getElementById('fixedLightGroup').style.display=(appMode===0||appMode===4)?'none':'block';
+  document.getElementById('fixedTempGroup').style.display=appMode===1?'none':'block';
+  document.getElementById('fixedCO2Group').style.display=appMode===2?'none':'block';
+}
+
+function formatVar(mode,v){
+  if(mode===0||mode===4) return v+' cm';
+  if(mode===1) return v+'°C';
+  if(mode===2) return v.toFixed(2)+'% CO₂';
+  if(mode===3) return v+' nm ('+wlName(v)+')';
+  return v;
+}
+
+function wlName(wl){
+  if(wl<=420) return 'Violet';
+  if(wl<=450) return 'Blue-V';
+  if(wl<=490) return 'Blue';
+  if(wl<=530) return 'Green';
+  if(wl<=570) return 'Yellow';
+  if(wl<=610) return 'Orange';
+  if(wl<=660) return 'Red';
+  return 'Deep Red';
+}
+
+function varIconSVG(mode,v){
+  if(mode===0||mode===4){
+    const bright=Math.min(1,10000/(v*v)/200);
+    const c=Math.round(bright*255);
+    return `<svg class="vc-icon" viewBox="0 0 32 30">
+      <circle cx="16" cy="14" r="7" fill="rgba(${255},${200+Math.round(55*bright)},${Math.round(50*bright)},${0.3+bright*0.6})" stroke="rgba(255,220,80,${0.4+bright*0.5})" stroke-width="1.2"/>
+      ${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${16+Math.cos(a*Math.PI/180)*8}" y1="${14+Math.sin(a*Math.PI/180)*8}" x2="${16+Math.cos(a*Math.PI/180)*12}" y2="${14+Math.sin(a*Math.PI/180)*12}" stroke="rgba(255,220,80,${bright*0.6})" stroke-width="1.2"/>`).join('')}
+    </svg>`;
+  }
+  if(mode===1){
+    const hot=v>30, cold=v<15;
+    const col=hot?'rgba(255,80,30,0.8)':cold?'rgba(100,180,255,0.8)':'rgba(57,255,20,0.7)';
+    return `<svg class="vc-icon" viewBox="0 0 32 30">
+      <rect x="13" y="4" width="6" height="16" rx="3" fill="rgba(30,45,65,0.7)" stroke="${col}" stroke-width="1"/>
+      <rect x="14" y="${4+(20-Math.min(20,v/45*20))}px" width="4" height="${Math.min(20,v/45*20)}" fill="${col}"/>
+      <circle cx="16" cy="23" r="5" fill="${col}"/>
+    </svg>`;
+  }
+  if(mode===2){
+    const frac=Math.min(1,v/1.0);
+    return `<svg class="vc-icon" viewBox="0 0 32 30">
+      <ellipse cx="16" cy="15" rx="12" ry="12" fill="rgba(100,180,255,${0.04+frac*0.15})" stroke="rgba(100,180,255,${0.2+frac*0.4})" stroke-width="1"/>
+      <text x="16" y="19" text-anchor="middle" font-size="7" fill="rgba(150,210,255,0.8)" font-family="monospace">CO₂</text>
+    </svg>`;
+  }
+  if(mode===3){
+    const rgb=wlToRGB(v);
+    return `<svg class="vc-icon" viewBox="0 0 32 30">
+      <rect x="4" y="8" width="24" height="14" rx="3" fill="rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.3)" stroke="rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.7)" stroke-width="1.2"/>
+      <text x="16" y="18" text-anchor="middle" font-size="6" fill="rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.9)" font-family="monospace">${v}nm</text>
+    </svg>`;
+  }
+  return `<svg class="vc-icon" viewBox="0 0 32 30"><circle cx="16" cy="15" r="10" fill="rgba(57,255,20,0.1)" stroke="rgba(57,255,20,0.4)" stroke-width="1"/></svg>`;
+}
+
+function wlToRGB(wl){
+  let r,g,b;
+  if(wl<440){r=(440-wl)/60;g=0;b=1;}
+  else if(wl<490){r=0;g=(wl-440)/50;b=1;}
+  else if(wl<510){r=0;g=1;b=(510-wl)/20;}
+  else if(wl<580){r=(wl-510)/70;g=1;b=0;}
+  else if(wl<645){r=1;g=(645-wl)/65;b=0;}
+  else{r=1;g=0;b=0;}
+  return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+}
+
+function selectVar(v){
+  S.varVal=v;
+  document.querySelectorAll('.var-card').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('vc-'+v);
+  if(el) el.classList.add('sel');
+  document.getElementById('btnRecord').disabled=false;
+  document.getElementById('btnSweep').disabled=false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  compute(); updateBadge(); updateEdu();
+}
+
+function compute(){
+  if(S.varVal===null) return;
+  const res=calcRate(appMode,S.varVal);
+  S.result=res;
+  const lux=(appMode===0||appMode===4)?10000/(S.varVal*S.varVal):10000/(S.fixedLight*S.fixedLight);
+  document.getElementById('rdVar').textContent=formatVar(appMode,S.varVal);
+  document.getElementById('rdBubbles').textContent=res.bubbles+' /min';
+  document.getElementById('rdO2').textContent=res.rate.toFixed(1)+' R.U.';
+  document.getElementById('rdTemp').textContent=(appMode===1?S.varVal:S.fixedTemp)+'°C';
+  document.getElementById('rdCO2').textContent=(appMode===2?S.varVal:S.fixedCO2).toFixed(2)+'%';
+  document.getElementById('rdLight').textContent=(appMode===0||appMode===4?S.varVal:S.fixedLight)+' cm';
+  document.getElementById('rdLux').textContent=lux.toFixed(1)+' rel.';
+  document.getElementById('rdLimit').textContent=res.limiting;
+  document.getElementById('rdLimit').className='rv'+(res.limiting==='CO₂'?'':res.limiting.includes('DENATURE')?' low':res.limiting==='LIGHT'?' mid':' good');
+  document.getElementById('ftVar').textContent=formatVar(appMode,S.varVal);
+  document.getElementById('ftBubbles').textContent=res.bubbles+'/min';
+  document.getElementById('ftO2').textContent=res.rate.toFixed(1);
+  document.getElementById('ftLimit').textContent=res.limiting;
+  spawnBubbles(res.rate);
+  updateBadge();
+}
+
+function setMode(m){
+  appMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.className='mode-tab'+(i===m?' '+MODES[m].color:''));
+  document.getElementById('ftMode').textContent=MODES[m].name.split(' ')[0];
+  document.getElementById('rdMode').textContent=MODES[m].name;
+  S.varVal=null; S.dataPoints=[]; S.result=null; S.bubbleParticles=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  ['btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); drawGraph(); updateEdu();
+  toast(MODES[m].desc,'info');
+}
+
+// ═══════════════════════════════════════════
+//  RECORD & SWEEP
+// ═══════════════════════════════════════════
+function recordPoint(){
+  if(S.varVal===null){toast('Select a value first!');return;}
+  const res=calcRate(appMode,S.varVal);
+  const pt={var:S.varVal, bubbles:res.bubbles, rate:res.rate, limiting:res.limiting};
+  S.dataPoints.push(pt);
+  S.dataPoints.sort((a,b)=>a.var-b.var);
+  addDataRow(pt);
+  document.getElementById('rdPoints').textContent=S.dataPoints.length;
+  if(S.dataPoints.length>=3) document.getElementById('btnVerify').disabled=false;
+  drawGraph(); updateEdu();
+  toast('✓ Recorded: '+formatVar(appMode,S.varVal)+' → '+res.bubbles+' bubbles/min','good');
+}
+
+function addDataRow(d){
+  const el=document.getElementById('dataTable');
+  const row=document.createElement('div');
+  row.className='data-row';
+  const cls=d.rate>60?'data-cell good':d.rate>30?'data-cell mid':'data-cell';
+  row.innerHTML=`<div class="data-cell">${appMode===2?d.var.toFixed(2):d.var}</div>
+    <div class="data-cell">${d.bubbles}</div>
+    <div class="${cls}">${d.rate.toFixed(1)}</div>
+    <div class="data-cell" style="font-size:8px;">${d.limiting.slice(0,5)}</div>`;
+  el.appendChild(row);
+  el.scrollTop=el.scrollHeight;
+}
+
+function autoSweep(){
+  if(S.sweeping) return;
+  S.sweeping=true; S.dataPoints=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  const vars=VAR_SETS[appMode];
+  let i=0;
+  toast('Auto-sweeping all values...','info');
+  const iv=setInterval(()=>{
+    if(i>=vars.length){clearInterval(iv);S.sweeping=false;drawGraph();
+      document.getElementById('btnVerify').disabled=false;
+      toast('✓ Sweep complete — '+S.dataPoints.length+' points','good');return;}
+    selectVar(vars[i]);
+    recordPoint();
+    i++;
+  },300);
+}
+
+// ═══════════════════════════════════════════
+//  VERIFY / RESULTS
+// ═══════════════════════════════════════════
+function verifyResult(){
+  if(S.dataPoints.length<3){toast('Need at least 3 data points!');return;}
+  const m=MODES[appMode];
+  let conclusion='';
+  const maxPt=S.dataPoints.reduce((a,b)=>b.rate>a.rate?b:a);
+  const sorted=[...S.dataPoints].sort((a,b)=>a.var-b.var);
+
+  if(appMode===0){
+    conclusion=`As light distance INCREASES (intensity decreases),\nrate of photosynthesis DECREASES.\n\nRate ∝ 1/d² (inverse square law of light)\n\nAt d=${sorted[0].var}cm → ${sorted[0].rate.toFixed(1)} R.U.  (highest)\nAt d=${sorted[sorted.length-1].var}cm → ${sorted[sorted.length-1].rate.toFixed(1)} R.U.  (lowest)\n\nLight is a LIMITING FACTOR at greater distances.`;
+  }
+  if(appMode===1){
+    const peak=S.dataPoints.find(p=>p.rate===maxPt.rate);
+    conclusion=`Rate increases with temperature up to ~35-40°C\nthen SHARPLY DECREASES due to enzyme denaturation.\n\nOptimum temperature: ~${peak.var}°C\nRate at optimum: ${peak.rate.toFixed(1)} R.U.\n\nAbove 40°C: RuBisCO & other enzymes denature.\nQ10 ≈ 2 (rate doubles every 10°C below optimum)`;
+  }
+  if(appMode===2){
+    conclusion=`Rate increases with CO₂ concentration\nthen PLATEAUS when light or temperature becomes limiting.\n\nAt 0.04% (normal air) → ${(S.dataPoints.find(p=>Math.abs(p.var-0.04)<0.01)||S.dataPoints[0]).rate.toFixed(1)} R.U.\nMaximum rate: ${maxPt.rate.toFixed(1)} R.U. at ${maxPt.var.toFixed(2)}%\n\nCO₂ is substrate for Calvin Cycle (dark reactions).\nHigher CO₂ → more RuBP carboxylation → more G3P.`;
+  }
+  if(appMode===3){
+    conclusion=`Photosynthesis rate peaks at:\n  Blue light (~430-470nm) — chlorophyll b absorption\n  Red light (~640-680nm) — chlorophyll a absorption\n\nLowest rate in GREEN light (~520-560nm)\n— chlorophyll REFLECTS green light!\n\nAction spectrum mirrors absorption spectrum.`;
+  }
+  if(appMode===4){
+    conclusion=`Leaf disc assay: discs float when O₂ accumulates\nin air spaces, displacing CO₂ solution.\n\nAt high light intensity (close distance):\n  → High photosynthesis → O₂ produced quickly → discs float fast\n\nAt low light intensity (far distance):\n  → Slow photosynthesis → discs take longer to float`;
+  }
+
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  document.getElementById('resTitle').textContent='✓ RESULTS: '+m.name;
+  document.getElementById('resBody').innerHTML=`
+    <p>Variable tested: <b>${m.xLabel}</b></p>
+    <div class="res-big">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</div>
+    <div class="res-formula">${conclusion}</div>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Max rate: <b>${maxPt.rate.toFixed(1)} R.U.</b></p>
+    <p>Experiment time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ═══════════════════════════════════════════
+//  CANVAS
+// ═══════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+let raf=null;
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();});
+resizeCvs();
+
+function spawnBubbles(rate){
+  // Keep particle count proportional to rate
+  const target=Math.round(rate*0.4);
+  while(S.bubbleParticles.length<target){
+    S.bubbleParticles.push(newBubble());
+  }
+  S.bubbleParticles.length=Math.min(S.bubbleParticles.length,target+5);
+}
+
+function newBubble(){
+  const W=cvs.width,H=cvs.height;
+  return {
+    x: W*0.42+Math.random()*W*0.16,
+    y: H*0.78+Math.random()*H*0.1,
+    r: 2+Math.random()*4,
+    vy: -(0.4+Math.random()*0.8),
+    vx: (Math.random()-0.5)*0.3,
+    alpha: 0.5+Math.random()*0.4,
+    life:1,
+  };
+}
+
+function drawScene(ts){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createRadialGradient(W/2,H*0.4,20,W/2,H*0.4,W*0.8);
+  bg.addColorStop(0,'#081410');bg.addColorStop(1,'#060a0d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(20,50,30,0.2)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const rate=S.result?S.result.rate:0;
+  const lightDist=(appMode===0||appMode===4)?S.varVal||S.fixedLight:S.fixedLight;
+
+  ctx.save(); drawBeaker(ctx,W,H,rate); ctx.restore();
+  ctx.save(); drawPlant(ctx,W,H,rate); ctx.restore();
+  ctx.save(); drawLightSource(ctx,W,H,lightDist,rate); ctx.restore();
+  if(appMode===1) {ctx.save();drawThermometer(ctx,W,H);ctx.restore();}
+  if(appMode===2) {ctx.save();drawCO2Tube(ctx,W,H);ctx.restore();}
+  if(appMode===3) {ctx.save();drawColourFilter(ctx,W,H);ctx.restore();}
+  if(appMode===4) {ctx.save();drawLeafDiscs(ctx,W,H,rate);ctx.restore();}
+
+  // Animate bubbles
+  ctx.save();
+  S.bubbleParticles.forEach((b,i)=>{
+    b.x+=b.vx; b.y+=b.vy;
+    b.life-=0.004;
+    if(b.y<H*0.15||b.life<=0){S.bubbleParticles[i]=newBubble();}
+    const alpha=b.alpha*b.life;
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(180,240,255,${alpha})`;
+    ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle=`rgba(180,240,255,${alpha*0.25})`;ctx.fill();
+  });
+  ctx.restore();
+
+  // O2 rate meter bar
+  ctx.save();drawRateMeter(ctx,W,H,rate);ctx.restore();
+
+  // Bottom label
+  ctx.fillStyle='rgba(57,255,20,0.22)';ctx.font="10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('6CO₂ + 6H₂O + LIGHT → C₆H₁₂O₆ + 6O₂  //  '+MODES[appMode].name,W/2,H*0.97);
+
+  raf=requestAnimationFrame(drawScene);
+}
+
+// ── BEAKER ─────────────────────────────────
+function drawBeaker(ctx,W,H,rate){
+  const bx=W*0.35,by=H*0.18,bw=W*0.30,bh=H*0.68;
+
+  // Water
+  const waterCol=ctx.createLinearGradient(bx,by,bx+bw,by+bh);
+  const greenAmt=Math.round(40+rate*0.5);
+  waterCol.addColorStop(0,`rgba(10,${greenAmt+30},${greenAmt+10},0.28)`);
+  waterCol.addColorStop(1,`rgba(5,${greenAmt+20},${greenAmt},0.38)`);
+  ctx.fillStyle=waterCol;
+  ctx.fillRect(bx+2,by+2,bw-4,bh-4);
+
+  // Beaker walls
+  ctx.strokeStyle='rgba(140,200,230,0.45)';ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(bx,by+bh);ctx.lineTo(bx+bw,by+bh);ctx.lineTo(bx+bw,by);ctx.stroke();
+  // Spout
+  ctx.beginPath();ctx.moveTo(bx-8,by);ctx.lineTo(bx+bw+8,by);ctx.stroke();
+  // Volume markings
+  ctx.strokeStyle='rgba(140,200,230,0.2)';ctx.lineWidth=0.8;
+  for(let i=1;i<5;i++){
+    const y=by+bh*i/5;
+    ctx.beginPath();ctx.moveTo(bx+4,y);ctx.lineTo(bx+18,y);ctx.stroke();
+    ctx.fillStyle='rgba(140,200,230,0.35)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='left';
+    ctx.fillText((500-i*100)+'ml',bx+20,y+3);
+  }
+  // Beaker label
+  ctx.fillStyle='rgba(100,180,200,0.5)';ctx.font="9px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('NaHCO₃ SOLUTION',bx+bw/2,by+bh+14);
+  ctx.fillText('(CO₂ source)',bx+bw/2,by+bh+25);
+}
+
+// ── PLANT (Elodea) ─────────────────────────
+function drawPlant(ctx,W,H,rate){
+  const px=W*0.5,py=H*0.78;
+  const greenR=Math.round(100+rate*0.8),greenG=Math.round(160+rate*0.4);
+
+  // Stem
+  ctx.strokeStyle=`rgba(30,${greenG},50,0.85)`;ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(px,py);ctx.bezierCurveTo(px-15,py-60,px+10,py-110,px-5,py-150);ctx.stroke();
+
+  // Leaves along stem — more/brighter at higher rate
+  const numLeaves=4+Math.round(rate/20);
+  for(let i=0;i<numLeaves;i++){
+    const t=(i+1)/(numLeaves+1);
+    const lx=px-5+Math.sin(t*Math.PI*2)*15-t*10;
+    const ly=py-t*150;
+    const side=i%2===0?1:-1;
+    ctx.save();
+    ctx.translate(lx,ly);ctx.rotate(side*(0.5+t*0.4));
+    const leafGrad=ctx.createRadialGradient(0,0,1,0,0,18);
+    leafGrad.addColorStop(0,`rgba(60,${greenG+20},80,0.85)`);
+    leafGrad.addColorStop(1,`rgba(20,${greenR},30,0.5)`);
+    ctx.beginPath();ctx.ellipse(0,0,5+rate/25,14+rate/15,0,0,Math.PI*2);
+    ctx.fillStyle=leafGrad;ctx.fill();
+    ctx.strokeStyle=`rgba(80,${greenG},60,0.5)`;ctx.lineWidth=0.7;ctx.stroke();
+    ctx.restore();
+  }
+
+  // Small O2 label at top of plant
+  if(rate>10){
+    ctx.fillStyle=`rgba(180,255,200,${Math.min(0.8,rate/80)})`;
+    ctx.font="bold 9px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('O₂ ↑',px-5,py-165);
+  }
+  ctx.fillStyle='rgba(57,180,80,0.45)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('Elodea',px,py+14);
+}
+
+// ── LIGHT SOURCE ───────────────────────────
+function drawLightSource(ctx,W,H,dist_cm,rate){
+  // Light is always to the left of beaker
+  const beakerLeft=W*0.35;
+  const scale=(W*0.25)/100; // max 100cm maps to 25% of canvas width
+  const lampX=beakerLeft-dist_cm*scale-18;
+  const lampY=H*0.40;
+
+  const brightness=Math.min(1,10000/(dist_cm*dist_cm)/100);
+  const wl=appMode===3&&S.varVal?S.varVal:589;
+  const rgb=wlToRGB(wl);
+  const lCol=`rgba(${rgb[0]},${rgb[1]},${rgb[2]}`;
+
+  // Light cone
+  ctx.save();
+  const coneGrad=ctx.createLinearGradient(lampX+20,lampY,beakerLeft,lampY);
+  coneGrad.addColorStop(0,`${lCol},${brightness*0.25})`);
+  coneGrad.addColorStop(1,`${lCol},0)`);
+  ctx.beginPath();
+  ctx.moveTo(lampX+20,lampY);
+  ctx.lineTo(beakerLeft,lampY-H*0.15);
+  ctx.lineTo(beakerLeft,lampY+H*0.15);
+  ctx.closePath();
+  ctx.fillStyle=coneGrad;ctx.fill();
+  ctx.restore();
+
+  // Lamp bulb
+  ctx.save();
+  ctx.shadowBlur=20+brightness*30;ctx.shadowColor=`${lCol},${brightness*0.8})`;
+  ctx.beginPath();ctx.arc(lampX,lampY,16,0,Math.PI*2);
+  ctx.fillStyle=`${lCol},${0.15+brightness*0.35})`;ctx.fill();
+  ctx.strokeStyle=`${lCol},${0.4+brightness*0.5})`;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.restore();
+
+  // Rays
+  [-35,-20,-8,0,8,20,35].forEach(angle=>{
+    const ar=angle*Math.PI/180;
+    const len=20+brightness*35;
+    ctx.beginPath();ctx.moveTo(lampX+16*Math.cos(ar),lampY+16*Math.sin(ar));
+    ctx.lineTo(lampX+(16+len)*Math.cos(ar),lampY+(16+len)*Math.sin(ar));
+    ctx.strokeStyle=`${lCol},${brightness*0.4})`;ctx.lineWidth=1;ctx.stroke();
+  });
+
+  // Distance arrow
+  ctx.strokeStyle='rgba(255,187,0,0.4)';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+  ctx.beginPath();ctx.moveTo(lampX+18,lampY+50);ctx.lineTo(beakerLeft-4,lampY+50);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,187,0,0.65)';ctx.font="bold 9px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(dist_cm+' cm',(lampX+18+beakerLeft)/2,lampY+63);
+
+  // Lamp stand
+  ctx.fillStyle='rgba(60,80,100,0.6)';
+  ctx.fillRect(lampX-3,lampY+16,6,H*0.35);
+  ctx.fillRect(lampX-20,H*0.78+5,40,8);
+
+  ctx.fillStyle='rgba(255,220,100,0.4)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(appMode===3&&S.varVal?wlName(S.varVal)+' LAMP':'LIGHT SOURCE',lampX,lampY-22);
+}
+
+// ── THERMOMETER ────────────────────────────
+function drawThermometer(ctx,W,H){
+  const T=appMode===1&&S.varVal!==null?S.varVal:S.fixedTemp;
+  const tx=W*0.72,ty=H*0.35;
+  const maxH=100,bulbR=10;
+  const fillH=Math.min(maxH,T/45*maxH);
+  const hot=T>37,cold=T<15;
+  const mercCol=hot?'rgba(255,60,30,0.85)':cold?'rgba(100,180,255,0.85)':'rgba(57,255,20,0.8)';
+
+  ctx.strokeStyle='rgba(180,210,230,0.4)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx,ty+maxH);ctx.stroke();
+  rrect(ctx,tx-4,ty,8,maxH,4,true,false);ctx.fillStyle='rgba(10,20,30,0.7)';ctx.fill();
+  ctx.strokeStyle='rgba(150,190,220,0.3)';ctx.lineWidth=1;rrect(ctx,tx-4,ty,8,maxH,4,false,true);
+  rrect(ctx,tx-3,ty+(maxH-fillH),6,fillH,3,true,false);ctx.fillStyle=mercCol;ctx.fill();
+  ctx.beginPath();ctx.arc(tx,ty+maxH+bulbR,bulbR,0,Math.PI*2);
+  ctx.fillStyle=mercCol;ctx.fill();
+  ctx.strokeStyle='rgba(150,190,220,0.3)';ctx.lineWidth=1;ctx.stroke();
+  // Tick marks
+  for(let i=0;i<=9;i++){
+    const y=ty+maxH-maxH*i/9;
+    ctx.beginPath();ctx.moveTo(tx+5,y);ctx.lineTo(tx+10,y);ctx.stroke();
+    ctx.fillStyle='rgba(150,190,220,0.45)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='left';
+    ctx.fillText(Math.round(i*5)+'°',tx+12,y+3);
+  }
+  ctx.fillStyle=mercCol;ctx.font="bold 10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(T+'°C',tx,ty-8);
+  if(hot){ctx.fillStyle='rgba(255,51,85,0.7)';ctx.font="8px 'Share Tech Mono'";ctx.fillText('ENZYME DENATURE',tx,ty-18);}
+}
+
+// ── CO2 TUBE ───────────────────────────────
+function drawCO2Tube(ctx,W,H){
+  const co2=appMode===2&&S.varVal!==null?S.varVal:S.fixedCO2;
+  const tx=W*0.74,ty=H*0.42;
+  const conc=Math.min(1,co2/2.0);
+  ctx.fillStyle='rgba(15,25,45,0.85)';rrect(ctx,tx-18,ty,36,85,5,true,false);
+  ctx.strokeStyle='rgba(100,180,255,0.4)';ctx.lineWidth=1;rrect(ctx,tx-18,ty,36,85,5,false,true);
+  ctx.fillStyle=`rgba(100,180,255,${conc*0.35})`;rrect(ctx,tx-16,ty+2,32,81,4,true,false);
+  ctx.fillStyle='rgba(100,180,255,0.6)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('CO₂',tx,ty+30);
+  ctx.fillText(co2.toFixed(2)+'%',tx,ty+45);
+  // Tube to beaker (dashed line)
+  ctx.strokeStyle='rgba(100,180,255,0.25)';ctx.lineWidth=1;ctx.setLineDash([4,5]);
+  ctx.beginPath();ctx.moveTo(tx-18,ty+60);ctx.lineTo(W*0.65,H*0.72);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(100,180,255,0.4)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('CO₂ SUPPLY',tx,ty-8);
+}
+
+// ── COLOUR FILTER ──────────────────────────
+function drawColourFilter(ctx,W,H){
+  if(S.varVal===null) return;
+  const wl=S.varVal;
+  const rgb=wlToRGB(wl);
+  const fx=W*0.25,fy=H*0.22,fw=12,fh=H*0.5;
+  ctx.save();
+  ctx.shadowBlur=15;ctx.shadowColor=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.6)`;
+  ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.55)`;
+  ctx.fillRect(fx,fy,fw,fh);
+  ctx.strokeStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.85)`;ctx.lineWidth=1.5;
+  ctx.strokeRect(fx,fy,fw,fh);
+  ctx.restore();
+  ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.7)`;ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(wlName(wl),fx+fw/2,fy-8);
+  ctx.fillText(wl+'nm',fx+fw/2,fy-18);
+}
+
+// ── LEAF DISCS ─────────────────────────────
+function drawLeafDiscs(ctx,W,H,rate){
+  const beakerX=W*0.35,beakerW=W*0.30,beakerY=H*0.18,beakerH=H*0.68;
+  const numFloat=Math.round(rate/12);
+  const numSunk=8-numFloat;
+  const discR=8;
+
+  // Sunk discs — at bottom
+  for(let i=0;i<Math.min(numSunk,8);i++){
+    const dx=beakerX+30+i*(beakerW-60)/8;
+    const dy=beakerY+beakerH-20;
+    ctx.beginPath();ctx.ellipse(dx,dy,discR,4,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(30,80,40,0.7)';ctx.fill();
+    ctx.strokeStyle='rgba(60,120,60,0.5)';ctx.lineWidth=0.8;ctx.stroke();
+  }
+
+  // Floating discs — at top of water
+  for(let i=0;i<Math.min(numFloat,8);i++){
+    const dx=beakerX+20+i*(beakerW-40)/8+Math.sin(Date.now()/800+i)*3;
+    const dy=beakerY+30+(i%2)*10;
+    ctx.save();ctx.shadowBlur=8;ctx.shadowColor='rgba(100,255,120,0.4)';
+    ctx.beginPath();ctx.ellipse(dx,dy,discR,4,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(60,160,80,0.75)';ctx.fill();
+    ctx.strokeStyle='rgba(100,220,110,0.7)';ctx.lineWidth=1;ctx.stroke();
+    ctx.restore();
+  }
+
+  // Label
+  ctx.fillStyle='rgba(57,255,20,0.5)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='right';
+  ctx.fillText('Floating: '+numFloat+'/8',beakerX+beakerW-5,beakerY+25);
+  ctx.fillStyle='rgba(150,150,150,0.4)';
+  ctx.fillText('Sunk: '+numSunk+'/8',beakerX+beakerW-5,beakerY+36);
+}
+
+// ── RATE METER BAR ─────────────────────────
+function drawRateMeter(ctx,W,H,rate){
+  const mx=W*0.72,my=H*0.75,mw=W*0.20,mh=12;
+  ctx.fillStyle='rgba(10,20,15,0.8)';rrect(ctx,mx,my,mw,mh,4,true,false);
+  ctx.strokeStyle='rgba(57,255,20,0.3)';ctx.lineWidth=1;rrect(ctx,mx,my,mw,mh,4,false,true);
+  const frac=Math.min(1,rate/85);
+  const barCol=frac>0.7?'rgba(57,255,20,0.8)':frac>0.35?'rgba(255,187,0,0.8)':'rgba(255,51,85,0.7)';
+  if(frac>0){
+    ctx.fillStyle=barCol;
+    ctx.save();ctx.shadowBlur=8;ctx.shadowColor=barCol;
+    rrect(ctx,mx+1,my+1,Math.max(4,(mw-2)*frac),mh-2,3,true,false);
+    ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle='rgba(57,255,20,0.55)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='left';
+  ctx.fillText('O₂ RATE:',mx,my-4);
+  ctx.textAlign='right';
+  ctx.fillText(rate>0?rate.toFixed(1)+' R.U.':'—',mx+mw,my-4);
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  GRAPH
+// ═══════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width,H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(5,12,8,0.95)';gx.fillRect(0,0,W,H);
+  const PAD={l:36,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r,gH=H-PAD.t-PAD.b;
+
+  gx.strokeStyle='rgba(57,255,20,0.25)';gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+  gx.fillStyle='rgba(57,255,20,0.4)';gx.font="8px 'Share Tech Mono'";gx.textAlign='center';
+  gx.fillText(MODES[appMode].xLabel,PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText('Rate (R.U.)',0,0);gx.restore();
+
+  if(S.dataPoints.length===0){
+    gx.fillStyle='rgba(57,255,20,0.15)';gx.font="9px 'Share Tech Mono'";gx.textAlign='center';
+    gx.fillText('Record data points to plot graph',W/2,H/2);
+    return;
+  }
+
+  const xData=S.dataPoints.map(p=>p.var);
+  const yData=S.dataPoints.map(p=>p.rate);
+  const minX=Math.min(...xData),maxX=Math.max(...xData)*1.08;
+  const maxY=Math.max(...yData)*1.15||10;
+  const toX=v=>PAD.l+(v-minX)/(maxX-minX||1)*gW;
+  const toY=v=>PAD.t+gH-(v/maxY)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(30,70,40,0.35)';gx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const lx=PAD.l+gW*i/4;gx.beginPath();gx.moveTo(lx,PAD.t);gx.lineTo(lx,PAD.t+gH);gx.stroke();
+    const ly=PAD.t+gH*i/4;gx.beginPath();gx.moveTo(PAD.l,ly);gx.lineTo(PAD.l+gW,ly);gx.stroke();
+    gx.fillStyle='rgba(57,255,20,0.3)';gx.font="7px 'Share Tech Mono'";
+    const xv=minX+(maxX-minX)*i/4;
+    gx.textAlign='center';gx.fillText(xv.toFixed(appMode===2?2:0),lx,PAD.t+gH+12);
+    gx.textAlign='right';gx.fillText((maxY*(4-i)/4).toFixed(0),PAD.l-3,ly+3);
+  }
+
+  // Theoretical curve (dashed)
+  gx.strokeStyle='rgba(255,107,53,0.2)';gx.lineWidth=1;gx.setLineDash([3,5]);
+  gx.beginPath();
+  const nTh=60;
+  for(let i=0;i<=nTh;i++){
+    const xv=minX+(maxX-minX)*i/nTh;
+    const res=calcRate(appMode,xv);
+    i===0?gx.moveTo(toX(xv),toY(res.rate)):gx.lineTo(toX(xv),toY(res.rate));
+  }
+  gx.stroke();gx.setLineDash([]);
+
+  // Data line
+  gx.strokeStyle='rgba(57,255,20,0.5)';gx.lineWidth=1.8;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{
+    i===0?gx.moveTo(toX(p.var),toY(p.rate)):gx.lineTo(toX(p.var),toY(p.rate));
+  });
+  gx.stroke();
+
+  // Data points
+  S.dataPoints.forEach(p=>{
+    const col=appMode===3?wlToRGB(p.var):[57,255,20];
+    gx.save();gx.shadowBlur=6;gx.shadowColor=`rgba(${col[0]},${col[1]},${col[2]},0.6)`;
+    gx.beginPath();gx.arc(toX(p.var),toY(p.rate),4,0,Math.PI*2);
+    gx.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;gx.fill();gx.restore();
+  });
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='photosynthesis-graph.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ═══════════════════════════════════════════
+//  EDUCATION
+// ═══════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='<b>Photosynthesis Word Equation:</b>';
+  h+=`<span class="eq">CO₂ + H₂O + Light → Glucose + O₂</span>`;
+  h+=`<span class="eq">6CO₂+6H₂O+Energy → C₆H₁₂O₆+6O₂</span>`;
+  h+=`<br><b>Two Stages:</b>`;
+  h+=`<span class="eq">1. Light-dependent (thylakoids):</span>`;
+  h+=`<span class="eq">   Water → O₂ + ATP + NADPH</span>`;
+  h+=`<span class="eq">2. Calvin Cycle (stroma):</span>`;
+  h+=`<span class="eq">   CO₂ + ATP + NADPH → G3P → Glucose</span>`;
+  if(appMode===0){
+    h+=`<br><b>Light Intensity (Inverse Square Law):</b>`;
+    h+=`<span class="eq">I ∝ 1/d²</span>`;
+    h+=`<span class="eq">Rate ∝ I until CO₂ or T limiting</span>`;
+  }
+  if(appMode===1){
+    h+=`<br><b>Temperature:</b>`;
+    h+=`<span class="eq">Q10 ≈ 2 (rate doubles per 10°C)</span>`;
+    h+=`<span class="eq">Optimum: ~35°C (RuBisCO enzyme)</span>`;
+    h+=`<span class="eq">>40°C: enzyme denaturation → rate falls</span>`;
+  }
+  if(appMode===2){
+    h+=`<br><b>CO₂ Concentration:</b>`;
+    h+=`<span class="eq">CO₂ = substrate for Calvin cycle</span>`;
+    h+=`<span class="eq">Rate ↑ with CO₂ until light limiting</span>`;
+    h+=`<span class="eq">Normal air = 0.04% CO₂</span>`;
+  }
+  if(appMode===3){
+    h+=`<br><b>Light Colour (Action Spectrum):</b>`;
+    h+=`<span class="eq">Chlorophyll a: absorbs 430nm & 662nm</span>`;
+    h+=`<span class="eq">Chlorophyll b: absorbs 453nm & 642nm</span>`;
+    h+=`<span class="eq">Green light (~550nm) is mostly reflected</span>`;
+    h+=`<span class="eq">→ why plants look green!</span>`;
+  }
+  if(appMode===4){
+    h+=`<br><b>Leaf Disc Assay:</b>`;
+    h+=`<span class="eq">Discs infiltrated with NaHCO₃ solution</span>`;
+    h+=`<span class="eq">Air removed → discs sink initially</span>`;
+    h+=`<span class="eq">Photosynthesis → O₂ → discs float</span>`;
+    h+=`<span class="eq">Time to float ∝ 1/rate</span>`;
+  }
+  h+=`<br><b>Limiting Factors (Blackman's Law):</b>`;
+  h+=`<span class="eq">Rate limited by the LEAST available factor</span>`;
+  h+=`<span class="eq">Factors: light, CO₂, temperature</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════════════════════
+//  BADGE & STATUS
+// ═══════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(S.varVal===null){msg='SELECT A VARIABLE VALUE';color='var(--text-dim)';}
+  else if(!S.result){msg='COMPUTING...';color='var(--warning)';}
+  else if(S.result.limiting==='LIGHT'){msg='LIGHT IS LIMITING FACTOR';color='var(--warning)';}
+  else if(S.result.limiting.includes('DENATURE')){msg='⚠ ENZYME DENATURATION';color='var(--danger)';}
+  else if(S.result.rate>70){msg='HIGH PHOTOSYNTHESIS RATE';color='var(--accent2)';}
+  else if(S.result.rate>40){msg='MODERATE RATE';color='var(--accent)';}
+  else{msg='LOW PHOTOSYNTHESIS RATE';color='var(--accent3)';}
+  sb.textContent=msg;sb.style.borderColor=color;sb.style.color=color;
+}
+
+// ═══════════════════════════════════════════
+//  RESET & TIMER
+// ═══════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  if(raf) cancelAnimationFrame(raf);
+  S={varVal:null,fixedLight:20,fixedTemp:25,fixedCO2:0.04,
+    dataPoints:[],timerID:null,startTime:null,eduMode:S.eduMode,sweeping:false,
+    bubbleParticles:[],result:null};
+  document.getElementById('slFixLight').value=20;document.getElementById('vFixLight').textContent=20;
+  document.getElementById('slFixTemp').value=25;document.getElementById('vFixTemp').textContent=25;
+  document.getElementById('slFixCO2').value=0.04;document.getElementById('vFixCO2').textContent='0.04';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('statusBadge').textContent='SELECT VARIABLE VALUE';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['rdVar','rdBubbles','rdO2','rdTemp','rdCO2','rdLight','rdLux','rdLimit'].forEach(id=>{
+    document.getElementById(id).textContent='—';
+    document.getElementById(id).className='rv';
+  });
+  ['ftVar','ftBubbles','ftO2','ftLimit'].forEach(id=>document.getElementById(id).textContent='—');
+  ['btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf();drawGraph();updateEdu();
+  raf=requestAnimationFrame(drawScene);
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildShelf();
+drawGraph();
+raf=requestAnimationFrame(drawScene);
+</script>
+</body>
+</html>

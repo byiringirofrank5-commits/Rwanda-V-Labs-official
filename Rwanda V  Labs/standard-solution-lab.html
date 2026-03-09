@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Standard Solution Lab — Solubility & Preparation</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0e14; --panel:#0f1520; --panel2:#141d2b;
+    --border:#1e3a5f; --accent:#00d4ff; --accent2:#39ff14;
+    --accent3:#ff6b35; --text:#c8d8e8; --text-dim:#5a7a9a;
+    --danger:#ff3355; --warning:#ffbb00; --purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:270px 1fr 285px;flex:1;overflow:hidden;}
+
+  /* PANELS */
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  /* SOLUTE CARDS */
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:8px 0 5px;text-transform:uppercase;}
+  .bottle-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .bottle-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:background 0.2s;}
+  .bottle-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .bottle-card.sel-solute{border-color:var(--accent3);}
+  .bottle-card.sel-solute::before{background:var(--accent3);}
+  .bottle-card.sel-solvent{border-color:#4488ff;}
+  .bottle-card.sel-solvent::before{background:#4488ff;}
+  .bc-icon{width:26px;height:36px;flex-shrink:0;}
+  .bc-info{flex:1;min-width:0;}
+  .bc-formula{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .bc-name{font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+  .bc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .badge-ionic{background:rgba(255,107,53,0.15);color:#ff6b35;border:1px solid rgba(255,107,53,0.35);}
+  .badge-mol{background:rgba(168,85,247,0.15);color:#a855f7;border:1px solid rgba(168,85,247,0.3);}
+  .badge-sol{background:rgba(57,255,20,0.12);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .badge-insol{background:rgba(255,51,85,0.12);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .badge-water{background:rgba(68,136,255,0.15);color:#4488ff;border:1px solid rgba(68,136,255,0.3);}
+  .badge-org{background:rgba(255,187,0,0.12);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+
+  /* SLIDERS */
+  .ctrl-group{margin-bottom:13px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);box-shadow:0 0 14px rgba(255,107,53,0.2);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);box-shadow:0 0 14px rgba(168,85,247,0.2);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-water{border-color:#4488ff;color:#4488ff;}
+  .btn-water:hover{background:rgba(68,136,255,0.1);box-shadow:0 0 14px rgba(68,136,255,0.2);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  /* CENTER */
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 25%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  /* RIGHT PANEL READOUTS */
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:17px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+
+  .status-badge{text-align:center;padding:7px;margin-bottom:9px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  /* GRAPH */
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:9px;padding:7px;overflow:hidden;}
+  #graphCanvas{width:100%;height:165px;display:block;}
+
+  /* EDU */
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  /* STEP LOG */
+  .step-log{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);line-height:2.0;max-height:120px;overflow-y:auto;}
+
+  /* PROCEDURE STEPS */
+  .proc-step{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;font-size:11px;color:var(--text-dim);}
+  .proc-step.active{color:var(--accent2);}
+  .proc-step.done{color:#2a4a2a;text-decoration:line-through;}
+  .snum{font-family:'Share Tech Mono',monospace;font-size:9px;min-width:20px;padding:1px 4px;border-radius:3px;text-align:center;border:1px solid var(--border);color:var(--text-dim);flex-shrink:0;}
+  .snum.active{border-color:var(--accent2);color:var(--accent2);background:rgba(57,255,20,0.08);}
+  .snum.done{border-color:#2a4a2a;color:#2a4a2a;}
+
+  /* FOOTER */
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.95);border:1px solid var(--warning);color:var(--warning);padding:9px 18px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:440px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+  #toast.bad{border-color:var(--danger);color:var(--danger);}
+
+  /* SUCCESS OVERLAY */
+  #successOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.82);z-index:50;align-items:center;justify-content:center;}
+  #successOverlay.show{display:flex;}
+  #successBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:36px 44px;text-align:center;max-width:460px;}
+  #successBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #successBox p{font-size:12px;color:#8ab4d4;line-height:1.7;margin-bottom:6px;}
+  .suc-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:11px;margin:8px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:7px;}
+  .suc-big{font-size:18px;font-family:'Share Tech Mono',monospace;color:var(--accent2);font-weight:bold;margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 STANDARD SOLUTION LAB // SOLUBILITY & PREPARATION v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- ════ LEFT PANEL ════ -->
+  <div class="panel">
+
+    <div class="ptitle">// solute shelf</div>
+    <div class="shelf-label">⚪ Ionic / Salt Solutes</div>
+    <div id="ionicShelf"></div>
+    <div class="shelf-label">🟡 Molecular Solutes</div>
+    <div id="molShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// solvent shelf</div>
+    <div id="solventShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// target parameters</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">TARGET MOLARITY (M)<span class="ctrl-val" id="vMol">0.10</span></div>
+      <input type="range" id="slMol" min="1" max="200" step="1" value="10">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">FLASK VOLUME (mL)<span class="ctrl-val" id="vFlask">250</span></div>
+      <input type="range" id="slFlask" min="1" max="5" step="1" value="2">
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">TEMPERATURE (°C)<span class="ctrl-val" id="vTemp">25</span></div>
+      <input type="range" id="slTemp" min="0" max="80" step="1" value="25">
+    </div>
+
+    <div class="ptitle" style="margin-top:12px;">// lab procedure</div>
+    <div id="procSteps"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// actions</div>
+    <button class="btn btn-cyan"   id="btnWeigh"    onclick="doWeigh()"   disabled>⚖ WEIGH SOLUTE</button>
+    <button class="btn btn-water"  id="btnAddWater"  onclick="doAddWater()" disabled>💧 ADD SOLVENT TO FLASK</button>
+    <button class="btn btn-orange" id="btnDissolve"  onclick="doDissolve()" disabled>🌀 DISSOLVE & STIR</button>
+    <button class="btn btn-cyan"   id="btnMark"      onclick="doToMark()"  disabled>📏 FILL TO CALIBRATION MARK</button>
+    <button class="btn btn-purple" id="btnMix"       onclick="doInvert()"  disabled>🔄 INVERT & MIX</button>
+    <button class="btn btn-green"  id="btnFinish"    onclick="doFinish()"  disabled>✓ RECORD RESULT</button>
+    <button class="btn btn-red"                      onclick="resetAll()">↺ RESET EXPERIMENT</button>
+
+  </div>
+
+  <!-- ════ CENTER CANVAS ════ -->
+  <div class="lab-vp">
+    <canvas id="labCanvas"></canvas>
+  </div>
+
+  <!-- ════ RIGHT PANEL ════ -->
+  <div class="panel">
+
+    <div class="ptitle">// solution data</div>
+    <div class="readout"><span class="rk">SOLUTE</span><span class="rv" id="rdSolute">—</span></div>
+    <div class="readout"><span class="rk">SOLVENT</span><span class="rv" id="rdSolvent">—</span></div>
+    <div class="readout"><span class="rk">MOLAR MASS (g/mol)</span><span class="rv" id="rdMr">—</span></div>
+    <div class="readout"><span class="rk">REQUIRED MASS (g)</span><span class="rv big" id="rdReqMass" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">WEIGHED MASS (g)</span><span class="rv" id="rdWeighed">0.000</span></div>
+    <div class="readout"><span class="rk">TARGET MOL. (M)</span><span class="rv" id="rdTargetM">—</span></div>
+    <div class="readout"><span class="rk">ACTUAL MOL. (M)</span><span class="rv big" id="rdActualM">—</span></div>
+    <div class="readout"><span class="rk">FLASK VOL. (mL)</span><span class="rv" id="rdFlaskVol">—</span></div>
+    <div class="readout"><span class="rk">SOLVENT ADDED (mL)</span><span class="rv" id="rdSolvAdded">0</span></div>
+    <div class="readout"><span class="rk">SOLUBILITY @ T</span><span class="rv" id="rdSolubility">—</span></div>
+    <div class="readout"><span class="rk">MAX CONC. POSSIBLE</span><span class="rv" id="rdMaxConc">—</span></div>
+    <div class="readout"><span class="rk">MASS ERROR %</span><span class="rv" id="rdError">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">AWAITING SETUP</div>
+
+    <div class="ptitle">// concentration vs temperature</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="260" height="165"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT CHART</button>
+
+    <div class="ptitle" style="margin-top:9px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Chemistry</span>
+    </div>
+    <div id="eduPanel" style="display:none">
+      <div class="edu-box" id="eduContent">Select a solute to see chemistry.</div>
+    </div>
+
+    <div class="ptitle" style="margin-top:9px;">// experiment log</div>
+    <div class="step-log" id="stepLog"></div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SOLUTE</span><span class="fv" id="ftSolute">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SOLVENT</span><span class="fv" id="ftSolvent">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">TEMP</span><span class="fv" id="ftTemp">25 °C</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">PHASE</span><span class="fv" id="ftPhase">IDLE</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">MOLARITY</span><span class="fv" id="ftMol">— M</span></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="successOverlay">
+  <div id="successBox">
+    <h2 id="sucTitle">✓ STANDARD SOLUTION PREPARED</h2>
+    <div id="sucBody"></div>
+    <button class="btn btn-green" style="margin-top:18px;letter-spacing:2px;" onclick="closeSuccess()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  SOLUTE DATABASE  (Mr, solubility curve, colors)
+//  solubility = g per 100g water at given temps [0,20,40,60,80°C]
+// ══════════════════════════════════════════════
+const SOLUTES = {
+  NaCl:   { name:"Sodium Chloride",      formula:"NaCl",     Mr:58.44,  type:"ionic",   solubility:[35.7,36.0,36.6,37.3,38.4], color:[220,228,240], bottleHex:"#3a6688", liqColor:[190,215,245], label:"Ionic · NaCl",    category:"Very soluble" },
+  KNO3:   { name:"Potassium Nitrate",    formula:"KNO₃",     Mr:101.10, type:"ionic",   solubility:[13.3,31.6,63.9,110,169],   color:[230,235,220], bottleHex:"#5a7a40", liqColor:[200,220,180], label:"Ionic · KNO₃",   category:"Soluble (temp-dependent)" },
+  CuSO4:  { name:"Copper(II) Sulfate",   formula:"CuSO₄",    Mr:159.61, type:"ionic",   solubility:[14.3,20.7,28.5,40.0,55.0], color:[30,130,200],  bottleHex:"#1a6090", liqColor:[30,110,200],  label:"Ionic · CuSO₄",  category:"Soluble (blue crystals)" },
+  Na2CO3: { name:"Sodium Carbonate",     formula:"Na₂CO₃",   Mr:105.99, type:"ionic",   solubility:[6.3,21.5,48.8,46.0,43.9],  color:[215,225,240], bottleHex:"#3055aa", liqColor:[190,205,235], label:"Ionic · Na₂CO₃", category:"Soluble" },
+  K2Cr2O7:{ name:"Potassium Dichromate", formula:"K₂Cr₂O₇",  Mr:294.19, type:"ionic",   solubility:[4.9,12.5,26.3,45.6,73.0],  color:[220,80,20],   bottleHex:"#cc4400", liqColor:[220,80,10],   label:"Ionic · K₂Cr₂O₇",category:"Soluble (orange-red)" },
+  NH4Cl:  { name:"Ammonium Chloride",    formula:"NH₄Cl",    Mr:53.49,  type:"ionic",   solubility:[29.4,37.2,45.8,55.2,65.6], color:[240,240,238], bottleHex:"#667788", liqColor:[210,220,230], label:"Ionic · NH₄Cl",  category:"Very soluble" },
+  H2C2O4: { name:"Oxalic Acid",          formula:"H₂C₂O₄·2H₂O", Mr:126.07, type:"molecular", solubility:[3.7,8.7,19.4,38.0,60.0], color:[248,248,240], bottleHex:"#9a9a60", liqColor:[230,235,210], label:"Molecular · Oxalic Acid", category:"Moderately soluble" },
+  C6H12O6:{ name:"Glucose",              formula:"C₆H₁₂O₆",  Mr:180.16, type:"molecular", solubility:[47.0,91.0,162,284,440],  color:[240,230,200], bottleHex:"#aa8833", liqColor:[230,215,170], label:"Molecular · Glucose",     category:"Very soluble" },
+};
+
+const SOLVENTS = {
+  H2O:    { name:"Distilled Water", formula:"H₂O",  color:[180,215,255], bottleHex:"#4488cc", density:1.0,    label:"Aqueous" },
+  EtOH:   { name:"Ethanol",        formula:"C₂H₅OH",color:[245,240,220], bottleHex:"#aa8844", density:0.789,  label:"Organic" },
+  Acetone:{ name:"Acetone",        formula:"(CH₃)₂CO",color:[240,245,235],bottleHex:"#6a9966",density:0.791, label:"Organic" },
+};
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const FLASK_VOLS = [100, 250, 500, 1000, 2000];
+let S = {
+  solute:null, solvent:null,
+  targetMolarity:0.10,
+  flaskVolML:250,
+  temperature:25,
+  requiredMass:0,
+  weighedMass:0,
+  solventAdded:0,
+  step:0, // 0=setup,1=weigh,2=addWater,3=dissolve,4=toMark,5=invert,6=done
+  dissolved:false,
+  animated:false,
+  stirAngle:0,
+  particles:[],
+  timerID:null, startTime:null,
+  eduMode:false,
+};
+
+const STEPS = [
+  "Select solute & solvent",
+  "Weigh required mass of solute",
+  "Add solvent (~80% flask volume)",
+  "Dissolve solute by stirring",
+  "Transfer & fill to calibration mark",
+  "Invert flask to mix thoroughly",
+  "Record final concentration",
+];
+
+// ══════════════════════════════════════════════
+//  CHEMISTRY CALCULATIONS
+// ══════════════════════════════════════════════
+function calcRequiredMass(mol, Mr, volML) { return mol * Mr * (volML / 1000); }
+function calcActualMolarity(massG, Mr, volML) { return (massG / Mr) / (volML / 1000); }
+function calcSolubilityAtTemp(sol, T) {
+  // Interpolate from data at [0,20,40,60,80]
+  const temps=[0,20,40,60,80], vals=sol.solubility;
+  if(T<=0) return vals[0];
+  if(T>=80) return vals[4];
+  const idx=Math.floor(T/20);
+  const t0=temps[idx], t1=temps[idx+1]||80;
+  const v0=vals[idx], v1=vals[idx+1]||vals[4];
+  const frac=(T-t0)/(t1-t0);
+  return v0+(v1-v0)*frac;
+}
+function calcMaxMolarity(sol, T, volML) {
+  const solG100 = calcSolubilityAtTemp(sol, T); // g per 100g water
+  // g per mL water (density~1 g/mL): solG100/100 * (volML g water)
+  const maxGrams = (solG100/100) * volML;
+  return (maxGrams / sol.Mr) / (volML/1000);
+}
+function massError(weighed, required) {
+  if(required===0) return 0;
+  return Math.abs((weighed-required)/required)*100;
+}
+
+// ══════════════════════════════════════════════
+//  BUILD UI
+// ══════════════════════════════════════════════
+function buildShelves() {
+  const ionic = Object.entries(SOLUTES).filter(([,s])=>s.type==='ionic');
+  const mol   = Object.entries(SOLUTES).filter(([,s])=>s.type==='molecular');
+
+  ionic.forEach(([k,s])=>{ document.getElementById('ionicShelf').appendChild(makeSoluteCard(k,s)); });
+  mol.forEach(([k,s])=>{ document.getElementById('molShelf').appendChild(makeSoluteCard(k,s)); });
+
+  Object.entries(SOLVENTS).forEach(([k,sv])=>{
+    const el=document.createElement('div');
+    el.className='bottle-card'; el.id='sv-'+k;
+    el.onclick=()=>selectSolvent(k);
+    el.innerHTML=`${solventSVG(sv.bottleHex)}
+      <div class="bc-info">
+        <div class="bc-formula">${sv.formula}</div>
+        <div class="bc-name">${sv.name}</div>
+        <div class="bc-meta">
+          <span class="badge badge-water">${sv.label}</span>
+          <span class="badge badge-mol">ρ=${sv.density}g/mL</span>
+        </div>
+      </div>`;
+    document.getElementById('solventShelf').appendChild(el);
+  });
+
+  buildProcSteps();
+}
+
+function makeSoluteCard(k,s){
+  const el=document.createElement('div');
+  el.className='bottle-card'; el.id='sol-'+k;
+  el.onclick=()=>selectSolute(k);
+  const badgeClass=s.type==='ionic'?'badge-ionic':'badge-org';
+  el.innerHTML=`${solidBottleSVG(s.bottleHex, s.color)}
+    <div class="bc-info">
+      <div class="bc-formula">${s.formula}</div>
+      <div class="bc-name">${s.name}</div>
+      <div class="bc-meta">
+        <span class="badge ${badgeClass}">${s.type.toUpperCase()}</span>
+        <span class="badge badge-mol">Mr ${s.Mr}</span>
+        <span class="badge badge-sol">${s.category.split(' ')[0]}</span>
+      </div>
+    </div>`;
+  return el;
+}
+
+function solidBottleSVG(hex, col) {
+  const r=col[0],g=col[1],b=col[2];
+  return `<svg class="bc-icon" viewBox="0 0 26 36">
+    <rect x="8" y="0" width="10" height="7" rx="2" fill="${hex}cc" stroke="${hex}" stroke-width="1"/>
+    <rect x="2" y="7" width="22" height="25" rx="3" fill="${hex}66" stroke="${hex}" stroke-width="1.5"/>
+    <rect x="3" y="12" width="20" height="5" fill="rgba(255,255,255,0.6)" rx="1"/>
+    <rect x="3" y="22" width="20" height="9" rx="2" fill="rgba(${r},${g},${b},0.5)"/>
+    <rect x="4" y="24" width="18" height="3" fill="rgba(${r},${g},${b},0.7)" rx="1"/>
+  </svg>`;
+}
+function solventSVG(hex) {
+  return `<svg class="bc-icon" viewBox="0 0 26 36">
+    <rect x="9" y="0" width="8" height="6" rx="2" fill="${hex}99" stroke="${hex}" stroke-width="1"/>
+    <rect x="3" y="6" width="20" height="28" rx="4" fill="${hex}44" stroke="${hex}" stroke-width="1.5"/>
+    <rect x="4" y="22" width="18" height="11" rx="2" fill="${hex}66"/>
+    <ellipse cx="13" cy="16" rx="6" ry="2.5" fill="rgba(255,255,255,0.25)"/>
+    <rect x="5" y="14" width="16" height="4" fill="rgba(255,255,255,0.5)" rx="1"/>
+  </svg>`;
+}
+
+function buildProcSteps(){
+  const el=document.getElementById('procSteps');
+  el.innerHTML='';
+  STEPS.forEach((txt,i)=>{
+    const d=document.createElement('div');
+    d.className='proc-step'+(i===0?' active':'');
+    d.id='ps-'+i;
+    d.innerHTML=`<span class="snum${i===0?' active':''}" id="sn-${i}">${i+1}</span>${txt}`;
+    el.appendChild(d);
+  });
+}
+
+function updateProcSteps(){
+  STEPS.forEach((_,i)=>{
+    const d=document.getElementById('ps-'+i);
+    const n=document.getElementById('sn-'+i);
+    if(!d||!n) return;
+    if(i<S.step){d.className='proc-step done';n.className='snum done';}
+    else if(i===S.step){d.className='proc-step active';n.className='snum active';}
+    else{d.className='proc-step';n.className='snum';}
+  });
+}
+
+// ══════════════════════════════════════════════
+//  SELECTION
+// ══════════════════════════════════════════════
+function selectSolute(k){
+  S.solute=SOLUTES[k];
+  document.querySelectorAll('.bottle-card').forEach(b=>{if(b.id.startsWith('sol-'))b.classList.remove('sel-solute');});
+  document.getElementById('sol-'+k).classList.add('sel-solute');
+  document.getElementById('ftSolute').textContent=SOLUTES[k].formula;
+  recalc(); updateDash(); updateEdu(); drawLab();
+  toast('Solute selected: '+SOLUTES[k].name,'info');
+  checkEnableButtons();
+}
+function selectSolvent(k){
+  S.solvent=SOLVENTS[k];
+  document.querySelectorAll('.bottle-card').forEach(b=>{if(b.id.startsWith('sv-'))b.classList.remove('sel-solvent');});
+  document.getElementById('sv-'+k).classList.add('sel-solvent');
+  document.getElementById('ftSolvent').textContent=SOLVENTS[k].formula;
+  recalc(); updateDash(); drawLab();
+  toast('Solvent selected: '+SOLVENTS[k].name,'info');
+  checkEnableButtons();
+}
+
+// Canvas clicks on shelves
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('labCanvas').addEventListener('click',onCanvasClick);
+});
+
+function onCanvasClick(e){
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(cvs.width/rect.width);
+  const my=(e.clientY-rect.top)*(cvs.height/rect.height);
+  const W=cvs.width,H=cvs.height;
+  // Solute shelf region (left)
+  const soluteKeys=Object.keys(SOLUTES);
+  const sx=W*0.04, sy=H*0.09, gap=34, bH=48;
+  soluteKeys.forEach((k,i)=>{
+    if(mx>=sx+i*gap&&mx<=sx+i*gap+30&&my>=sy&&my<=sy+bH) selectSolute(k);
+  });
+  // Solvent shelf (right)
+  const svKeys=Object.keys(SOLVENTS);
+  const svx=W*0.72, svy=H*0.09;
+  svKeys.forEach((k,i)=>{
+    if(mx>=svx+i*gap&&mx<=svx+i*gap+30&&my>=svy&&my<=svy+bH) selectSolvent(k);
+  });
+}
+
+// ══════════════════════════════════════════════
+//  SLIDERS
+// ══════════════════════════════════════════════
+document.getElementById('slMol').addEventListener('input',function(){
+  S.targetMolarity=+this.value/100;
+  document.getElementById('vMol').textContent=S.targetMolarity.toFixed(2);
+  recalc(); updateDash(); drawGraph();
+});
+document.getElementById('slFlask').addEventListener('input',function(){
+  S.flaskVolML=FLASK_VOLS[+this.value-1];
+  document.getElementById('vFlask').textContent=S.flaskVolML;
+  recalc(); updateDash(); drawGraph();
+});
+document.getElementById('slTemp').addEventListener('input',function(){
+  S.temperature=+this.value;
+  document.getElementById('vTemp').textContent=S.temperature;
+  document.getElementById('ftTemp').textContent=S.temperature+' °C';
+  recalc(); updateDash(); drawGraph();
+});
+
+function recalc(){
+  if(!S.solute) return;
+  S.requiredMass=calcRequiredMass(S.targetMolarity,S.solute.Mr,S.flaskVolML);
+  document.getElementById('rdReqMass').textContent=S.requiredMass.toFixed(4)+' g';
+  document.getElementById('rdMr').textContent=S.solute.Mr+' g/mol';
+  document.getElementById('rdTargetM').textContent=S.targetMolarity.toFixed(4)+' M';
+  document.getElementById('rdFlaskVol').textContent=S.flaskVolML+' mL';
+  // Max concentration from solubility
+  const maxM=calcMaxMolarity(S.solute,S.temperature,S.flaskVolML);
+  const solG=calcSolubilityAtTemp(S.solute,S.temperature);
+  document.getElementById('rdSolubility').textContent=solG.toFixed(1)+' g/100g H₂O';
+  document.getElementById('rdMaxConc').textContent=maxM.toFixed(3)+' M';
+  // Check if target > max
+  if(S.targetMolarity>maxM){
+    document.getElementById('rdMaxConc').className='rv bad';
+    toast(`⚠ Target ${S.targetMolarity.toFixed(2)}M exceeds solubility (max ~${maxM.toFixed(3)}M at ${S.temperature}°C). Solution will be supersaturated or precipitate!`,'warn');
+  } else {
+    document.getElementById('rdMaxConc').className='rv good';
+  }
+  drawGraph();
+}
+
+// ══════════════════════════════════════════════
+//  LAB PROCEDURE STEPS
+// ══════════════════════════════════════════════
+function checkEnableButtons(){
+  const ready=S.solute&&S.solvent&&S.step===0;
+  document.getElementById('btnWeigh').disabled=!(S.solute&&S.solvent);
+}
+
+function doWeigh(){
+  if(!S.solute||!S.solvent){toast('⚠ Select solute and solvent first!'); return;}
+  if(S.step>1){toast('Already weighed!'); return;}
+
+  // Simulate realistic weighing with tiny random error (±0.5%)
+  const randErr=(Math.random()-0.5)*0.005;
+  S.weighedMass=S.requiredMass*(1+randErr);
+  S.step=1;
+  updateProcSteps();
+
+  document.getElementById('rdWeighed').textContent=S.weighedMass.toFixed(4)+' g';
+  const err=massError(S.weighedMass,S.requiredMass);
+  const errEl=document.getElementById('rdError');
+  errEl.textContent=err.toFixed(3)+'%';
+  errEl.className='rv'+(err<1?' good':err<3?' warn':' bad');
+
+  document.getElementById('btnWeigh').disabled=true;
+  document.getElementById('btnAddWater').disabled=false;
+  document.getElementById('ftPhase').textContent='WEIGHING';
+
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  logStep(`⚖ Weighed ${S.weighedMass.toFixed(4)}g of ${S.solute.formula} (target: ${S.requiredMass.toFixed(4)}g, error: ${err.toFixed(3)}%)`);
+  toast(`✓ ${S.weighedMass.toFixed(4)}g weighed (±${err.toFixed(3)}% error)`,'good');
+  updateDash(); drawLab();
+}
+
+function doAddWater(){
+  if(S.step!==1){toast('Weigh solute first!'); return;}
+  S.solventAdded=S.flaskVolML*0.8;
+  S.step=2;
+  updateProcSteps();
+  document.getElementById('rdSolvAdded').textContent=S.solventAdded.toFixed(0)+' mL';
+  document.getElementById('btnAddWater').disabled=true;
+  document.getElementById('btnDissolve').disabled=false;
+  document.getElementById('ftPhase').textContent='ADDING SOLVENT';
+  logStep(`💧 Added ${S.solventAdded.toFixed(0)}mL of ${S.solvent.formula} to flask (~80% volume)`);
+  toast(`✓ ${S.solventAdded.toFixed(0)}mL ${S.solvent.name} added to flask`,'good');
+  updateDash(); drawLab();
+}
+
+function doDissolve(){
+  if(S.step!==2){toast('Add solvent first!'); return;}
+  S.dissolved=true; S.step=3; S.animated=true;
+  updateProcSteps();
+  document.getElementById('btnDissolve').disabled=true;
+  document.getElementById('btnMark').disabled=false;
+  document.getElementById('ftPhase').textContent='DISSOLVING';
+
+  // Animate stir particles
+  spawnParticles();
+  setTimeout(()=>{
+    S.animated=false; S.particles=[];
+    logStep(`🌀 Solute fully dissolved. Solution is homogeneous.`);
+    toast('✓ Dissolved! Solution is clear and homogeneous.','good');
+    updateDash(); drawLab();
+  },2500);
+
+  logStep(`🌀 Stirring to dissolve ${S.solute.formula} in ${S.solvent.formula}...`);
+  toast('Dissolving... stir until fully dissolved','info');
+}
+
+function doToMark(){
+  if(S.step!==3){toast('Dissolve first!'); return;}
+  S.solventAdded=S.flaskVolML;
+  S.step=4;
+  updateProcSteps();
+  document.getElementById('rdSolvAdded').textContent=S.flaskVolML+' mL';
+  document.getElementById('btnMark').disabled=true;
+  document.getElementById('btnMix').disabled=false;
+  document.getElementById('ftPhase').textContent='CALIBRATING';
+  logStep(`📏 Solvent added to ${S.flaskVolML}mL calibration mark exactly.`);
+  toast(`✓ Flask filled to ${S.flaskVolML}mL calibration mark`,'good');
+  updateDash(); drawLab();
+}
+
+function doInvert(){
+  if(S.step!==4){toast('Fill to mark first!'); return;}
+  S.step=5;
+  updateProcSteps();
+  document.getElementById('btnMix').disabled=true;
+  document.getElementById('btnFinish').disabled=false;
+  document.getElementById('ftPhase').textContent='MIXING';
+  logStep(`🔄 Flask inverted 10× for thorough mixing.`);
+  toast('✓ Flask mixed by inversion. Solution is ready!','good');
+  // Flask inversion animation
+  animateInvert();
+  updateDash(); drawLab();
+}
+
+function doFinish(){
+  if(S.step!==5){toast('Mix first!'); return;}
+  S.step=6;
+  updateProcSteps();
+  document.getElementById('btnFinish').disabled=true;
+  document.getElementById('ftPhase').textContent='COMPLETE';
+  clearInterval(S.timerID);
+  showSuccess();
+}
+
+// ══════════════════════════════════════════════
+//  CANVAS RENDERER
+// ══════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+let invertAngle=0, invertAnimID=null;
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab(){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createRadialGradient(W/2,H*0.25,40,W/2,H*0.25,W*0.85);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.22)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench
+  const benchY=H*0.79;
+  const bg2=ctx.createLinearGradient(0,benchY,0,H);
+  bg2.addColorStop(0,'#18263a'); bg2.addColorStop(0.08,'#0d1828'); bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,benchY,W,H-benchY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.2)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,benchY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,benchY);ctx.lineTo(W,benchY);ctx.stroke();
+
+  const cx=W*0.5;
+
+  // SOLUTE SHELF (left)
+  drawSoluteShelf(ctx, W*0.04, H*0.09, W, H);
+  // SOLVENT SHELF (right)
+  drawSolventShelf(ctx, W*0.72, H*0.09, W, H);
+
+  // WEIGHING BALANCE (left bench area)
+  drawBalance(ctx, W*0.22, benchY-4, H);
+
+  // VOLUMETRIC FLASK (center)
+  drawVolFlask(ctx, cx, benchY-6, W, H);
+
+  // WASH BOTTLE (right bench)
+  drawWashBottle(ctx, W*0.72, benchY-4, H);
+
+  // SPATULA
+  drawSpatula(ctx, W*0.34, benchY-4, H);
+
+  // STIRRING ROD
+  drawStirRod(ctx, W*0.38, benchY-4, H);
+
+  // Stir particles
+  if(S.animated){
+    ctx.save(); ctx.translate(cx, benchY-100);
+    for(const p of S.particles){
+      const t=(Date.now()-p.born)/1800;
+      const angle=p.angle+t*Math.PI*4;
+      const r=p.r*(1-t*0.3);
+      const px=Math.cos(angle)*r, py=Math.sin(angle)*r*0.3;
+      ctx.beginPath(); ctx.arc(px,py,p.size*(1-t),0,Math.PI*2);
+      const c=S.solute?S.solute.liqColor:[200,220,240];
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${(1-t)*0.8})`;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Flask inversion transform
+  if(invertAngle!==0){
+    ctx.save();
+    ctx.translate(cx, benchY-100);
+    ctx.rotate(invertAngle);
+    ctx.translate(-cx, -(benchY-100));
+    drawVolFlask(ctx, cx, benchY-6, W, H);
+    ctx.restore();
+  }
+
+  // Labels
+  ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.5)';
+  ctx.fillText('VOLUMETRIC FLASK',cx,benchY+13);
+  ctx.font="9px 'Share Tech Mono'";
+  ctx.fillStyle='rgba(255,107,53,0.5)';
+  ctx.fillText('SOLUTE SHELF',W*0.04+(Object.keys(SOLUTES).length*34)/2-10,H*0.075);
+  ctx.fillStyle='rgba(68,136,255,0.5)';
+  ctx.fillText('SOLVENTS',W*0.72+(Object.keys(SOLVENTS).length*34)/2-10,H*0.075);
+
+  // Step instruction overlay
+  if(S.step<6){
+    ctx.fillStyle='rgba(0,212,255,0.35)';
+    ctx.font="10px 'Share Tech Mono'";
+    ctx.textAlign='center';
+    ctx.fillText('STEP '+(S.step+1)+': '+STEPS[S.step].toUpperCase(),W/2,H*0.96);
+  }
+}
+
+function drawSoluteShelf(ctx,sx,sy,W,H){
+  const keys=Object.keys(SOLUTES);
+  const bW=30,bH=48,gap=34;
+  // Shelf backing
+  ctx.fillStyle='rgba(12,20,34,0.82)';
+  rrect(ctx,sx-5,sy-16,keys.length*gap+8,bH+28,5,true,false);
+  ctx.strokeStyle='rgba(255,107,53,0.3)'; ctx.lineWidth=1;
+  rrect(ctx,sx-5,sy-16,keys.length*gap+8,bH+28,5,false,true);
+  // Board
+  ctx.fillStyle='rgba(30,50,80,0.7)';
+  ctx.fillRect(sx-8,sy+bH+4,keys.length*gap+16,5);
+
+  keys.forEach((k,i)=>{
+    const s=SOLUTES[k];
+    const bx=sx+i*gap, by=sy;
+    const isSel=S.solute&&S.solute.formula===s.formula;
+    if(isSel){ctx.shadowBlur=14;ctx.shadowColor='#ff6b35';}
+
+    // Reagent jar (wider, shorter — solid)
+    rrect(ctx,bx,by+4,bW,bH-4,3,true,true);
+    ctx.fillStyle=s.bottleHex+(isSel?'cc':'77');
+    ctx.fill();
+    ctx.strokeStyle=isSel?'#ff8844':'rgba(255,255,255,0.25)';
+    ctx.lineWidth=isSel?1.5:0.8; ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // Lid
+    rrect(ctx,bx+2,by,bW-4,8,2,true,false);
+    ctx.fillStyle=s.bottleHex+'aa'; ctx.fill();
+
+    // White label strip
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.fillRect(bx+1,by+16,bW-2,7);
+
+    // Solid powder inside (bottom 40%)
+    ctx.fillStyle=`rgba(${s.color[0]},${s.color[1]},${s.color[2]},0.6)`;
+    ctx.fillRect(bx+2,by+bH-14,bW-4,12);
+
+    // Formula text
+    ctx.font=`bold ${s.formula.length>5?6:7}px 'Share Tech Mono'`;
+    ctx.fillStyle=isSel?'#ff8844':'#cde';
+    ctx.textAlign='center';
+    ctx.fillText(s.formula,bx+bW/2,by+bH-2);
+
+    // Selected dot
+    if(isSel){ctx.beginPath();ctx.arc(bx+bW/2,by+2,3,0,Math.PI*2);ctx.fillStyle='#ff6b35';ctx.fill();}
+  });
+}
+
+function drawSolventShelf(ctx,sx,sy,W,H){
+  const keys=Object.keys(SOLVENTS);
+  const bW=30,bH=50,gap=36;
+  ctx.fillStyle='rgba(12,20,34,0.82)';
+  rrect(ctx,sx-5,sy-16,keys.length*gap+10,bH+28,5,true,false);
+  ctx.strokeStyle='rgba(68,136,255,0.3)'; ctx.lineWidth=1;
+  rrect(ctx,sx-5,sy-16,keys.length*gap+10,bH+28,5,false,true);
+  ctx.fillStyle='rgba(30,50,80,0.7)';
+  ctx.fillRect(sx-8,sy+bH+4,keys.length*gap+16,5);
+
+  keys.forEach((k,i)=>{
+    const sv=SOLVENTS[k];
+    const bx=sx+i*gap, by=sy;
+    const isSel=S.solvent&&S.solvent.formula===sv.formula;
+    if(isSel){ctx.shadowBlur=14;ctx.shadowColor='#4488ff';}
+    // Bottle
+    rrect(ctx,bx+3,by+7,bW-6,bH-7,3,true,true);
+    ctx.fillStyle=sv.bottleHex+(isSel?'55':'33');
+    ctx.fill();
+    ctx.strokeStyle=isSel?'#4488ff':'rgba(150,200,255,0.35)';
+    ctx.lineWidth=isSel?1.5:1; ctx.stroke();
+    ctx.shadowBlur=0;
+    // Neck
+    rrect(ctx,bx+9,by,bW-18,9,2,true,false);
+    ctx.fillStyle=sv.bottleHex+'88'; ctx.fill();
+    // Liquid
+    ctx.fillStyle=`rgba(${sv.color[0]},${sv.color[1]},${sv.color[2]},0.45)`;
+    ctx.fillRect(bx+4,by+30,bW-8,bH-34);
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.7)';
+    ctx.fillRect(bx+4,by+14,bW-8,7);
+    ctx.font="6px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillStyle=isSel?'#4488ff':'#88aacc';
+    ctx.fillText(sv.formula,bx+bW/2,by+bH-3);
+    if(isSel){ctx.beginPath();ctx.arc(bx+bW/2,by+3,3,0,Math.PI*2);ctx.fillStyle='#4488ff';ctx.fill();}
+  });
+}
+
+function drawBalance(ctx,x,y,H){
+  const bm=mat2('#18263a');
+  // Base plate
+  ctx.fillStyle='rgba(20,30,50,0.95)';
+  rrect(ctx,x-50,y-8,100,8,3,true,false);
+  ctx.strokeStyle='rgba(0,212,255,0.3)';ctx.lineWidth=1;
+  rrect(ctx,x-50,y-8,100,8,3,false,true);
+  // Display
+  ctx.fillStyle='rgba(4,16,8,0.95)';
+  rrect(ctx,x-38,y-38,76,28,4,true,false);
+  ctx.strokeStyle='rgba(57,255,20,0.4)';ctx.lineWidth=1;
+  rrect(ctx,x-38,y-38,76,28,4,false,true);
+  // Mass reading
+  const massStr = S.step>=1 ? S.weighedMass.toFixed(4)+' g' : '0.0000 g';
+  ctx.font="bold 10px 'Share Tech Mono'";
+  ctx.fillStyle=S.step>=1?'#39ff14':'rgba(57,255,20,0.4)';
+  ctx.textAlign='center';
+  ctx.fillText(massStr,x,y-18);
+  // Pan
+  ctx.beginPath(); ctx.ellipse(x,y-42,28,5,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(120,140,160,0.6)'; ctx.fill();
+  ctx.strokeStyle='rgba(160,190,220,0.4)'; ctx.lineWidth=1; ctx.stroke();
+  // Solute powder on pan
+  if(S.step>=1&&S.solute){
+    ctx.beginPath(); ctx.ellipse(x,y-46,14,4,0,0,Math.PI*2);
+    const c=S.solute.color;
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.8)`; ctx.fill();
+  }
+  // Column
+  ctx.fillStyle='rgba(40,60,90,0.8)';
+  ctx.fillRect(x-3,y-42,6,34);
+  // Label
+  ctx.font="8px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.textAlign='center';
+  ctx.fillText('BALANCE',x,y+8);
+}
+
+function drawWashBottle(ctx,x,y,H){
+  // Wash bottle / volumetric dispenser for solvent
+  const isSel=S.solvent!==null;
+  if(isSel){ctx.shadowBlur=12;ctx.shadowColor='#4488ff';}
+  ctx.fillStyle=isSel?'rgba(68,136,255,0.25)':'rgba(68,136,255,0.1)';
+  rrect(ctx,x-16,y-55,32,55,5,true,false);
+  ctx.strokeStyle=isSel?'#4488ff':'rgba(68,136,255,0.35)';
+  ctx.lineWidth=isSel?1.5:1;
+  rrect(ctx,x-16,y-55,32,55,5,false,true);
+  ctx.shadowBlur=0;
+  // Neck
+  rrect(ctx,x-5,y-65,10,12,2,true,false);
+  ctx.fillStyle='rgba(68,136,255,0.5)'; ctx.fill();
+  // Liquid inside
+  if(S.solvent){
+    const c=S.solvent.color;
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.35)`;
+    ctx.fillRect(x-14,y-28,28,26);
+  }
+  // Label
+  ctx.fillStyle='rgba(255,255,255,0.65)';
+  ctx.fillRect(x-12,y-44,24,10);
+  ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='#4488ff';
+  ctx.fillText(S.solvent?S.solvent.formula:'H₂O',x,y-37);
+  ctx.fillStyle='rgba(68,136,255,0.6)';
+  ctx.fillText('SOLVENT',x,y-20);
+  // Volume added
+  if(S.solventAdded>0){
+    ctx.font="bold 9px 'Share Tech Mono'";
+    ctx.fillStyle=S.step>=4?'#39ff14':'#4488ff';
+    ctx.fillText(S.solventAdded.toFixed(0)+'mL',x,y+10);
+  }
+}
+
+function drawSpatula(ctx,x,y,H){
+  ctx.save();
+  ctx.translate(x,y-20); ctx.rotate(-0.3);
+  // Handle
+  ctx.beginPath(); ctx.roundRect(-2,-28,4,28,2);
+  ctx.fillStyle='rgba(130,140,155,0.8)'; ctx.fill();
+  ctx.strokeStyle='rgba(160,175,200,0.5)'; ctx.lineWidth=0.8; ctx.stroke();
+  // Blade
+  ctx.fillStyle='rgba(160,175,200,0.9)';
+  ctx.fillRect(-5,0,10,16);
+  // Solute on blade
+  if(S.step===1&&S.solute){
+    const c=S.solute.color;
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.7)`;
+    ctx.ellipse(0,8,4,2,0,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.35)';
+  ctx.fillText('SPATULA',x,y+8);
+}
+
+function drawStirRod(ctx,x,y,H){
+  ctx.save();
+  const angle = S.animated ? Math.sin(Date.now()/100)*0.15 : 0;
+  ctx.translate(x,y-20); ctx.rotate(angle);
+  ctx.strokeStyle='rgba(150,215,255,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(0,-35); ctx.lineTo(0,20); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-38,4,0,Math.PI*2);
+  ctx.fillStyle='rgba(150,215,255,0.4)'; ctx.fill();
+  ctx.restore();
+  ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.35)';
+  ctx.fillText('STIR ROD',x,y+8);
+}
+
+function drawVolFlask(ctx,cx,baseY,W,H){
+  const nkW=32,nkH=65,bR=72;
+
+  function flaskPath(){
+    ctx.beginPath();
+    ctx.moveTo(cx-nkW/2,baseY-bR*2-nkH);
+    ctx.lineTo(cx-nkW/2,baseY-bR*2);
+    ctx.lineTo(cx-bR,baseY-20);
+    ctx.quadraticCurveTo(cx-bR-10,baseY,cx,baseY);
+    ctx.quadraticCurveTo(cx+bR+10,baseY,cx+bR,baseY-20);
+    ctx.lineTo(cx+nkW/2,baseY-bR*2);
+    ctx.lineTo(cx+nkW/2,baseY-bR*2-nkH);
+    ctx.closePath();
+  }
+
+  // Liquid
+  if(S.step>=2&&S.solute&&S.solvent){
+    const fillFrac=Math.min(1,S.solventAdded/S.flaskVolML);
+    const fillY=baseY-(bR*2+nkH)*fillFrac*0.58;
+    ctx.save(); flaskPath(); ctx.clip();
+
+    const isDissolved=S.step>=3;
+    const liqColor=isDissolved?S.solute.liqColor:blend2(S.solvent.color,S.solute.liqColor,0.3);
+    const c=liqColor;
+
+    // Bottom gradient (settled solute before dissolve)
+    if(!isDissolved&&S.step===2){
+      const lg=ctx.createLinearGradient(cx,fillY,cx,baseY);
+      lg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+      lg.addColorStop(0.7,`rgba(${c[0]},${c[1]},${c[2]},0.6)`);
+      lg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.85)`);
+      ctx.fillStyle=lg;
+    } else {
+      // Dissolved — uniform solution color
+      const lg=ctx.createLinearGradient(cx-bR,fillY,cx+bR,fillY);
+      lg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},0.32)`);
+      lg.addColorStop(0.5,`rgba(${c[0]},${c[1]},${c[2]},0.62)`);
+      lg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.30)`);
+      ctx.fillStyle=lg;
+    }
+    ctx.fillRect(cx-bR-12,fillY,(bR+12)*2,baseY-fillY);
+    ctx.restore();
+
+    // Liquid glow
+    ctx.shadowBlur=18; ctx.shadowColor=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;
+    ctx.beginPath(); ctx.ellipse(cx,fillY+3,bR*0.4,5,0,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.45)`; ctx.lineWidth=1; ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // Undissolved solute particles at bottom
+    if(S.step===2&&S.solute){
+      const sc=S.solute.color;
+      for(let i=0;i<12;i++){
+        const px=cx+(Math.sin(i*37)*40), py=baseY-8-Math.abs(Math.cos(i*19)*10);
+        ctx.beginPath(); ctx.arc(px,py,2.5,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${sc[0]},${sc[1]},${sc[2]},0.75)`; ctx.fill();
+      }
+    }
+  }
+
+  // Calibration ring (at full volume mark)
+  const calibY=baseY-bR*2-nkH*0.18;
+  ctx.beginPath(); ctx.ellipse(cx,calibY,nkW/2+1,3,0,0,Math.PI*2);
+  const calibColor=S.step>=4?'rgba(57,255,20,0.9)':'rgba(255,80,80,0.7)';
+  ctx.strokeStyle=calibColor; ctx.lineWidth=2; ctx.stroke();
+  if(S.step>=4){ctx.shadowBlur=10;ctx.shadowColor='#39ff14';ctx.stroke();ctx.shadowBlur=0;}
+
+  // Flask outline
+  ctx.save(); flaskPath();
+  ctx.strokeStyle='rgba(150,215,255,0.58)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+
+  // Rim
+  ctx.beginPath(); ctx.ellipse(cx,baseY-bR*2-nkH,nkW/2,5,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5; ctx.stroke();
+
+  // Shine
+  ctx.beginPath();
+  ctx.moveTo(cx-bR*0.48,baseY-bR*2-nkH*0.2);
+  ctx.quadraticCurveTo(cx-bR*0.58,baseY-bR*1.5,cx-bR*0.64,baseY-bR*0.85);
+  ctx.strokeStyle='rgba(255,255,255,0.12)'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
+
+  // Volume label
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.45)';
+  ctx.fillText(S.flaskVolML+'mL',cx,baseY-bR*2-nkH-10);
+
+  // Stopper (after final step)
+  if(S.step>=5){
+    rrect(ctx,cx-nkW/2-2,baseY-bR*2-nkH-10,nkW+4,12,3,true,true);
+    ctx.fillStyle='rgba(180,60,60,0.85)'; ctx.fill();
+    ctx.strokeStyle='rgba(220,80,80,0.7)'; ctx.lineWidth=1; ctx.stroke();
+  }
+
+  // Solute label above flask
+  if(S.solute){
+    ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillStyle='rgba(255,107,53,0.65)';
+    ctx.fillText(S.solute.formula+' in '+(S.solvent?S.solvent.formula:'?'),cx,baseY-bR*2-nkH-20);
+  }
+
+  // Stir animation overlay
+  if(S.animated){
+    for(let i=0;i<8;i++){
+      const a=(Date.now()/400+i*(Math.PI*2/8))%(Math.PI*2);
+      const r=35, px=cx+Math.cos(a)*r, py=baseY-60+Math.sin(a)*r*0.3;
+      ctx.beginPath(); ctx.arc(px,py,3,0,Math.PI*2);
+      const c=S.solute.liqColor;
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.7)`; ctx.fill();
+    }
+  }
+}
+
+function mat2(hex){return hex;}
+function blend2(a,b,t){return[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ══════════════════════════════════════════════
+//  GRAPH: Solubility vs Temperature
+// ══════════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width,H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.9)'; gx.fillRect(0,0,W,H);
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.5)'; gx.lineWidth=1;
+  for(let i=0;i<=5;i++){
+    const y=H-H*i/5;
+    gx.beginPath();gx.moveTo(28,y);gx.lineTo(W-4,y);gx.stroke();
+    gx.fillStyle='rgba(0,212,255,0.4)';
+    gx.font="8px 'Share Tech Mono'"; gx.textAlign='right';
+    const maxSol=200;
+    gx.fillText(Math.round(maxSol*i/5),24,y+3);
+  }
+  // Axes labels
+  gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('TEMPERATURE (°C)',W/2,H-1);
+  gx.save();gx.translate(8,H/2);gx.rotate(-Math.PI/2);gx.fillText('SOLUBILITY (g/100g)',0,0);gx.restore();
+
+  const temps=[0,20,40,60,80];
+  const toX=t=>28+(t/80)*(W-32);
+  const toY=s=>H-Math.min(s/200,1)*H;
+
+  // Draw curve for each solute (dim if not selected)
+  const COLORS=['#ff6b35','#39ff14','#00d4ff','#a855f7','#ffbb00','#ff3355','#88ccff','#ffaa44'];
+  Object.values(SOLUTES).forEach((sol,i)=>{
+    const isSel=S.solute&&S.solute.formula===sol.formula;
+    gx.globalAlpha=isSel?1:0.2;
+    gx.strokeStyle=COLORS[i%COLORS.length];
+    gx.lineWidth=isSel?2.5:1;
+    gx.beginPath();
+    temps.forEach((t,j)=>{
+      const x=toX(t), y=toY(sol.solubility[j]);
+      j===0?gx.moveTo(x,y):gx.lineTo(x,y);
+    });
+    gx.stroke();
+    // Dots
+    if(isSel){
+      temps.forEach((t,j)=>{
+        gx.beginPath();gx.arc(toX(t),toY(sol.solubility[j]),3,0,Math.PI*2);
+        gx.fillStyle=COLORS[i%COLORS.length]; gx.fill();
+      });
+    }
+    gx.globalAlpha=1;
+  });
+
+  // Current temperature line
+  const cx2=toX(S.temperature);
+  gx.strokeStyle='rgba(255,255,255,0.4)'; gx.lineWidth=1; gx.setLineDash([3,3]);
+  gx.beginPath();gx.moveTo(cx2,0);gx.lineTo(cx2,H);gx.stroke();
+  gx.setLineDash([]);
+  gx.fillStyle='rgba(255,255,255,0.6)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText(S.temperature+'°C',cx2,10);
+
+  // Target concentration line (converted to g/100g)
+  if(S.solute&&S.targetMolarity>0){
+    const targetG=(S.targetMolarity*S.solute.Mr*(S.flaskVolML/1000)/(S.flaskVolML/100));
+    const ty=toY(targetG);
+    gx.strokeStyle='rgba(255,107,53,0.6)'; gx.lineWidth=1; gx.setLineDash([4,4]);
+    gx.beginPath();gx.moveTo(28,ty);gx.lineTo(W-4,ty);gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(255,107,53,0.8)';gx.textAlign='right';
+    gx.fillText('TARGET',W-5,ty-2);
+  }
+
+  // X axis ticks
+  gx.fillStyle='rgba(0,212,255,0.4)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  [0,20,40,60,80].forEach(t=>gx.fillText(t+'°',toX(t),H-8));
+}
+
+function exportGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const a=document.createElement('a');a.download='solubility-curve.png';a.href=gc.toDataURL();a.click();
+}
+
+// ══════════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════════
+function updateDash(){
+  if(S.solute){
+    document.getElementById('rdSolute').textContent=S.solute.formula;
+    document.getElementById('rdMr').textContent=S.solute.Mr+' g/mol';
+  }
+  if(S.solvent) document.getElementById('rdSolvent').textContent=S.solvent.formula;
+  document.getElementById('rdTargetM').textContent=S.targetMolarity.toFixed(4)+' M';
+  document.getElementById('rdFlaskVol').textContent=S.flaskVolML+' mL';
+  document.getElementById('rdSolvAdded').textContent=S.solventAdded.toFixed(0)+' mL';
+
+  // Actual molarity (once step≥4)
+  if(S.step>=4&&S.solute){
+    const actual=calcActualMolarity(S.weighedMass,S.solute.Mr,S.flaskVolML);
+    const amEl=document.getElementById('rdActualM');
+    amEl.textContent=actual.toFixed(4)+' M';
+    const err=massError(S.weighedMass,S.requiredMass);
+    amEl.className='rv big'+(err<1?' good':err<3?' warn':' bad');
+    document.getElementById('ftMol').textContent=actual.toFixed(4)+' M';
+  }
+
+  // Status badge
+  const sb=document.getElementById('statusBadge');
+  const phases=['AWAITING SETUP','SOLUTE WEIGHED','SOLVENT ADDED','DISSOLVING...','AT CALIBRATION MARK','MIXED & READY','EXPERIMENT COMPLETE'];
+  const colors=['var(--text-dim)','var(--accent3)','#4488ff','var(--warning)','var(--accent2)','var(--accent2)','var(--accent2)'];
+  sb.textContent=phases[S.step]||'—';
+  sb.style.borderColor=colors[S.step]||'var(--text-dim)';
+  sb.style.color=colors[S.step]||'var(--text-dim)';
+  document.getElementById('ftPhase').textContent=(phases[S.step]||'IDLE').split(' ')[0];
+}
+
+// ══════════════════════════════════════════════
+//  EDUCATION
+// ══════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode||!S.solute) return;
+  const sol=S.solute;
+  const solG=calcSolubilityAtTemp(sol,S.temperature).toFixed(2);
+  const maxM=calcMaxMolarity(sol,S.temperature,S.flaskVolML).toFixed(4);
+  let h=`<b>Solute: ${sol.formula} — ${sol.name}</b><br>`;
+  h+=`<span class="eq">Mr = ${sol.Mr} g/mol</span>`;
+  h+=`<br><b>Standard Solution Formula:</b>`;
+  h+=`<span class="eq">n = m / Mr</span>`;
+  h+=`<span class="eq">C = n / V(L)</span>`;
+  h+=`<span class="eq">∴ m = C × Mr × V</span>`;
+  h+=`<span class="eq">m = ${S.targetMolarity} × ${sol.Mr} × ${(S.flaskVolML/1000).toFixed(3)}</span>`;
+  h+=`<span class="eq">m = ${S.requiredMass.toFixed(4)} g</span>`;
+  h+=`<br><b>Solubility at ${S.temperature}°C:</b>`;
+  h+=`<span class="eq">${solG} g per 100g H₂O</span>`;
+  h+=`<span class="eq">Max C = ${maxM} M</span>`;
+  if(S.solute.type==='ionic'){
+    h+=`<br><b>Dissociation:</b><span class="eq">${sol.formula} → ions (electrolyte)</span>`;
+  } else {
+    h+=`<br><b>Dissolution:</b><span class="eq">${sol.formula} → molecules (non-electrolyte)</span>`;
+  }
+  if(S.weighedMass>0){
+    const actual=calcActualMolarity(S.weighedMass,sol.Mr,S.flaskVolML);
+    h+=`<br><b>Actual Calculation:</b>`;
+    h+=`<span class="eq">m weighed = ${S.weighedMass.toFixed(4)} g</span>`;
+    h+=`<span class="eq">n = ${S.weighedMass.toFixed(4)} / ${sol.Mr} = ${(S.weighedMass/sol.Mr).toExponential(4)} mol</span>`;
+    h+=`<span class="eq">C = n / ${(S.flaskVolML/1000).toFixed(3)} L = ${actual.toFixed(4)} M</span>`;
+  }
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ══════════════════════════════════════════════
+//  SUCCESS OVERLAY
+// ══════════════════════════════════════════════
+function showSuccess(){
+  const sol=S.solute, sv=S.solvent;
+  const actual=calcActualMolarity(S.weighedMass,sol.Mr,S.flaskVolML);
+  const err=massError(S.weighedMass,S.requiredMass);
+  const success=err<2;
+  const box=document.getElementById('successBox');
+  box.style.borderColor=success?'var(--accent2)':'var(--warning)';
+  document.getElementById('sucTitle').textContent=success?'✓ STANDARD SOLUTION PREPARED':'⚠ SOLUTION PREPARED WITH DEVIATION';
+  document.getElementById('sucTitle').style.color=success?'var(--accent2)':'var(--warning)';
+
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+
+  document.getElementById('sucBody').innerHTML=`
+    <p>${sol.name} dissolved in ${sv.name}</p>
+    <div class="suc-formula">m = C × Mr × V<br>${S.weighedMass.toFixed(4)} g = ${S.targetMolarity} M × ${sol.Mr} g/mol × ${(S.flaskVolML/1000).toFixed(3)} L</div>
+    <div class="suc-big">${actual.toFixed(4)} M</div>
+    <p>Target: <b>${S.targetMolarity.toFixed(4)} M</b> &nbsp;|&nbsp; Actual: <b>${actual.toFixed(4)} M</b></p>
+    <p>Mass error: <span style="color:${err<1?'#39ff14':err<3?'#ffbb00':'#ff3355'}">${err.toFixed(3)}%</span></p>
+    <p>Flask volume: ${S.flaskVolML} mL &nbsp;|&nbsp; Temperature: ${S.temperature}°C</p>
+    <p>Time elapsed: ${Math.floor(elapsed/60)}m ${elapsed%60}s</p>
+    <div class="suc-formula" style="margin-top:8px">n = ${(S.weighedMass/sol.Mr).toExponential(4)} mol &nbsp;|&nbsp; Moles in flask</div>
+  `;
+  document.getElementById('successOverlay').classList.add('show');
+  logStep(`✓ COMPLETE — Actual C = ${actual.toFixed(4)} M (error: ${err.toFixed(3)}%)`);
+}
+function closeSuccess(){ document.getElementById('successOverlay').classList.remove('show'); resetAll(); }
+
+// ══════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID); cancelAnimationFrame(invertAnimID);
+  S={solute:null,solvent:null,targetMolarity:+document.getElementById('slMol').value/100,
+    flaskVolML:FLASK_VOLS[+document.getElementById('slFlask').value-1],
+    temperature:+document.getElementById('slTemp').value,
+    requiredMass:0,weighedMass:0,solventAdded:0,
+    step:0,dissolved:false,animated:false,stirAngle:0,particles:[],
+    timerID:null,startTime:null,eduMode:S.eduMode};
+  invertAngle=0;
+  document.querySelectorAll('.bottle-card').forEach(b=>{b.classList.remove('sel-solute','sel-solvent');});
+  ['rdSolute','rdSolvent','rdMr','rdReqMass','rdWeighed','rdTargetM','rdActualM','rdFlaskVol','rdSolvAdded','rdSolubility','rdMaxConc','rdError'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdWeighed').textContent='0.000';
+  document.getElementById('rdSolvAdded').textContent='0';
+  document.getElementById('ftSolute').textContent='—';
+  document.getElementById('ftSolvent').textContent='—';
+  document.getElementById('ftPhase').textContent='IDLE';
+  document.getElementById('ftMol').textContent='— M';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('stepLog').innerHTML='';
+  document.getElementById('statusBadge').textContent='AWAITING SETUP';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnWeigh','btnAddWater','btnDissolve','btnMark','btnMix','btnFinish'].forEach(id=>{
+    document.getElementById(id).disabled=true;
+  });
+  buildProcSteps(); updateEdu(); drawLab(); drawGraph();
+}
+
+// ══════════════════════════════════════════════
+//  ANIMATIONS
+// ══════════════════════════════════════════════
+function spawnParticles(){
+  S.particles=[];
+  for(let i=0;i<20;i++){
+    S.particles.push({angle:Math.random()*Math.PI*2,r:20+Math.random()*35,size:2+Math.random()*3,born:Date.now()-Math.random()*500});
+  }
+}
+function animateInvert(){
+  let t=0;
+  function frame(){
+    t+=0.05;
+    invertAngle=Math.sin(t)*Math.PI*1.3;
+    drawLab();
+    if(t<Math.PI*2.5){invertAnimID=requestAnimationFrame(frame);}
+    else{invertAngle=0;drawLab();}
+  }
+  frame();
+}
+
+// ══════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':type==='bad'?' bad':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+function logStep(msg){
+  const el=document.getElementById('stepLog');
+  el.innerHTML+=`<span style="color:var(--text-dim);font-size:8px">${timestamp()}</span> ${msg}<br>`;
+  el.scrollTop=el.scrollHeight;
+}
+function timestamp(){
+  const d=new Date(); return `${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+}
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+
+// ══════════════════════════════════════════════
+//  RENDER LOOP
+// ══════════════════════════════════════════════
+function renderLoop(){
+  if(S.animated||invertAngle!==0) drawLab();
+  requestAnimationFrame(renderLoop);
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+buildShelves();
+drawLab();
+drawGraph();
+renderLoop();
+</script>
+</body>
+</html>

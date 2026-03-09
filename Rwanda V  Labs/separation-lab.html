@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Separation Lab — Filtration & Distillation</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  /* MODE TABS */
+  .mode-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.active.dist{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:270px 1fr 285px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  /* MIXTURE CARDS */
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:8px 0 5px;text-transform:uppercase;}
+  .mix-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .mix-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .mix-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mix-card.sel-filt{border-color:var(--accent2);}
+  .mix-card.sel-filt::before{background:var(--accent2);}
+  .mix-card.sel-dist{border-color:var(--accent3);}
+  .mix-card.sel-dist::before{background:var(--accent3);}
+  .mc-icon{width:26px;height:36px;flex-shrink:0;}
+  .mc-info{flex:1;min-width:0;}
+  .mc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .mc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .mc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .badge-filt{background:rgba(57,255,20,0.12);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .badge-dist{background:rgba(255,107,53,0.15);color:#ff6b35;border:1px solid rgba(255,107,53,0.35);}
+  .badge-bp{background:rgba(168,85,247,0.15);color:#a855f7;border:1px solid rgba(168,85,247,0.3);}
+  .badge-info{background:rgba(0,212,255,0.1);color:#00d4ff;border:1px solid rgba(0,212,255,0.25);}
+
+  /* CONTROLS */
+  .ctrl-group{margin-bottom:13px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);box-shadow:0 0 14px rgba(255,107,53,0.2);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);box-shadow:0 0 14px rgba(168,85,247,0.2);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  /* CENTER CANVAS */
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 25%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  /* RIGHT PANEL */
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:9px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:9px;padding:7px;overflow:hidden;}
+  #graphCanvas{width:100%;height:155px;display:block;}
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+  .proc-step{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;font-size:11px;color:var(--text-dim);}
+  .proc-step.active{color:var(--accent2);}
+  .proc-step.done{color:#2a4a2a;text-decoration:line-through;}
+  .snum{font-family:'Share Tech Mono',monospace;font-size:9px;min-width:20px;padding:1px 4px;border-radius:3px;text-align:center;border:1px solid var(--border);color:var(--text-dim);flex-shrink:0;}
+  .snum.active{border-color:var(--accent2);color:var(--accent2);background:rgba(57,255,20,0.08);}
+  .snum.done{border-color:#2a4a2a;color:#2a4a2a;}
+
+  /* FOOTER */
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.95);border:1px solid var(--warning);color:var(--warning);padding:9px 18px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:460px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+  #toast.bad{border-color:var(--danger);color:var(--danger);}
+
+  /* RESULT OVERLAY */
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.82);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid;border-radius:12px;padding:34px 42px;text-align:center;max-width:480px;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.7;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:11px;margin:8px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:7px 10px;text-align:left;}
+  .res-big{font-size:20px;font-family:'Share Tech Mono',monospace;font-weight:bold;margin:10px 0;}
+  .step-log{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);line-height:2.0;max-height:100px;overflow-y:auto;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 SEPARATION LAB // FILTRATION &amp; DISTILLATION v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<!-- MODE TABS -->
+<div class="mode-tabs">
+  <div class="mode-tab active" id="tabFilt" onclick="setMode('filtration')">⬡ FILTRATION</div>
+  <div class="mode-tab" id="tabDist" onclick="setMode('distillation')">🔥 DISTILLATION</div>
+</div>
+
+<div class="main">
+
+  <!-- ════ LEFT PANEL ════ -->
+  <div class="panel">
+
+    <!-- FILTRATION LEFT -->
+    <div id="panelFiltL">
+      <div class="ptitle">// mixture shelf</div>
+      <div class="shelf-label">🧫 Heterogeneous Mixtures</div>
+      <div id="filtMixShelf"></div>
+
+      <div class="ptitle" style="margin-top:12px;">// filter setup</div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">MIXTURE VOLUME (mL)<span class="ctrl-val" id="vFiltVol">200</span></div>
+        <input type="range" id="slFiltVol" min="1" max="5" step="1" value="2">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">FILTER PAPER GRADE<span class="ctrl-val" id="vFiltGrade">Medium</span></div>
+        <input type="range" id="slFiltGrade" min="1" max="3" step="1" value="2">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">POUR RATE<span class="ctrl-val" id="vPourRate">Normal</span></div>
+        <input type="range" id="slPourRate" min="1" max="3" step="1" value="2">
+      </div>
+
+      <div class="ptitle" style="margin-top:12px;">// procedure</div>
+      <div id="filtSteps"></div>
+
+      <div class="ptitle" style="margin-top:12px;">// actions</div>
+      <button class="btn btn-cyan"   id="bF1" onclick="fStep(1)" disabled>⬡ FOLD &amp; INSERT FILTER PAPER</button>
+      <button class="btn btn-cyan"   id="bF2" onclick="fStep(2)" disabled>🧪 POUR MIXTURE INTO FUNNEL</button>
+      <button class="btn btn-green"  id="bF3" onclick="fStep(3)" disabled>⏳ ALLOW FILTRATE TO DRAIN</button>
+      <button class="btn btn-orange" id="bF4" onclick="fStep(4)" disabled>💧 WASH RESIDUE ON FILTER</button>
+      <button class="btn btn-purple" id="bF5" onclick="fStep(5)" disabled>🔥 DRY RESIDUE</button>
+      <button class="btn btn-green"  id="bF6" onclick="fStep(6)" disabled>✓ RECORD YIELD</button>
+      <button class="btn btn-red"    onclick="resetAll()">↺ RESET</button>
+    </div>
+
+    <!-- DISTILLATION LEFT -->
+    <div id="panelDistL" style="display:none">
+      <div class="ptitle">// liquid mixture shelf</div>
+      <div class="shelf-label">🌡 Miscible Liquid Mixtures</div>
+      <div id="distMixShelf"></div>
+
+      <div class="ptitle" style="margin-top:12px;">// distillation setup</div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">FLASK VOLUME (mL)<span class="ctrl-val" id="vDistVol">250</span></div>
+        <input type="range" id="slDistVol" min="1" max="4" step="1" value="2">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">HEAT RATE (°C/s)<span class="ctrl-val" id="vHeat">2</span></div>
+        <input type="range" id="slHeat" min="1" max="5" step="1" value="2">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">COOLANT FLOW<span class="ctrl-val" id="vCoolant">Normal</span></div>
+        <input type="range" id="slCoolant" min="1" max="3" step="1" value="2">
+      </div>
+
+      <div class="ptitle" style="margin-top:12px;">// procedure</div>
+      <div id="distSteps"></div>
+
+      <div class="ptitle" style="margin-top:12px;">// actions</div>
+      <button class="btn btn-cyan"   id="bD1" onclick="dStep(1)" disabled>🧪 POUR MIXTURE INTO FLASK</button>
+      <button class="btn btn-cyan"   id="bD2" onclick="dStep(2)" disabled>🌡 ATTACH THERMOMETER</button>
+      <button class="btn btn-orange" id="bD3" onclick="dStep(3)" disabled>🔥 APPLY HEAT</button>
+      <button class="btn btn-green"  id="bD4" onclick="dStep(4)" disabled>❄ COLLECT FIRST FRACTION</button>
+      <button class="btn btn-purple" id="bD5" onclick="dStep(5)" disabled>🔬 COLLECT SECOND FRACTION</button>
+      <button class="btn btn-green"  id="bD6" onclick="dStep(6)" disabled>✓ RECORD FRACTIONS</button>
+      <button class="btn btn-red"    onclick="resetAll()">↺ RESET</button>
+    </div>
+
+  </div>
+
+  <!-- ════ CENTER CANVAS ════ -->
+  <div class="lab-vp">
+    <canvas id="labCanvas"></canvas>
+  </div>
+
+  <!-- ════ RIGHT PANEL ════ -->
+  <div class="panel">
+
+    <div class="ptitle">// separation data</div>
+
+    <!-- FILTRATION DATA -->
+    <div id="panelFiltR">
+      <div class="readout"><span class="rk">MIXTURE</span><span class="rv" id="rdFMix">—</span></div>
+      <div class="readout"><span class="rk">SOLUBLE COMPONENT</span><span class="rv" id="rdFSol">—</span></div>
+      <div class="readout"><span class="rk">INSOLUBLE RESIDUE</span><span class="rv" id="rdFRes">—</span></div>
+      <div class="readout"><span class="rk">MIXTURE VOLUME</span><span class="rv" id="rdFVol">—</span></div>
+      <div class="readout"><span class="rk">FILTRATE COLLECTED</span><span class="rv big" id="rdFiltrate" style="color:var(--accent2)">0 mL</span></div>
+      <div class="readout"><span class="rk">RESIDUE MASS</span><span class="rv big" id="rdResidue" style="color:var(--accent3)">0.00 g</span></div>
+      <div class="readout"><span class="rk">FILTER PAPER GRADE</span><span class="rv" id="rdFGrade">—</span></div>
+      <div class="readout"><span class="rk">PORE SIZE (μm)</span><span class="rv" id="rdPoreSize">—</span></div>
+      <div class="readout"><span class="rk">FILTRATION RATE</span><span class="rv" id="rdFRate">—</span></div>
+      <div class="readout"><span class="rk">RESIDUE PURITY %</span><span class="rv" id="rdPurity">—</span></div>
+      <div class="readout"><span class="rk">% YIELD</span><span class="rv big" id="rdYield">—</span></div>
+    </div>
+
+    <!-- DISTILLATION DATA -->
+    <div id="panelDistR" style="display:none">
+      <div class="readout"><span class="rk">MIXTURE</span><span class="rv" id="rdDMix">—</span></div>
+      <div class="readout"><span class="rk">COMPONENT A (lower bp)</span><span class="rv" id="rdDA">—</span></div>
+      <div class="readout"><span class="rk">COMPONENT B (higher bp)</span><span class="rv" id="rdDB">—</span></div>
+      <div class="readout"><span class="rk">FLASK TEMP (°C)</span><span class="rv big" id="rdTemp" style="color:var(--danger)">—</span></div>
+      <div class="readout"><span class="rk">BP COMPONENT A (°C)</span><span class="rv" id="rdBpA">—</span></div>
+      <div class="readout"><span class="rk">BP COMPONENT B (°C)</span><span class="rv" id="rdBpB">—</span></div>
+      <div class="readout"><span class="rk">FRACTION A COLLECTED</span><span class="rv big" id="rdFracA" style="color:var(--accent2)">0 mL</span></div>
+      <div class="readout"><span class="rk">FRACTION B REMAIN</span><span class="rv big" id="rdFracB" style="color:var(--accent3)">—</span></div>
+      <div class="readout"><span class="rk">VAPOUR PRESSURE</span><span class="rv" id="rdVP">—</span></div>
+      <div class="readout"><span class="rk">SEPARATION QUALITY</span><span class="rv" id="rdSepQ">—</span></div>
+      <div class="readout"><span class="rk">DISTILLATE PURITY %</span><span class="rv big" id="rdDistPurity">—</span></div>
+    </div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">AWAITING SETUP</div>
+
+    <div class="ptitle">// process graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="260" height="155"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT CHART</button>
+
+    <div class="ptitle" style="margin-top:9px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Chemistry</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a mixture to begin.</div></div>
+
+    <div class="ptitle" style="margin-top:9px;">// experiment log</div>
+    <div class="step-log" id="stepLog"></div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">FILTRATION</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MIXTURE</span><span class="fv" id="ftMix">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">TEMP</span><span class="fv" id="ftTemp">25 °C</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">PHASE</span><span class="fv" id="ftPhase">IDLE</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">YIELD</span><span class="fv" id="ftYield">— %</span></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">SEPARATION COMPLETE</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:18px;letter-spacing:2px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  CHEMISTRY DATABASE
+// ══════════════════════════════════════════════════
+
+// FILTRATION MIXTURES
+const FILT_MIXTURES = {
+  sand_water: {
+    name:"Sand + Water", soluble:"Water (H₂O)", residue:"Sand (SiO₂)",
+    residueMass:12.5, totalVol:200, color:[210,195,170], liqColor:[190,220,255],
+    residueColor:[200,180,150], purity:97.5,
+    desc:"Common heterogeneous mixture", filterGrade:"Coarse",
+    principle:"Sand particles (>100μm) retained on filter paper; water passes through as filtrate.",
+  },
+  chalk_water: {
+    name:"Chalk + Water", soluble:"Water (H₂O)", residue:"Calcium Carbonate (CaCO₃)",
+    residueMass:8.2, totalVol:200, color:[230,228,225], liqColor:[245,245,250],
+    residueColor:[240,238,235], purity:99.1,
+    desc:"CaCO₃ insoluble suspension", filterGrade:"Fine",
+    principle:"CaCO₃ is insoluble in water. Fine filter paper retains chalk particles.",
+  },
+  iron_sulfur: {
+    name:"Iron + Sulfur (powder)", soluble:"Sulfur (S₈, dissolves in CS₂)", residue:"Iron filings (Fe)",
+    residueMass:18.0, totalVol:150, color:[140,130,100], liqColor:[255,240,180],
+    residueColor:[120,115,110], purity:95.8,
+    desc:"Physical mixture of metals", filterGrade:"Coarse",
+    principle:"Iron is magnetic and denser; sulfur lighter. Filtration separates insoluble Fe from S solution.",
+  },
+  muddy_water: {
+    name:"Muddy Water", soluble:"Water + dissolved salts", residue:"Clay & silt particles",
+    residueMass:6.8, totalVol:250, color:[160,130,90], liqColor:[200,185,160],
+    residueColor:[140,115,80], purity:88.5,
+    desc:"Turbid suspension", filterGrade:"Fine",
+    principle:"Suspended clay/silt particles (1–100μm) are retained; dissolved ions pass through.",
+  },
+  copper_carbonate: {
+    name:"Copper Carbonate + Water", soluble:"Water", residue:"CuCO₃ (green precipitate)",
+    residueMass:9.5, totalVol:200, color:[80,160,100], liqColor:[200,235,210],
+    residueColor:[60,140,90], purity:98.2,
+    desc:"Green insoluble precipitate", filterGrade:"Medium",
+    principle:"CuCO₃ is highly insoluble (Ksp≈1×10⁻¹²). Retained on filter; clear filtrate collected.",
+  },
+};
+
+// DISTILLATION MIXTURES
+const DIST_MIXTURES = {
+  ethanol_water: {
+    name:"Ethanol + Water", compA:"Ethanol (C₂H₅OH)", compB:"Water (H₂O)",
+    bpA:78.4, bpB:100.0, colorA:[255,245,220], colorB:[190,220,255],
+    mixColor:[225,235,240], fracA_pct:40, fracB_pct:60,
+    desc:"Classic azeotrope-near mixture", maxPurity:95.6,
+    principle:"Ethanol (bp 78.4°C) vaporises first. Condenser liquefies vapour into collection flask.",
+    vapourPressure:"Antoine equation: log P = A − B/(C+T)",
+    hazard:"Ethanol flammable — keep away from open flame",
+  },
+  acetone_water: {
+    name:"Acetone + Water", compA:"Acetone ((CH₃)₂CO)", compB:"Water (H₂O)",
+    bpA:56.1, bpB:100.0, colorA:[240,248,235], colorB:[190,220,255],
+    mixColor:[215,235,245], fracA_pct:35, fracB_pct:65,
+    desc:"Industrial solvent recovery", maxPurity:97.8,
+    principle:"Acetone (bp 56.1°C) distils well below water. Clean separation possible.",
+    vapourPressure:"Raoult's Law: P = xA·PA* + xB·PB*",
+    hazard:"Acetone highly flammable",
+  },
+  methanol_ethanol: {
+    name:"Methanol + Ethanol", compA:"Methanol (CH₃OH)", compB:"Ethanol (C₂H₅OH)",
+    bpA:64.7, bpB:78.4, colorA:[245,245,240], colorB:[255,245,220],
+    mixColor:[250,245,232], fracA_pct:50, fracB_pct:50,
+    desc:"Difficult close-boiling separation", maxPurity:82.0,
+    principle:"ΔTbp = 13.7°C — difficult separation. Fractional distillation column needed for purity.",
+    vapourPressure:"Close boiling — requires multiple theoretical plates",
+    hazard:"Both flammable; methanol toxic",
+  },
+  seawater: {
+    name:"Seawater (NaCl + H₂O)", compA:"Pure Water (H₂O)", compB:"Salt residue (NaCl)",
+    bpA:100.0, bpB:1413, colorA:[190,220,255], colorB:[210,195,170],
+    mixColor:[190,215,250], fracA_pct:96.5, fracB_pct:3.5,
+    desc:"Desalination process", maxPurity:99.9,
+    principle:"Water (bp 100°C) distils cleanly; NaCl (bp 1413°C) remains. Pure water collected in receiver.",
+    vapourPressure:"Boiling point elevation: ΔTb = Kb·m",
+    hazard:"Non-hazardous",
+  },
+  crude_oil: {
+    name:"Crude Oil Fraction", compA:"Petrol fraction (<150°C)", compB:"Diesel fraction (>150°C)",
+    bpA:120, bpB:250, colorA:[255,220,80], colorB:[200,150,40],
+    mixColor:[220,185,60], fracA_pct:30, fracB_pct:70,
+    desc:"Fractional distillation of petroleum", maxPurity:85.0,
+    principle:"Hydrocarbons separated by boiling point ranges. Industrial fractional columns used.",
+    vapourPressure:"Complex mixture — Dalton's law of partial pressures applies",
+    hazard:"Highly flammable",
+  },
+};
+
+const FILTER_GRADES = ['Coarse','Medium','Fine'];
+const POUR_RATES = ['Slow','Normal','Fast'];
+const COOLANT_LABELS = ['Slow','Normal','Fast'];
+const DIST_VOLS = [100,250,500,1000];
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let mode = 'filtration';
+let S = {
+  // Filtration
+  filtMix:null, filtVol:200, filtGrade:1, pourRate:1,
+  filtStep:0, filtrate:0, residueMass:0,
+  filterFull:false, draining:false, drainProgress:0,
+  // Distillation
+  distMix:null, distVol:250, heatRate:2, coolant:1,
+  distStep:0, temperature:25, flaskTemp:25,
+  fracACollected:0, heating:false,
+  // Shared
+  particles:[], steamParticles:[], droplets:[],
+  timerID:null, startTime:null, rafID:null,
+  eduMode:false, graphData:[],
+};
+
+// ══════════════════════════════════════════════════
+//  MODE SWITCH
+// ══════════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.getElementById('tabFilt').className = 'mode-tab' + (m==='filtration'?' active':'');
+  document.getElementById('tabDist').className = 'mode-tab' + (m==='distillation'?' active dist':'');
+  document.getElementById('panelFiltL').style.display = m==='filtration'?'':'none';
+  document.getElementById('panelDistL').style.display = m==='distillation'?'':'none';
+  document.getElementById('panelFiltR').style.display = m==='filtration'?'':'none';
+  document.getElementById('panelDistR').style.display = m==='distillation'?'':'none';
+  document.getElementById('ftMode').textContent = m.toUpperCase();
+  resetAll(true);
+}
+
+// ══════════════════════════════════════════════════
+//  BUILD SHELVES
+// ══════════════════════════════════════════════════
+function buildShelves() {
+  // Filtration mixtures
+  Object.entries(FILT_MIXTURES).forEach(([k,m]) => {
+    const el = document.createElement('div');
+    el.className = 'mix-card'; el.id = 'fm-'+k;
+    el.onclick = () => selectFiltMix(k);
+    el.innerHTML = mixJarSVG(m.color) + `
+      <div class="mc-info">
+        <div class="mc-name">${m.name}</div>
+        <div class="mc-desc">${m.desc}</div>
+        <div class="mc-meta">
+          <span class="badge badge-filt">FILTRATION</span>
+          <span class="badge badge-info">Residue: ${m.residueMass}g</span>
+        </div>
+      </div>`;
+    document.getElementById('filtMixShelf').appendChild(el);
+  });
+  // Distillation mixtures
+  Object.entries(DIST_MIXTURES).forEach(([k,m]) => {
+    const el = document.createElement('div');
+    el.className = 'mix-card'; el.id = 'dm-'+k;
+    el.onclick = () => selectDistMix(k);
+    el.innerHTML = flaskJarSVG(m.mixColor) + `
+      <div class="mc-info">
+        <div class="mc-name">${m.name}</div>
+        <div class="mc-desc">${m.desc}</div>
+        <div class="mc-meta">
+          <span class="badge badge-dist">DISTILLATION</span>
+          <span class="badge badge-bp">bp: ${m.bpA}°C / ${m.bpB>999?'∞':m.bpB+'°C'}</span>
+        </div>
+      </div>`;
+    document.getElementById('distMixShelf').appendChild(el);
+  });
+  buildFiltSteps(); buildDistSteps();
+}
+
+function mixJarSVG(col) {
+  return `<svg class="mc-icon" viewBox="0 0 26 36">
+    <rect x="2" y="6" width="22" height="28" rx="3" fill="rgba(${col[0]},${col[1]},${col[2]},0.5)" stroke="rgba(${col[0]},${col[1]},${col[2]},0.9)" stroke-width="1.5"/>
+    <rect x="8" y="0" width="10" height="8" rx="2" fill="rgba(${col[0]},${col[1]},${col[2]},0.7)"/>
+    <rect x="3" y="18" width="20" height="15" rx="2" fill="rgba(${col[0]},${col[1]},${col[2]},0.7)"/>
+    <rect x="3" y="10" width="20" height="5" fill="rgba(255,255,255,0.55)" rx="1"/>
+  </svg>`;
+}
+function flaskJarSVG(col) {
+  return `<svg class="mc-icon" viewBox="0 0 26 36">
+    <path d="M10,2 L10,14 L2,30 Q2,34 13,34 Q24,34 24,30 L16,14 L16,2 Z" fill="rgba(${col[0]},${col[1]},${col[2]},0.45)" stroke="rgba(${col[0]},${col[1]},${col[2]},0.8)" stroke-width="1.5"/>
+    <rect x="9" y="0" width="8" height="4" rx="2" fill="rgba(${col[0]},${col[1]},${col[2]},0.7)"/>
+    <ellipse cx="13" cy="27" rx="8" ry="5" fill="rgba(${col[0]},${col[1]},${col[2]},0.55)"/>
+  </svg>`;
+}
+
+const FILT_STEPS_TEXT = [
+  "Select mixture from shelf",
+  "Fold & insert filter paper into funnel",
+  "Pour mixture into funnel",
+  "Allow filtrate to drain into beaker",
+  "Wash residue with distilled water",
+  "Dry residue (evaporating dish)",
+  "Weigh & record yield",
+];
+const DIST_STEPS_TEXT = [
+  "Select liquid mixture from shelf",
+  "Pour mixture into distillation flask",
+  "Attach thermometer & condenser",
+  "Apply heat — monitor temperature",
+  "Collect fraction A (lower bp)",
+  "Collect fraction B (higher bp)",
+  "Record fractions & purity",
+];
+
+function buildFiltSteps() {
+  const el = document.getElementById('filtSteps');
+  el.innerHTML = '';
+  FILT_STEPS_TEXT.forEach((t,i) => {
+    const d = document.createElement('div');
+    d.className = 'proc-step' + (i===0?' active':''); d.id = 'fs-'+i;
+    d.innerHTML = `<span class="snum${i===0?' active':''}" id="fsn-${i}">${i+1}</span>${t}`;
+    el.appendChild(d);
+  });
+}
+function buildDistSteps() {
+  const el = document.getElementById('distSteps');
+  el.innerHTML = '';
+  DIST_STEPS_TEXT.forEach((t,i) => {
+    const d = document.createElement('div');
+    d.className = 'proc-step' + (i===0?' active':''); d.id = 'ds-'+i;
+    d.innerHTML = `<span class="snum${i===0?' active':''}" id="dsn-${i}">${i+1}</span>${t}`;
+    el.appendChild(d);
+  });
+}
+function updateSteps(prefix, step, total) {
+  for(let i=0;i<total;i++) {
+    const d=document.getElementById(prefix+i);
+    const n=document.getElementById(prefix+'n-'+i);
+    if(!d||!n) continue;
+    if(i<step){d.className='proc-step done';n.className='snum done';}
+    else if(i===step){d.className='proc-step active';n.className='snum active';}
+    else{d.className='proc-step';n.className='snum';}
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  SELECTION
+// ══════════════════════════════════════════════════
+function selectFiltMix(k) {
+  S.filtMix = FILT_MIXTURES[k];
+  document.querySelectorAll('.mix-card').forEach(c=>{if(c.id.startsWith('fm-'))c.classList.remove('sel-filt');});
+  document.getElementById('fm-'+k).classList.add('sel-filt');
+  document.getElementById('ftMix').textContent = S.filtMix.name;
+  document.getElementById('rdFMix').textContent = S.filtMix.name;
+  document.getElementById('rdFSol').textContent = S.filtMix.soluble;
+  document.getElementById('rdFRes').textContent = S.filtMix.residue;
+  document.getElementById('rdFVol').textContent = S.filtVol+' mL';
+  document.getElementById('bF1').disabled = false;
+  S.filtStep = 0;
+  updateSteps('fs-', 0, 7);
+  updateEdu(); drawLab(); drawGraph();
+  toast('Mixture selected: '+S.filtMix.name,'info');
+}
+
+function selectDistMix(k) {
+  S.distMix = DIST_MIXTURES[k];
+  document.querySelectorAll('.mix-card').forEach(c=>{if(c.id.startsWith('dm-'))c.classList.remove('sel-dist');});
+  document.getElementById('dm-'+k).classList.add('sel-dist');
+  document.getElementById('ftMix').textContent = S.distMix.name;
+  document.getElementById('rdDMix').textContent = S.distMix.name;
+  document.getElementById('rdDA').textContent = S.distMix.compA;
+  document.getElementById('rdDB').textContent = S.distMix.compB;
+  document.getElementById('rdBpA').textContent = S.distMix.bpA+'°C';
+  document.getElementById('rdBpB').textContent = (S.distMix.bpB>999?'∞':S.distMix.bpB)+'°C';
+  document.getElementById('rdFracB').textContent = (S.distVol*S.distMix.fracB_pct/100).toFixed(0)+' mL';
+  document.getElementById('bD1').disabled = false;
+  S.distStep = 0; S.flaskTemp = 25; S.heating = false;
+  updateSteps('ds-', 0, 7);
+  updateEdu(); drawLab(); drawGraph();
+  toast('Mixture selected: '+S.distMix.name,'info');
+}
+
+// ══════════════════════════════════════════════════
+//  SLIDERS
+// ══════════════════════════════════════════════════
+const FILT_VOLS = [100,200,300,400,500];
+document.getElementById('slFiltVol').addEventListener('input',function(){
+  S.filtVol=FILT_VOLS[+this.value-1];
+  document.getElementById('vFiltVol').textContent=S.filtVol;
+  if(S.filtMix) document.getElementById('rdFVol').textContent=S.filtVol+' mL';
+});
+document.getElementById('slFiltGrade').addEventListener('input',function(){
+  const grades=['Coarse','Medium','Fine'];
+  const pores=['50–100','10–50','1–10'];
+  S.filtGrade=+this.value-1;
+  document.getElementById('vFiltGrade').textContent=grades[S.filtGrade];
+  document.getElementById('rdFGrade').textContent=grades[S.filtGrade];
+  document.getElementById('rdPoreSize').textContent=pores[S.filtGrade]+' μm';
+});
+document.getElementById('slPourRate').addEventListener('input',function(){
+  S.pourRate=+this.value-1;
+  document.getElementById('vPourRate').textContent=POUR_RATES[S.pourRate];
+});
+document.getElementById('slDistVol').addEventListener('input',function(){
+  S.distVol=DIST_VOLS[+this.value-1];
+  document.getElementById('vDistVol').textContent=S.distVol;
+});
+document.getElementById('slHeat').addEventListener('input',function(){
+  S.heatRate=+this.value;
+  document.getElementById('vHeat').textContent=S.heatRate;
+});
+document.getElementById('slCoolant').addEventListener('input',function(){
+  S.coolant=+this.value-1;
+  document.getElementById('vCoolant').textContent=COOLANT_LABELS[S.coolant];
+});
+
+// ══════════════════════════════════════════════════
+//  FILTRATION STEPS
+// ══════════════════════════════════════════════════
+function fStep(n) {
+  if(!S.filtMix){toast('Select a mixture first!'); return;}
+  if(n!==S.filtStep+1){toast('Follow the procedure order!'); return;}
+  S.filtStep = n;
+  updateSteps('fs-', n, 7);
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+
+  const steps = [null,
+    ()=>{ logS('⬡ Filter paper folded (cone shape) and inserted into glass funnel.'); toast('✓ Filter paper inserted into funnel','good'); document.getElementById('bF2').disabled=false; document.getElementById('rdFGrade').textContent=FILTER_GRADES[S.filtGrade]; document.getElementById('rdPoreSize').textContent=['50–100','10–50','1–10'][S.filtGrade]+' μm'; document.getElementById('ftPhase').textContent='SETUP'; },
+    ()=>{ S.draining=false; S.drainProgress=0; logS('🧪 Mixture poured into funnel. Filtration commencing...'); toast('Mixture poured — gravity filtration in progress','info'); document.getElementById('bF3').disabled=false; document.getElementById('ftPhase').textContent='FILTERING'; animateDrain(); },
+    ()=>{ S.filtrate=Math.round(S.filtVol*0.92); S.residueMass=+(S.filtMix.residueMass*(S.filtVol/200)).toFixed(2); document.getElementById('rdFiltrate').textContent=S.filtrate+' mL'; document.getElementById('rdResidue').textContent=S.residueMass+' g'; logS('⏳ '+S.filtrate+'mL filtrate collected in conical flask.'); toast('✓ Filtrate collected: '+S.filtrate+'mL','good'); document.getElementById('bF4').disabled=false; document.getElementById('ftPhase').textContent='DRAINING'; const rates=['Slow (turbid)','Normal (clear)','Fast (may allow passage)'];document.getElementById('rdFRate').textContent=rates[S.filtGrade]; },
+    ()=>{ logS('💧 Residue washed with 20mL distilled water to remove soluble impurities.'); toast('✓ Residue washed — soluble impurities removed','good'); document.getElementById('bF5').disabled=false; document.getElementById('ftPhase').textContent='WASHING'; },
+    ()=>{ logS('🔥 Residue transferred to evaporating dish. Drying at 105°C for 30 min.'); toast('✓ Residue drying — mass loss from moisture removal','info'); document.getElementById('bF6').disabled=false; document.getElementById('ftPhase').textContent='DRYING'; },
+    ()=>{ const yield_=((S.residueMass/S.filtMix.residueMass)*100).toFixed(1); document.getElementById('rdYield').textContent=yield_+'%'; document.getElementById('rdYield').className='rv big'+(+yield_>90?' good':+yield_>70?' warn':' bad'); document.getElementById('rdPurity').textContent=S.filtMix.purity+'%'; document.getElementById('ftYield').textContent=yield_+'%'; logS('✓ Final yield: '+yield_+'% · Purity: '+S.filtMix.purity+'%'); document.getElementById('ftPhase').textContent='COMPLETE'; clearInterval(S.timerID); showResult(); }
+  ];
+  steps[n]();
+  updateBadge();
+  updateEdu();
+  drawLab();
+  drawGraph();
+}
+
+// ══════════════════════════════════════════════════
+//  DISTILLATION STEPS
+// ══════════════════════════════════════════════════
+function dStep(n) {
+  if(!S.distMix){toast('Select a mixture first!'); return;}
+  if(n!==S.distStep+1){toast('Follow the procedure order!'); return;}
+  S.distStep = n;
+  updateSteps('ds-', n, 7);
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+
+  const steps=[null,
+    ()=>{ logS('🧪 '+S.distVol+'mL of '+S.distMix.name+' poured into round-bottom distillation flask.'); toast('✓ Mixture loaded into flask','good'); document.getElementById('bD2').disabled=false; document.getElementById('ftPhase').textContent='SETUP'; document.getElementById('rdFracB').textContent=(S.distVol*S.distMix.fracB_pct/100).toFixed(0)+' mL'; },
+    ()=>{ logS('🌡 Thermometer attached at side-arm. Liebig condenser connected with water cooling.'); toast('✓ Apparatus assembled — condenser water flowing','good'); document.getElementById('bD3').disabled=false; document.getElementById('ftPhase').textContent='ASSEMBLED'; },
+    ()=>{ logS('🔥 Heat source applied. Temperature rising at '+S.heatRate+'°C/s...'); toast('🔥 Heating — monitor thermometer for boiling point','info'); document.getElementById('bD4').disabled=false; S.heating=true; animateHeat(); document.getElementById('ftPhase').textContent='HEATING'; },
+    ()=>{ const fracAVol = Math.round(S.distVol*S.distMix.fracA_pct/100); S.fracACollected=fracAVol; document.getElementById('rdFracA').textContent=fracAVol+' mL'; document.getElementById('rdFracA').className='rv big good'; const purity=calcDistPurity(); document.getElementById('rdDistPurity').textContent=purity.toFixed(1)+'%'; document.getElementById('rdDistPurity').className='rv big'+(purity>90?' good':purity>75?' warn':' bad'); logS('❄ '+fracAVol+'mL of '+S.distMix.compA+' collected (bp ~'+S.distMix.bpA+'°C, purity '+purity.toFixed(1)+'%).'); toast('✓ Fraction A collected: '+fracAVol+'mL at bp '+S.distMix.bpA+'°C','good'); document.getElementById('bD5').disabled=false; document.getElementById('ftPhase').textContent='COLLECTING A'; },
+    ()=>{ const fracBVol=Math.round(S.distVol*S.distMix.fracB_pct/100); document.getElementById('rdFracB').textContent=fracBVol+' mL'; logS('🔬 '+fracBVol+'mL residue ('+S.distMix.compB+') remaining in flask.'); toast('✓ Fraction B remains — higher boiling component separated','good'); document.getElementById('bD6').disabled=false; S.heating=false; document.getElementById('ftPhase').textContent='COLLECTING B'; document.getElementById('rdSepQ').textContent=calcSepQuality(); },
+    ()=>{ logS('✓ Distillation complete. Fractions recorded.'); document.getElementById('ftPhase').textContent='COMPLETE'; clearInterval(S.timerID); showResult(); }
+  ];
+  steps[n]();
+  updateBadge();
+  updateEdu();
+  drawLab();
+  drawGraph();
+}
+
+function calcDistPurity(){
+  const mix=S.distMix;
+  const bpDiff=Math.abs(mix.bpB-mix.bpA);
+  const coolantBonus=[0.9,1.0,1.05][S.coolant];
+  const purity = Math.min(99.9, mix.maxPurity * (bpDiff>50?1.0:bpDiff>20?0.9:0.75) * coolantBonus);
+  return purity;
+}
+function calcSepQuality(){
+  const mix=S.distMix;
+  const bpDiff=Math.abs(mix.bpB-mix.bpA);
+  if(bpDiff>100) return 'Excellent';
+  if(bpDiff>50) return 'Good';
+  if(bpDiff>20) return 'Fair';
+  return 'Poor (fractional needed)';
+}
+
+// ══════════════════════════════════════════════════
+//  ANIMATIONS
+// ══════════════════════════════════════════════════
+let drainAnimID=null, heatAnimID=null;
+let heatTime=0;
+
+function animateDrain(){
+  S.drainProgress=0;
+  function frame(){
+    S.drainProgress = Math.min(1, S.drainProgress+0.004*(S.pourRate+1));
+    drawLab();
+    if(S.drainProgress<1) drainAnimID=requestAnimationFrame(frame);
+    else { S.draining=true; drawLab(); }
+  }
+  frame();
+}
+
+function animateHeat(){
+  heatTime=0;
+  function frame(){
+    if(!S.heating) return;
+    heatTime++;
+    S.flaskTemp = Math.min(S.distMix?S.distMix.bpA+5:110, 25 + heatTime*S.heatRate*0.06);
+    document.getElementById('rdTemp').textContent = S.flaskTemp.toFixed(1)+'°C';
+    document.getElementById('rdVP').textContent = calcVP(S.flaskTemp).toFixed(1)+' kPa';
+    document.getElementById('ftTemp').textContent = S.flaskTemp.toFixed(0)+'°C';
+
+    // Spawn steam particles
+    if(S.distMix&&S.flaskTemp>S.distMix.bpA-10) {
+      spawnSteam();
+    }
+    // Spawn condensate droplets
+    if(S.distMix&&S.flaskTemp>=S.distMix.bpA) {
+      if(Math.random()<0.12) S.droplets.push({x:0,y:0,born:Date.now(),phase:'condenser'});
+    }
+
+    drawLab();
+    heatAnimID=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+function calcVP(T){ return 101.3*Math.pow(10,(8.07-1730/(233+T))/10); }
+
+function spawnSteam(){
+  if(Math.random()<0.3){
+    S.steamParticles.push({x:0,y:0,vx:(Math.random()-0.5)*0.5,vy:-0.8-Math.random()*0.5,born:Date.now(),size:3+Math.random()*4});
+  }
+  const now=Date.now();
+  S.steamParticles=S.steamParticles.filter(p=>now-p.born<1200);
+}
+
+// ══════════════════════════════════════════════════
+//  CANVAS RENDERER
+// ══════════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab(){
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createRadialGradient(W/2,H*0.25,40,W/2,H*0.25,W*0.85);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench
+  const benchY=H*0.8;
+  const bg2=ctx.createLinearGradient(0,benchY,0,H);
+  bg2.addColorStop(0,'#18263a'); bg2.addColorStop(0.07,'#0d1828'); bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,benchY,W,H-benchY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,benchY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,benchY);ctx.lineTo(W,benchY);ctx.stroke();
+
+  if(mode==='filtration') drawFiltScene(W,H,benchY);
+  else drawDistScene(W,H,benchY);
+
+  // Step hint
+  const stepTexts = mode==='filtration'?FILT_STEPS_TEXT:DIST_STEPS_TEXT;
+  const curStep = mode==='filtration'?S.filtStep:S.distStep;
+  if(curStep<stepTexts.length){
+    ctx.fillStyle='rgba(0,212,255,0.3)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('STEP '+(curStep+1)+': '+stepTexts[curStep].toUpperCase(), W/2, H*0.97);
+  }
+}
+
+// ────────── FILTRATION SCENE ──────────
+function drawFiltScene(W,H,benchY){
+  const cx=W*0.5;
+
+  // Retort stand
+  drawRetortStand(ctx, cx-20, benchY-5, H);
+
+  // Mixture beaker (left, input)
+  drawBeaker(ctx, cx-160, benchY-4, W, H, S.filtMix, S.filtStep>=2?Math.max(0,1-S.drainProgress):1, 'INPUT', true);
+
+  // Funnel with filter paper
+  drawFunnel(ctx, cx, H*0.28, H, S.filtStep);
+
+  // Filtrate beaker (right, output)
+  drawBeaker(ctx, cx+80, benchY-4, W, H, S.filtMix, S.filtStep>=3?Math.min(1,S.drainProgress):0, 'FILTRATE', false);
+
+  // Evaporating dish
+  drawEvapDish(ctx, cx+200, benchY-4, H, S.filtStep);
+
+  // Mixture shelf (canvas top)
+  drawMixShelf(ctx, W*0.04, H*0.06, W, H, Object.values(FILT_MIXTURES), S.filtMix, '#39ff14');
+
+  // Draining droplets
+  if(S.filtStep>=2 && S.drainProgress<1){
+    const now=Date.now();
+    if(Math.random()<0.25) S.droplets.push({x:cx,y:H*0.52,born:now});
+    S.droplets=S.droplets.filter(d=>now-d.born<600);
+    for(const d of S.droplets){
+      const t=(now-d.born)/600;
+      const c=S.filtMix?S.filtMix.liqColor:[190,220,255];
+      ctx.beginPath(); ctx.ellipse(d.x,d.y+t*60,2.5,3.5,0,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${1-t})`; ctx.fill();
+    }
+  }
+
+  // Labels
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center'; ctx.fillStyle='rgba(0,212,255,0.45)';
+  ctx.fillText('MIXTURE',cx-160,benchY+12);
+  ctx.fillText('FILTRATE',cx+80,benchY+12);
+  ctx.fillText('RESIDUE',cx+200,benchY+12);
+}
+
+function drawRetortStand(ctx,x,y,H){
+  ctx.fillStyle='rgba(80,95,115,0.8)';
+  ctx.fillRect(x-3,y-H*0.65,6,H*0.65);
+  ctx.fillRect(x-25,y-6,50,6);
+  ctx.strokeStyle='rgba(100,120,150,0.5)'; ctx.lineWidth=1;
+  ctx.strokeRect(x-25,y-6,50,6);
+  // Clamp ring
+  ctx.beginPath(); ctx.arc(x,y-H*0.52,18,0,Math.PI*2);
+  ctx.strokeStyle='rgba(120,140,170,0.5)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x,y-H*0.52,18,0,Math.PI*2);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1; ctx.stroke();
+}
+
+function drawBeaker(ctx,x,y,W,H,mix,fillFrac,label,isMix){
+  const bW=52, bH=70;
+  // Glass body
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5;
+  rrect(ctx,x-bW/2,y-bH,bW,bH,4,false,true);
+  // Liquid
+  if(fillFrac>0.01&&mix){
+    const lh=bH*fillFrac;
+    const lY=y-lh;
+    const c=isMix?mix.color:mix.liqColor;
+    const lg=ctx.createLinearGradient(x-bW/2,lY,x+bW/2,lY);
+    lg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    lg.addColorStop(0.5,`rgba(${c[0]},${c[1]},${c[2]},0.65)`);
+    lg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    ctx.save();
+    rrect(ctx,x-bW/2+1.5,y-bH+1.5,bW-3,bH-3,3,true,false);
+    ctx.clip();
+    ctx.fillStyle=lg;
+    ctx.fillRect(x-bW/2,lY,bW,lh);
+    ctx.restore();
+    // Meniscus
+    ctx.beginPath(); ctx.ellipse(x,lY+2,bW/2-4,4,0,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.5)`; ctx.lineWidth=1; ctx.stroke();
+    // Settled particles for mixture
+    if(isMix&&mix&&mix.residueColor&&fillFrac>0.1){
+      const rc=mix.residueColor;
+      ctx.fillStyle=`rgba(${rc[0]},${rc[1]},${rc[2]},0.6)`;
+      ctx.fillRect(x-bW/2+3,y-12,bW-6,10);
+    }
+  }
+  // Outline again on top
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5;
+  rrect(ctx,x-bW/2,y-bH,bW,bH,4,false,true);
+  // Rim
+  ctx.beginPath(); ctx.ellipse(x,y-bH,bW/2,4,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,215,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+  // Grad marks
+  [0.25,0.5,0.75].forEach(f=>{
+    ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x+bW/2-8,y-bH*f); ctx.lineTo(x+bW/2,y-bH*f); ctx.stroke();
+  });
+  // Shine
+  ctx.beginPath(); ctx.moveTo(x-bW*0.3,y-bH*0.9); ctx.lineTo(x-bW*0.38,y-bH*0.3);
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
+}
+
+function drawFunnel(ctx,cx,topY,H,step){
+  const fW=70, neckH=40, coneH=65;
+  // Glass funnel cone
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(cx-fW/2,topY);
+  ctx.lineTo(cx+fW/2,topY);
+  ctx.lineTo(cx+6,topY+coneH);
+  ctx.lineTo(cx-6,topY+coneH);
+  ctx.closePath();
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.restore();
+  // Rim
+  ctx.beginPath(); ctx.ellipse(cx,topY,fW/2,5,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1; ctx.stroke();
+  // Neck
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(cx-5,topY+coneH); ctx.lineTo(cx-3,topY+coneH+neckH); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+5,topY+coneH); ctx.lineTo(cx+3,topY+coneH+neckH); ctx.stroke();
+  // Filter paper (when inserted)
+  if(step>=1){
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx-fW/2+4,topY+3);
+    ctx.lineTo(cx+fW/2-4,topY+3);
+    ctx.lineTo(cx+4,topY+coneH-4);
+    ctx.lineTo(cx-4,topY+coneH-4);
+    ctx.closePath();
+    ctx.fillStyle='rgba(240,235,220,0.35)';
+    ctx.strokeStyle='rgba(240,235,220,0.5)';
+    ctx.lineWidth=1; ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // Filter paper fold line
+    ctx.beginPath(); ctx.moveTo(cx-fW/2+4,topY+3); ctx.lineTo(cx+4,topY+coneH-4);
+    ctx.strokeStyle='rgba(240,235,220,0.3)'; ctx.lineWidth=0.5; ctx.stroke();
+  }
+  // Mixture in funnel
+  if(step>=2&&S.filtMix){
+    const prog=1-S.drainProgress;
+    if(prog>0.02){
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx-fW/2+4,topY+3);
+      ctx.lineTo(cx+fW/2-4,topY+3);
+      ctx.lineTo(cx+4,topY+coneH-4);
+      ctx.lineTo(cx-4,topY+coneH-4);
+      ctx.closePath(); ctx.clip();
+      const funnelFillH=(coneH-8)*prog;
+      const c=S.filtMix.color;
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.6)`;
+      ctx.fillRect(cx-fW/2,topY+coneH-4-funnelFillH,fW,funnelFillH);
+      // Residue layer at bottom
+      const rc=S.filtMix.residueColor;
+      ctx.fillStyle=`rgba(${rc[0]},${rc[1]},${rc[2]},0.7)`;
+      ctx.fillRect(cx-5,topY+coneH-8,10,6);
+      ctx.restore();
+    }
+  }
+  // Label
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.4)';
+  ctx.fillText('GLASS FUNNEL',cx,topY-8);
+  if(step>=1){ctx.fillStyle='rgba(240,235,220,0.55)';ctx.fillText('FILTER: '+FILTER_GRADES[S.filtGrade],cx,topY-18);}
+}
+
+function drawEvapDish(ctx,x,y,H,step){
+  // Elliptical dish
+  ctx.beginPath(); ctx.ellipse(x,y-8,30,8,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(220,215,200,0.15)'; ctx.fill();
+  ctx.strokeStyle='rgba(220,215,200,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Residue content
+  if(step>=3&&S.filtMix){
+    const rc=S.filtMix.residueColor;
+    ctx.beginPath(); ctx.ellipse(x,y-9,20,5,0,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${rc[0]},${rc[1]},${rc[2]},${step>=5?0.8:0.3})`; ctx.fill();
+    if(step>=5){
+      // Drying heat waves
+      ctx.strokeStyle='rgba(255,150,50,0.3)'; ctx.lineWidth=1;
+      for(let i=-2;i<=2;i++){
+        ctx.beginPath();
+        ctx.moveTo(x+i*8,y-14);
+        ctx.quadraticCurveTo(x+i*8+4,y-22,x+i*8,y-30);
+        ctx.stroke();
+      }
+    }
+  }
+  // Tripod stand legs
+  ctx.strokeStyle='rgba(100,120,150,0.4)'; ctx.lineWidth=1.5;
+  [[-20,20],[0,22],[20,20]].forEach(([dx,dy])=>{
+    ctx.beginPath(); ctx.moveTo(x+dx*0.6,y-5); ctx.lineTo(x+dx,y+dy); ctx.stroke();
+  });
+}
+
+// ────────── DISTILLATION SCENE ──────────
+function drawDistScene(W,H,benchY){
+  const cx=W*0.4;
+
+  // Mixture shelf (canvas top)
+  drawMixShelf(ctx, W*0.04, H*0.06, W, H, Object.values(DIST_MIXTURES), S.distMix, '#ff6b35');
+
+  // Round bottom flask
+  drawDistFlask(ctx, cx, benchY-4, W, H);
+
+  // Heating mantle
+  drawHeatMantle(ctx, cx, benchY-4, H);
+
+  // Condenser (angled right)
+  drawCondenser(ctx, cx, H, W, benchY);
+
+  // Collection flask (receiver)
+  drawReceiverFlask(ctx, W*0.78, benchY-4, W, H);
+
+  // Thermometer
+  drawThermometer(ctx, cx+30, H*0.3, H, benchY);
+
+  // Steam particles
+  const now=Date.now();
+  S.steamParticles.forEach(p=>{
+    const t=(now-p.born)/1200;
+    const px=cx+20+p.vx*t*100, py=(H*0.35)+p.vy*t*80;
+    ctx.beginPath(); ctx.arc(px,py,p.size*(1-t),0,Math.PI*2);
+    ctx.fillStyle=`rgba(220,235,255,${(1-t)*0.5})`; ctx.fill();
+  });
+
+  // Condenser droplets
+  S.droplets.forEach((d,i)=>{
+    if(d.phase==='condenser'){
+      const t=(now-d.born)/1000;
+      const dx=W*0.78-20+t*20, dy=benchY-60+t*30;
+      ctx.beginPath(); ctx.arc(dx,dy,3,0,Math.PI*2);
+      const c=S.distMix?S.distMix.colorA:[180,220,255];
+      ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${1-t*0.5})`; ctx.fill();
+    }
+  });
+  S.droplets=S.droplets.filter(d=>now-d.born<1200);
+
+  // Labels
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center'; ctx.fillStyle='rgba(0,212,255,0.45)';
+  ctx.fillText('DISTILLATION FLASK',cx,benchY+12);
+  ctx.fillText('RECEIVER FLASK',W*0.78,benchY+12);
+}
+
+function drawDistFlask(ctx,cx,y,W,H){
+  const r=60;
+  // Round bottom
+  ctx.beginPath(); ctx.arc(cx,y-r,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Liquid content
+  if(S.distStep>=1&&S.distMix){
+    const fillFrac=S.distStep>=4?Math.max(0,1-(S.distStep-3)*0.3):0.65;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,y-r,r-2,0,Math.PI*2); ctx.clip();
+    const c=S.distMix.mixColor;
+    const liqY=y-r+(r*2)*(1-fillFrac);
+    const lg=ctx.createLinearGradient(cx-r,liqY,cx+r,liqY);
+    lg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    lg.addColorStop(0.5,`rgba(${c[0]},${c[1]},${c[2]},0.62)`);
+    lg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    ctx.fillStyle=lg;
+    ctx.fillRect(cx-r,liqY,r*2,y-liqY);
+    ctx.restore();
+    // Bubbles when heating
+    if(S.heating&&S.flaskTemp>S.distMix.bpA-15){
+      for(let i=0;i<5;i++){
+        const bx=cx+(Math.sin(Date.now()/300+i)*20);
+        const by=y-10-(Math.abs(Math.sin(Date.now()/200+i*1.5))*40);
+        ctx.beginPath(); ctx.arc(bx,by,2+i*0.5,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(200,230,255,${0.6-i*0.1})`; ctx.lineWidth=1; ctx.stroke();
+      }
+    }
+  }
+  // Side-arm neck
+  ctx.beginPath();
+  ctx.moveTo(cx-8,y-r*2+4); ctx.lineTo(cx-6,y-r*2-30);
+  ctx.lineTo(cx+6,y-r*2-30); ctx.lineTo(cx+8,y-r*2+4);
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Angled side arm
+  ctx.beginPath();
+  ctx.moveTo(cx+8,y-r*2-20);
+  ctx.lineTo(cx+80,y-r*1.5);
+  ctx.strokeStyle='rgba(150,215,255,0.35)'; ctx.lineWidth=4; ctx.stroke();
+  ctx.strokeStyle='rgba(150,215,255,0.55)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Flask shine
+  ctx.beginPath(); ctx.arc(cx-r*0.3,y-r*1.5,r*0.15,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.fill();
+}
+
+function drawHeatMantle(ctx,cx,y,H){
+  if(S.distStep<1) return;
+  // Heating mantle bowl
+  ctx.beginPath(); ctx.arc(cx,y-60,64,0,Math.PI);
+  ctx.strokeStyle='rgba(200,150,100,0.5)'; ctx.lineWidth=4; ctx.stroke();
+  ctx.strokeStyle='rgba(220,180,120,0.3)'; ctx.lineWidth=2; ctx.stroke();
+  if(S.heating){
+    // Heat glow
+    const hg=ctx.createRadialGradient(cx,y-60,10,cx,y-60,70);
+    hg.addColorStop(0,`rgba(255,80,0,${Math.min(0.25,(S.flaskTemp-25)/300)})`);
+    hg.addColorStop(1,'rgba(255,80,0,0)');
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(cx,y-60,70,0,Math.PI*2); ctx.fill();
+    // Coils
+    ctx.strokeStyle=`rgba(255,100,20,${Math.min(0.8,(S.flaskTemp-25)/200)})`;
+    ctx.lineWidth=2;
+    for(let i=0;i<3;i++){
+      ctx.beginPath(); ctx.arc(cx,y-60,55-i*8,0,Math.PI);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawCondenser(ctx,cx,H,W,benchY){
+  if(S.distStep<2) return;
+  const x1=cx+80, y1=benchY-80;
+  const x2=W*0.72, y2=benchY-60;
+  // Outer jacket
+  ctx.strokeStyle='rgba(100,180,255,0.35)'; ctx.lineWidth=10;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  // Inner tube
+  ctx.strokeStyle='rgba(150,215,255,0.5)'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  // Water in / out
+  ctx.strokeStyle='rgba(68,136,255,0.4)'; ctx.lineWidth=2;
+  const mx=(x1+x2)/2, my=(y1+y2)/2;
+  ctx.beginPath(); ctx.moveTo(mx-15,my); ctx.lineTo(mx-15,my-20); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx+15,my); ctx.lineTo(mx+15,my+20); ctx.stroke();
+  ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center'; ctx.fillStyle='rgba(68,136,255,0.6)';
+  ctx.fillText('IN',mx-15,my-22); ctx.fillText('OUT',mx+15,my+30);
+  // Label
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'";
+  ctx.fillText('LIEBIG CONDENSER',(x1+x2)/2,(y1+y2)/2-25);
+}
+
+function drawReceiverFlask(ctx,cx,y,W,H){
+  const r=38;
+  // Conical flask
+  ctx.beginPath();
+  ctx.moveTo(cx-10,y-r*2-20); ctx.lineTo(cx-10,y-r*2);
+  ctx.lineTo(cx-r,y-8); ctx.quadraticCurveTo(cx-r-8,y,cx,y);
+  ctx.quadraticCurveTo(cx+r+8,y,cx+r,y-8);
+  ctx.lineTo(cx+10,y-r*2); ctx.lineTo(cx+10,y-r*2-20); ctx.closePath();
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Distillate liquid
+  if(S.distStep>=4&&S.distMix&&S.fracACollected>0){
+    const fillFrac=Math.min(0.7,S.fracACollected/S.distVol*2);
+    const liqY=y-(r*2)*fillFrac*0.6;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx-10,y-r*2-20); ctx.lineTo(cx-10,y-r*2);
+    ctx.lineTo(cx-r,y-8); ctx.quadraticCurveTo(cx-r-8,y,cx,y);
+    ctx.quadraticCurveTo(cx+r+8,y,cx+r,y-8);
+    ctx.lineTo(cx+10,y-r*2); ctx.lineTo(cx+10,y-r*2-20); ctx.closePath();
+    ctx.clip();
+    const c=S.distMix.colorA;
+    const lg=ctx.createLinearGradient(cx-r,liqY,cx+r,liqY);
+    lg.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    lg.addColorStop(0.5,`rgba(${c[0]},${c[1]},${c[2]},0.65)`);
+    lg.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.3)`);
+    ctx.fillStyle=lg;
+    ctx.fillRect(cx-r-10,liqY,r*2+20,y-liqY);
+    // Glow
+    ctx.shadowBlur=18; ctx.shadowColor=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;
+    ctx.restore();
+    ctx.shadowBlur=0;
+  }
+  // Outline
+  ctx.beginPath();
+  ctx.moveTo(cx-10,y-r*2-20); ctx.lineTo(cx-10,y-r*2);
+  ctx.lineTo(cx-r,y-8); ctx.quadraticCurveTo(cx-r-8,y,cx,y);
+  ctx.quadraticCurveTo(cx+r+8,y,cx+r,y-8);
+  ctx.lineTo(cx+10,y-r*2); ctx.lineTo(cx+10,y-r*2-20); ctx.closePath();
+  ctx.strokeStyle='rgba(150,215,255,0.45)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Fraction label
+  if(S.distStep>=4&&S.distMix){
+    ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillStyle='rgba(57,255,20,0.6)';
+    ctx.fillText('FRACTION A',cx,y-r*2-26);
+    ctx.fillStyle='rgba(57,255,20,0.4)';
+    ctx.fillText(S.distMix.bpA+'°C',cx,y-r*2-16);
+  }
+}
+
+function drawThermometer(ctx,x,y,H,benchY){
+  if(S.distStep<2) return;
+  const tH=benchY-y-20;
+  // Tube
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+tH); ctx.stroke();
+  // Bulb
+  ctx.beginPath(); ctx.arc(x,y+tH+6,6,0,Math.PI*2);
+  ctx.fillStyle='rgba(220,40,40,0.7)'; ctx.fill();
+  // Mercury column
+  const tempFrac=Math.min(1,(S.flaskTemp-20)/130);
+  ctx.beginPath(); ctx.moveTo(x,y+tH+6); ctx.lineTo(x,y+tH-tH*tempFrac);
+  ctx.strokeStyle='rgba(220,40,40,0.6)'; ctx.lineWidth=2; ctx.stroke();
+  // Scale marks
+  for(let i=0;i<=6;i++){
+    const my=y+tH-tH*i/6;
+    ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x-5,my); ctx.lineTo(x+5,my); ctx.stroke();
+    ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText(Math.round(20+i*20)+'°',x+7,my+3);
+  }
+  // Current reading
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillStyle='#ff3355';
+  ctx.fillText(S.flaskTemp.toFixed(1)+'°C',x+10,y+tH-tH*tempFrac-4);
+}
+
+function drawMixShelf(ctx,sx,sy,W,H,items,selected,accentColor){
+  const bW=28,bH=44,gap=32;
+  const total=items.length;
+  ctx.fillStyle='rgba(12,20,34,0.82)';
+  rrect(ctx,sx-5,sy-14,total*gap+8,bH+24,4,true,false);
+  ctx.strokeStyle=accentColor+'44'; ctx.lineWidth=1;
+  rrect(ctx,sx-5,sy-14,total*gap+8,bH+24,4,false,true);
+  ctx.fillStyle='rgba(30,50,80,0.7)';
+  ctx.fillRect(sx-7,sy+bH+3,total*gap+14,4);
+
+  items.forEach((item,i)=>{
+    const bx=sx+i*gap, by=sy;
+    const isSel=selected&&(item.name===selected.name);
+    if(isSel){ctx.shadowBlur=14;ctx.shadowColor=accentColor;}
+    const c=item.color||item.mixColor||[180,200,220];
+    rrect(ctx,bx,by+4,bW,bH-4,3,true,true);
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${isSel?0.6:0.35})`; ctx.fill();
+    ctx.strokeStyle=isSel?accentColor:'rgba(200,220,240,0.25)';
+    ctx.lineWidth=isSel?1.5:0.8; ctx.stroke();
+    ctx.shadowBlur=0;
+    // Neck
+    rrect(ctx,bx+7,by,bW-14,7,2,true,false);
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.5)`; ctx.fill();
+    // Label
+    ctx.fillStyle='rgba(255,255,255,0.7)';
+    ctx.fillRect(bx+1,by+13,bW-2,6);
+    // Liquid
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.55)`;
+    ctx.fillRect(bx+2,by+28,bW-4,bH-32);
+    if(isSel){ctx.beginPath();ctx.arc(bx+bW/2,by+2,3,0,Math.PI*2);ctx.fillStyle=accentColor;ctx.fill();}
+  });
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ══════════════════════════════════════════════════
+//  GRAPH
+// ══════════════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width,H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.9)'; gx.fillRect(0,0,W,H);
+  gx.strokeStyle='rgba(30,58,95,0.5)'; gx.lineWidth=1;
+  for(let i=0;i<=5;i++){const y=H-H*i/5;gx.beginPath();gx.moveTo(28,y);gx.lineTo(W-4,y);gx.stroke();}
+  gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+
+  if(mode==='filtration') drawFiltGraph(gx,W,H);
+  else drawDistGraph(gx,W,H);
+}
+
+function drawFiltGraph(gx,W,H){
+  // Bar chart: filtrate vs residue vs yield
+  gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('SEPARATION YIELD ANALYSIS',W/2,10);
+  if(!S.filtMix) return;
+
+  const stages=['Mixture','Filtrate','Residue','% Yield'];
+  const vals=[
+    S.filtVol,
+    S.filtrate||0,
+    S.residueMass||0,
+    S.filtStep>=6?+((S.residueMass/S.filtMix.residueMass)*100).toFixed(1):0
+  ];
+  const maxVals=[S.filtVol,S.filtVol,S.filtMix.residueMass*2,100];
+  const colors=['#00d4ff','#39ff14','#ff6b35','#a855f7'];
+  const bW=28, gap=(W-36)/(stages.length);
+
+  stages.forEach((s,i)=>{
+    const frac=Math.min(1,vals[i]/maxVals[i]);
+    const bH=(H-35)*frac;
+    const bx=30+i*gap;
+    const by=H-15-bH;
+    gx.fillStyle=colors[i]+'33';
+    gx.strokeStyle=colors[i];
+    gx.lineWidth=1;
+    rrect2(gx,bx,by,bW,bH,3,true,true);
+    gx.fillStyle=colors[i];
+    gx.font="7px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText(s,bx+bW/2,H-3);
+    gx.fillText(vals[i]>0?(i<3?vals[i].toFixed(i===2?2:0)+(i===0||i===1?'mL':'g'):(vals[i]+'%')):'—',bx+bW/2,by-3);
+  });
+}
+
+function drawDistGraph(gx,W,H){
+  // Temperature vs time during heating
+  gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('TEMPERATURE PROFILE',W/2,10);
+
+  const mix=S.distMix;
+  if(!mix) return;
+
+  // Draw theoretical heating curve
+  const toX=t=>30+(t/140)*(W-34);
+  const toY=T=>H-15-((T-20)/140)*(H-30);
+
+  gx.strokeStyle='rgba(30,58,95,0.5)'; gx.lineWidth=1;
+  [20,50,80,110,140].forEach(T=>{
+    const y=toY(T);
+    gx.beginPath();gx.moveTo(28,y);gx.lineTo(W-4,y);gx.stroke();
+    gx.fillStyle='rgba(0,212,255,0.4)'; gx.textAlign='right'; gx.font="7px 'Share Tech Mono'";
+    gx.fillText(20+T,24,y+3);
+  });
+
+  // BP lines
+  if(mix.bpA<160){
+    const ya=toY(mix.bpA);
+    gx.strokeStyle='rgba(57,255,20,0.5)'; gx.lineWidth=1; gx.setLineDash([3,3]);
+    gx.beginPath();gx.moveTo(28,ya);gx.lineTo(W-4,ya);gx.stroke();gx.setLineDash([]);
+    gx.fillStyle='rgba(57,255,20,0.7)';gx.textAlign='right';gx.font="7px 'Share Tech Mono'";
+    gx.fillText('bp A: '+mix.bpA+'°C',W-5,ya-2);
+  }
+  if(mix.bpB<160){
+    const yb=toY(mix.bpB);
+    gx.strokeStyle='rgba(255,107,53,0.5)'; gx.lineWidth=1; gx.setLineDash([3,3]);
+    gx.beginPath();gx.moveTo(28,yb);gx.lineTo(W-4,yb);gx.stroke();gx.setLineDash([]);
+    gx.fillStyle='rgba(255,107,53,0.7)';gx.textAlign='right';gx.font="7px 'Share Tech Mono'";
+    gx.fillText('bp B: '+mix.bpB+'°C',W-5,yb-2);
+  }
+
+  // Current temperature point
+  if(S.distStep>=3){
+    const tx=toX(Math.min(140,S.flaskTemp-20)), ty=toY(Math.min(160,S.flaskTemp));
+    gx.beginPath(); gx.arc(tx,ty,5,0,Math.PI*2);
+    gx.fillStyle='#ff3355'; gx.shadowBlur=8; gx.shadowColor='#ff3355'; gx.fill(); gx.shadowBlur=0;
+    gx.fillStyle='#ff3355'; gx.font="bold 8px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText(S.flaskTemp.toFixed(0)+'°C',tx,ty-8);
+  }
+
+  // X axis
+  gx.fillStyle='rgba(0,212,255,0.4)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('TIME / TEMPERATURE (°C)',W/2,H-2);
+}
+
+function rrect2(gx,x,y,w,h,r,fill,stroke){
+  gx.beginPath();
+  gx.moveTo(x+r,y);gx.lineTo(x+w-r,y);gx.quadraticCurveTo(x+w,y,x+w,y+r);
+  gx.lineTo(x+w,y+h-r);gx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  gx.lineTo(x+r,y+h);gx.quadraticCurveTo(x,y+h,x,y+h-r);
+  gx.lineTo(x,y+r);gx.quadraticCurveTo(x,y,x+r,y);
+  gx.closePath();
+  if(fill)gx.fill();if(stroke)gx.stroke();
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download=mode+'-chart.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ══════════════════════════════════════════════════
+//  EDUCATION
+// ══════════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(mode==='filtration'&&S.filtMix){
+    const m=S.filtMix;
+    h+=`<b>${m.name}</b><br>`;
+    h+=`<span class="eq">Principle: ${m.principle}</span>`;
+    h+=`<br><b>Key relationships:</b>`;
+    h+=`<span class="eq">Filtration rate ∝ 1/viscosity</span>`;
+    h+=`<span class="eq">Filtration rate ∝ pressure difference</span>`;
+    h+=`<span class="eq">Pore size > particle size → passes through</span>`;
+    h+=`<span class="eq">% Yield = (mass residue/theoretical) × 100</span>`;
+    h+=`<br><b>Filter grades:</b>`;
+    h+=`<span class="eq">Coarse: 50–100μm pores</span>`;
+    h+=`<span class="eq">Medium: 10–50μm pores</span>`;
+    h+=`<span class="eq">Fine: 1–10μm pores</span>`;
+    if(S.filtStep>=6){
+      const y=((S.residueMass/m.residueMass)*100).toFixed(1);
+      h+=`<br><b>Your result:</b>`;
+      h+=`<span class="eq">Yield = (${S.residueMass}/${m.residueMass}) × 100 = ${y}%</span>`;
+    }
+  } else if(mode==='distillation'&&S.distMix){
+    const m=S.distMix;
+    h+=`<b>${m.name}</b><br>`;
+    h+=`<span class="eq">Principle: ${m.principle}</span>`;
+    h+=`<br><b>Boiling point theory:</b>`;
+    h+=`<span class="eq">bp A = ${m.bpA}°C  |  bp B = ${m.bpB>999?'∞':m.bpB+'°C'}</span>`;
+    h+=`<span class="eq">ΔTbp = ${Math.abs(m.bpB-m.bpA).toFixed(1)}°C</span>`;
+    h+=`<span class="eq">${m.vapourPressure}</span>`;
+    h+=`<br><b>Clausius-Clapeyron:</b>`;
+    h+=`<span class="eq">ln(P₂/P₁) = -ΔHvap/R × (1/T₂ - 1/T₁)</span>`;
+    h+=`<br><b>Raoult's Law:</b>`;
+    h+=`<span class="eq">Ptotal = xA·PA* + xB·PB*</span>`;
+    h+=`<span class="eq">Max purity: ${m.maxPurity}%</span>`;
+    if(m.hazard!=='Non-hazardous'){
+      h+=`<br><b style="color:#ff3355">⚠ ${m.hazard}</b>`;
+    }
+    if(S.distStep>=4){
+      const pur=calcDistPurity();
+      h+=`<br><b>Your result:</b>`;
+      h+=`<span class="eq">Fraction A collected: ${S.fracACollected}mL</span>`;
+      h+=`<span class="eq">Estimated purity: ${pur.toFixed(1)}%</span>`;
+    }
+  } else {
+    h='Select a mixture to see the chemistry.';
+  }
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ══════════════════════════════════════════════════
+//  RESULT OVERLAY
+// ══════════════════════════════════════════════════
+function showResult(){
+  const box=document.getElementById('resultBox');
+  const title=document.getElementById('resTitle');
+  const body=document.getElementById('resBody');
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+
+  if(mode==='filtration'&&S.filtMix){
+    const yield_=((S.residueMass/S.filtMix.residueMass)*100).toFixed(1);
+    const success=+yield_>85;
+    box.style.borderColor=success?'var(--accent2)':'var(--warning)';
+    title.style.color=success?'var(--accent2)':'var(--warning)';
+    title.textContent=success?'✓ FILTRATION SUCCESSFUL':'⚠ FILTRATION COMPLETE';
+    body.innerHTML=`
+      <p>Separated <b>${S.filtMix.residue}</b> from <b>${S.filtMix.soluble}</b></p>
+      <div class="res-formula">Principle: ${S.filtMix.principle}</div>
+      <div class="res-big" style="color:${success?'var(--accent2)':'var(--warning)'}">${yield_}% Yield</div>
+      <p>Filtrate collected: <b>${S.filtrate} mL</b></p>
+      <p>Dry residue mass: <b>${S.residueMass} g</b> (theoretical: ${S.filtMix.residueMass} g)</p>
+      <p>Residue purity: <b>${S.filtMix.purity}%</b></p>
+      <p>Filter paper: <b>${FILTER_GRADES[S.filtGrade]}</b> (pore ${['50–100','10–50','1–10'][S.filtGrade]} μm)</p>
+      <p>Time elapsed: ${Math.floor(elapsed/60)}m ${elapsed%60}s</p>`;
+  } else if(mode==='distillation'&&S.distMix){
+    const purity=calcDistPurity();
+    const success=purity>80;
+    box.style.borderColor=success?'var(--accent2)':'var(--warning)';
+    title.style.color=success?'var(--accent2)':'var(--warning)';
+    title.textContent=success?'✓ DISTILLATION SUCCESSFUL':'⚠ DISTILLATION COMPLETE';
+    const fracB=Math.round(S.distVol*S.distMix.fracB_pct/100);
+    body.innerHTML=`
+      <p>Separated <b>${S.distMix.compA}</b> from <b>${S.distMix.compB}</b></p>
+      <div class="res-formula">${S.distMix.vapourPressure}</div>
+      <div class="res-big" style="color:${success?'var(--accent2)':'var(--warning)'}">${purity.toFixed(1)}% Purity</div>
+      <p>Fraction A (${S.distMix.compA}): <b>${S.fracACollected} mL</b> @ bp ${S.distMix.bpA}°C</p>
+      <p>Fraction B residue: <b>${fracB} mL</b></p>
+      <p>ΔTbp = ${Math.abs(S.distMix.bpB-S.distMix.bpA).toFixed(1)}°C — Separation: <b>${calcSepQuality()}</b></p>
+      <p>Max theoretical purity: <b>${S.distMix.maxPurity}%</b></p>
+      <p>Time elapsed: ${Math.floor(elapsed/60)}m ${elapsed%60}s</p>`;
+  }
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResult(){
+  document.getElementById('resultOverlay').classList.remove('show');
+  resetAll();
+}
+
+// ══════════════════════════════════════════════════
+//  BADGE UPDATE
+// ══════════════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let phases,step,colors;
+  if(mode==='filtration'){
+    phases=['SETUP','FILTER INSERTED','POURING','DRAINING','WASHING','DRYING','COMPLETE'];
+    step=S.filtStep; colors=['var(--text-dim)','var(--accent)','var(--accent)','var(--warning)','#4488ff','var(--accent3)','var(--accent2)'];
+  } else {
+    phases=['SETUP','LOADED','ASSEMBLED','HEATING','FRACTION A','FRACTION B','COMPLETE'];
+    step=S.distStep; colors=['var(--text-dim)','var(--accent)','var(--accent)','var(--danger)','var(--accent2)','var(--accent3)','var(--accent2)'];
+  }
+  sb.textContent=phases[step]||'COMPLETE';
+  sb.style.borderColor=colors[step]||'var(--text-dim)';
+  sb.style.color=colors[step]||'var(--text-dim)';
+}
+
+// ══════════════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════════════
+function resetAll(keepMode=false){
+  clearInterval(S.timerID); cancelAnimationFrame(drainAnimID); cancelAnimationFrame(heatAnimID);
+  S={filtMix:null,filtVol:200,filtGrade:1,pourRate:1,
+     filtStep:0,filtrate:0,residueMass:0,filterFull:false,draining:false,drainProgress:0,
+     distMix:null,distVol:250,heatRate:2,coolant:1,
+     distStep:0,temperature:25,flaskTemp:25,fracACollected:0,heating:false,
+     particles:[],steamParticles:[],droplets:[],
+     timerID:null,startTime:null,rafID:null,eduMode:S.eduMode,graphData:[]};
+  document.querySelectorAll('.mix-card').forEach(c=>c.classList.remove('sel-filt','sel-dist'));
+  ['ftMix','ftTemp','ftPhase','ftYield'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=id==='ftYield'?'— %':id==='ftTemp'?'25 °C':'—';
+  });
+  document.getElementById('ftPhase').textContent='IDLE';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('stepLog').innerHTML='';
+  document.getElementById('statusBadge').textContent='AWAITING SETUP';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  // Reset readouts
+  ['rdFiltrate','rdResidue','rdFGrade','rdPoreSize','rdFRate','rdPurity','rdYield',
+   'rdFMix','rdFSol','rdFRes','rdFVol',
+   'rdDMix','rdDA','rdDB','rdTemp','rdBpA','rdBpB','rdFracA','rdFracB','rdVP','rdSepQ','rdDistPurity'
+  ].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}});
+  document.getElementById('rdFiltrate').textContent='0 mL';
+  document.getElementById('rdResidue').textContent='0.00 g';
+  document.getElementById('rdFracA').textContent='0 mL';
+  document.getElementById('rdTemp').textContent='—';
+  // Disable all action buttons
+  ['bF1','bF2','bF3','bF4','bF5','bF6','bD1','bD2','bD3','bD4','bD5','bD6'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.disabled=true;
+  });
+  buildFiltSteps(); buildDistSteps(); updateEdu(); drawLab(); drawGraph();
+}
+
+// ══════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':type==='bad'?' bad':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4000);
+}
+function logS(msg){
+  const el=document.getElementById('stepLog');
+  const d=new Date(); const ts=`${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+  el.innerHTML+=`<span style="color:var(--text-dim);font-size:8px">${ts}</span> ${msg}<br>`;
+  el.scrollTop=el.scrollHeight;
+  document.getElementById('sysStatus').textContent=msg.slice(2,22).toUpperCase();
+}
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+
+// ══════════════════════════════════════════════════
+//  RENDER LOOP
+// ══════════════════════════════════════════════════
+function renderLoop(){
+  if(S.heating||S.drainProgress<1&&S.drainProgress>0||S.steamParticles.length>0||S.droplets.length>0) drawLab();
+  requestAnimationFrame(renderLoop);
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+buildShelves();
+drawLab();
+drawGraph();
+renderLoop();
+</script>
+</body>
+</html>

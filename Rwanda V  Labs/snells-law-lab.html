@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snell's Law — Refraction Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .mat-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .mat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .mat-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mat-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.15);}
+  .mat-card.sel::before{background:var(--accent2);}
+  .mc-icon{width:34px;height:28px;flex-shrink:0;}
+  .mc-info{flex:1;}
+  .mc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .mc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .mc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-n{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-tir{background:rgba(255,51,85,0.1);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-info{background:rgba(168,85,247,0.08);color:#a855f7;border:1px solid rgba(168,85,247,0.2);}
+
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 40%,#0a1828 0%,#060a13 70%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.hdr{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.good{color:var(--accent2);}
+  .data-cell.warn{color:var(--warning);}
+  .data-cell.tir{color:var(--danger);}
+
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:145px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:10px;margin:7px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:22px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💡 SNELL'S LAW VERIFICATION LAB // OPTICAL REFRACTION v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"  id="tab0" onclick="setMode(0)">📐 SNELL'S LAW</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">📊 sin i vs sin r</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">🔴 CRITICAL ANGLE</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">🌈 DISPERSION</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🔲 RECTANGULAR BLOCK</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// optical material</div>
+    <div class="shelf-label">SELECT MEDIUM</div>
+    <div id="matShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// ray controls</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">ANGLE OF INCIDENCE (°) <span class="ctrl-val" id="vAngle">30</span></div>
+      <input type="range" id="slAngle" min="0" max="89" step="1" value="30"
+        oninput="S.inAngle=+this.value;document.getElementById('vAngle').textContent=S.inAngle;liveUpdate();">
+    </div>
+
+    <div id="wavelengthGroup" class="ctrl-group" style="display:none;">
+      <div class="ctrl-label">WAVELENGTH (nm) <span class="ctrl-val" id="vWave">589</span></div>
+      <input type="range" id="slWave" min="380" max="700" step="1" value="589"
+        oninput="S.wavelength=+this.value;document.getElementById('vWave').textContent=S.wavelength;liveUpdate();">
+    </div>
+
+    <div class="ptitle" style="margin-top:6px;">// actions</div>
+    <button class="btn btn-cyan"   id="btnRecord"  onclick="recordPoint()"   disabled>📊 RECORD ANGLE PAIR</button>
+    <button class="btn btn-green"  id="btnSweep"   onclick="autoSweep()"     disabled>⚡ AUTO SWEEP 0°→80°</button>
+    <button class="btn btn-orange" id="btnFindCrit" onclick="findCritical()" disabled>🔴 FIND CRITICAL ANGLE</button>
+    <button class="btn btn-purple" id="btnVerify"  onclick="verifySnell()"   disabled>✓ VERIFY SNELL'S LAW</button>
+    <button class="btn btn-red"                    onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">MATERIAL</span><span class="rv" id="rdMat">—</span></div>
+    <div class="readout"><span class="rk">MODE</span><span class="rv" id="rdMode">SNELL'S LAW</span></div>
+    <div class="readout"><span class="rk">ANGLE OF INCIDENCE i</span><span class="rv big" id="rdI" style="color:var(--warning)">—</span></div>
+    <div class="readout"><span class="rk">ANGLE OF REFRACTION r</span><span class="rv big" id="rdR" style="color:var(--accent2)">—</span></div>
+    <div class="readout"><span class="rk">sin i</span><span class="rv" id="rdSinI">—</span></div>
+    <div class="readout"><span class="rk">sin r</span><span class="rv" id="rdSinR">—</span></div>
+    <div class="readout"><span class="rk">n = sin i / sin r</span><span class="rv big" id="rdN" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">NOMINAL n</span><span class="rv" id="rdNnom">—</span></div>
+    <div class="readout"><span class="rk">% ERROR</span><span class="rv" id="rdErr">—</span></div>
+    <div class="readout"><span class="rk">CRITICAL ANGLE θ_c</span><span class="rv" id="rdCrit">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+    <div class="readout"><span class="rk">R² (linearity)</span><span class="rv" id="rdR2">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A MATERIAL</div>
+
+    <div class="ptitle">// sin i vs sin r graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="145"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd">i (°)</div>
+      <div class="data-cell hd">r (°)</div>
+      <div class="data-cell hd">sin i/sin r</div>
+      <div class="data-cell hd">n</div>
+    </div>
+    <div id="dataTable" style="max-height:88px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Physics</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a material to begin.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MATERIAL</span><span class="fv" id="ftMat">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">SNELL'S LAW</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">i</span><span class="fv" id="ftI">—°</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">r</span><span class="fv" id="ftR">—°</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">n</span><span class="fv" id="ftN">—</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ SNELL'S LAW VERIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  MATERIAL DATABASE
+// ════════════════════════════════════════════
+const MATERIALS = {
+  glass: {
+    label:'Glass Block', name:'Borosilicate Glass',
+    n: 1.50,
+    color:[180,220,255], alpha:0.18,
+    desc:'Standard optical glass', type:'glass',
+    // Cauchy coefficients for dispersion: n(λ) = A + B/λ²
+    A:1.458, B:3.54e6, // λ in nm
+    critAngle: ()=> Math.asin(1/1.50)*180/Math.PI,
+    info:'Most common glass for optics experiments. n=1.50 at 589nm (sodium D line).',
+  },
+  perspex: {
+    label:'Perspex Block', name:'Acrylic / PMMA',
+    n: 1.49,
+    color:[200,230,255], alpha:0.16,
+    desc:'Acrylic plastic block', type:'glass',
+    A:1.451, B:3.48e6,
+    critAngle: ()=> Math.asin(1/1.49)*180/Math.PI,
+    info:'Perspex (PMMA): n≈1.49. Very similar to glass, good for rectangular block experiments.',
+  },
+  diamond: {
+    label:'Diamond', name:'Synthetic Diamond',
+    n: 2.42,
+    color:[200,255,255], alpha:0.14,
+    desc:'Very high refractive index', type:'glass',
+    A:2.392, B:1.2e7,
+    critAngle: ()=> Math.asin(1/2.42)*180/Math.PI,
+    info:'Diamond: n=2.42 — highest common n. Critical angle only 24.4°, causing total internal reflection and brilliance.',
+  },
+  water: {
+    label:'Water Tank', name:'Water (n=1.33)',
+    n: 1.333,
+    color:[150,200,255], alpha:0.20,
+    desc:'Liquid — shallow tank', type:'liquid',
+    A:1.312, B:1.65e6,
+    critAngle: ()=> Math.asin(1/1.333)*180/Math.PI,
+    info:'Water: n=1.333. Critical angle ≈ 48.8°. Responsible for mirages and optical fibre cladding.',
+  },
+  ice: {
+    label:'Ice Block', name:'Water Ice',
+    n: 1.31,
+    color:[210,240,255], alpha:0.22,
+    desc:'Frozen water, n=1.31', type:'glass',
+    A:1.295, B:1.50e6,
+    critAngle: ()=> Math.asin(1/1.31)*180/Math.PI,
+    info:'Ice: n=1.31 — slightly lower than water. Light bends less upon entering ice than glass.',
+  },
+  crown_glass: {
+    label:'Crown Glass', name:'Crown Optical Glass',
+    n: 1.52,
+    color:[190,225,255], alpha:0.17,
+    desc:'Low dispersion glass', type:'glass',
+    A:1.492, B:3.68e6,
+    critAngle: ()=> Math.asin(1/1.52)*180/Math.PI,
+    info:'Crown glass: n=1.52, low dispersion (low Abbe number). Used in achromatic lenses.',
+  },
+  flint_glass: {
+    label:'Flint Glass', name:'Dense Flint Glass',
+    n: 1.70,
+    color:[170,210,255], alpha:0.16,
+    desc:'High dispersion, n=1.70', type:'glass',
+    A:1.655, B:9.8e6,
+    critAngle: ()=> Math.asin(1/1.70)*180/Math.PI,
+    info:'Flint glass: n=1.70, high dispersion. Combined with crown glass in achromatic doublets.',
+  },
+};
+
+// Wavelength → colour
+function wavToRGB(wl) {
+  let r,g,b;
+  if(wl>=380&&wl<440){r=(440-wl)/60;g=0;b=1;}
+  else if(wl<490){r=0;g=(wl-440)/50;b=1;}
+  else if(wl<510){r=0;g=1;b=(510-wl)/20;}
+  else if(wl<580){r=(wl-510)/70;g=1;b=0;}
+  else if(wl<645){r=1;g=(645-wl)/65;b=0;}
+  else{r=1;g=0;b=0;}
+  const f = wl<420?0.3+(0.7*(wl-380)/40): wl>700?0.3+(0.7*(700-wl)/55):1;
+  return [Math.round(r*255*f),Math.round(g*255*f),Math.round(b*255*f)];
+}
+
+function getN(mat, wavelength) {
+  // Cauchy dispersion
+  return mat.A + mat.B / (wavelength * wavelength);
+}
+
+// Modes
+const MODES = [
+  {name:"SNELL'S LAW",      color:'act-cyan',   desc:'Vary angle of incidence — verify n₁sinθ₁ = n₂sinθ₂'},
+  {name:'sin i vs sin r',   color:'act-green',  desc:'Plot sin i vs sin r — straight line, slope = n'},
+  {name:'CRITICAL ANGLE',   color:'act-orange', desc:'Find the critical angle for total internal reflection'},
+  {name:'DISPERSION',       color:'act-purple', desc:'Vary wavelength — see how n changes with colour'},
+  {name:'RECTANGULAR BLOCK',color:'act-yellow', desc:'Ray through a rectangular block — lateral displacement'},
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let appMode = 0;
+let S = {
+  mat: null,
+  inAngle: 30,
+  wavelength: 589,
+  dataPoints: [],
+  rSquared: null,
+  slopeN: null,
+  critAngle: null,
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  sweeping: false,
+  isTIR: false,
+};
+
+// ════════════════════════════════════════════
+//  PHYSICS
+// ════════════════════════════════════════════
+function calcRefraction(i_deg, mat, wl) {
+  const n = appMode === 3 ? getN(mat, wl) : mat.n;
+  const i_rad = i_deg * Math.PI / 180;
+  // Air → glass: n1=1, n2=n
+  // sin(r) = sin(i) / n
+  const sinR = Math.sin(i_rad) / n;
+  if(sinR > 1) return { tir:true, r:null, n };
+  const r_rad = Math.asin(sinR);
+  const noise = () => (Math.random()-0.5)*0.6; // ±0.3° measurement noise
+  return { tir:false, r: r_rad*180/Math.PI + noise(), n, sinI: Math.sin(i_rad), sinR };
+}
+
+function calcFromGlass(i_deg, mat) {
+  // Glass → air: n1=n, n2=1  (for critical angle mode)
+  const n = mat.n;
+  const critR = Math.asin(1/n) * 180/Math.PI;
+  const i_rad = i_deg * Math.PI / 180;
+  const sinR = n * Math.sin(i_rad);
+  if(sinR > 1) return { tir:true, r:null, critAngle:critR };
+  const r_rad = Math.asin(sinR);
+  return { tir:false, r:r_rad*180/Math.PI, critAngle:critR };
+}
+
+// ════════════════════════════════════════════
+//  BUILD UI
+// ════════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('matShelf');
+  shelf.innerHTML = '';
+  Object.entries(MATERIALS).forEach(([k,m]) => {
+    const el = document.createElement('div');
+    el.className = 'mat-card'; el.id = 'mt-'+k;
+    el.onclick = () => selectMat(k);
+    const c = m.color;
+    el.innerHTML = `
+      <svg class="mc-icon" viewBox="0 0 34 28">
+        <rect x="4" y="6" width="26" height="16" rx="3"
+          fill="rgba(${c[0]},${c[1]},${c[2]},0.25)"
+          stroke="rgba(${c[0]},${c[1]},${c[2]},0.6)" stroke-width="1.2"/>
+        <line x1="0" y1="14" x2="34" y2="14"
+          stroke="rgba(${c[0]},${c[1]},${c[2]},0.4)" stroke-width="1" stroke-dasharray="3,3"/>
+      </svg>
+      <div class="mc-info">
+        <div class="mc-name">${m.label}</div>
+        <div class="mc-desc">${m.name}</div>
+        <div class="mc-meta">
+          <span class="badge b-n">n = ${m.n}</span>
+          <span class="badge b-info">θ_c = ${m.critAngle().toFixed(1)}°</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function selectMat(k) {
+  S.mat = MATERIALS[k];
+  S.dataPoints = []; S.isTIR = false;
+  document.querySelectorAll('.mat-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('mt-'+k).classList.add('sel');
+  document.getElementById('rdMat').textContent = S.mat.label;
+  document.getElementById('rdNnom').textContent = S.mat.n.toFixed(3);
+  document.getElementById('rdCrit').textContent = S.mat.critAngle().toFixed(2)+'°';
+  document.getElementById('ftMat').textContent = S.mat.label;
+  ['btnRecord','btnSweep','btnFindCrit'].forEach(id=>document.getElementById(id).disabled=false);
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  liveUpdate(); updateEdu();
+  toast('Material: '+S.mat.label+' (n='+S.mat.n+', θ_c='+S.mat.critAngle().toFixed(1)+'°)','info');
+}
+
+function setMode(m) {
+  appMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className='mode-tab'+(i===m?' '+MODES[m].color:'');
+  });
+  document.getElementById('ftMode').textContent = MODES[m].name;
+  document.getElementById('rdMode').textContent = MODES[m].name;
+  S.dataPoints = []; S.isTIR = false;
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('wavelengthGroup').style.display = m===3?'block':'none';
+  buildShelf(); liveUpdate(); drawLab(); drawGraph();
+  toast(MODES[m].desc,'info');
+}
+
+// ════════════════════════════════════════════
+//  LIVE UPDATE
+// ════════════════════════════════════════════
+function liveUpdate() {
+  if(!S.mat){ drawLab(); return; }
+  let res;
+  if(appMode===2){
+    res = calcFromGlass(S.inAngle, S.mat);
+  } else {
+    res = calcRefraction(S.inAngle, S.mat, S.wavelength);
+  }
+  S.isTIR = res.tir;
+  S.critAngle = S.mat.critAngle();
+
+  document.getElementById('rdI').textContent = S.inAngle.toFixed(1)+'°';
+  document.getElementById('ftI').textContent = S.inAngle+'°';
+
+  if(res.tir) {
+    document.getElementById('rdR').textContent = 'TIR';
+    document.getElementById('rdR').className = 'rv big bad';
+    document.getElementById('rdN').textContent = '—';
+    document.getElementById('rdSinI').textContent = Math.sin(S.inAngle*Math.PI/180).toFixed(4);
+    document.getElementById('rdSinR').textContent = 'TIR';
+    document.getElementById('ftR').textContent = 'TIR';
+    document.getElementById('ftN').textContent = '—';
+    document.getElementById('rdErr').textContent = '—';
+    updateBadge(true);
+  } else {
+    const r = res.r;
+    const n_calc = Math.sin(S.inAngle*Math.PI/180) / Math.sin(r*Math.PI/180);
+    const nom_n = appMode===3 ? getN(S.mat, S.wavelength) : S.mat.n;
+    const errPct = Math.abs(n_calc-nom_n)/nom_n*100;
+    document.getElementById('rdR').textContent = r.toFixed(2)+'°';
+    document.getElementById('rdR').className = 'rv big good';
+    document.getElementById('rdSinI').textContent = Math.sin(S.inAngle*Math.PI/180).toFixed(4);
+    document.getElementById('rdSinR').textContent = Math.sin(r*Math.PI/180).toFixed(4);
+    document.getElementById('rdN').textContent = n_calc.toFixed(4);
+    document.getElementById('rdN').className = 'rv big'+(errPct<2?' good':errPct<5?' warn':' bad');
+    document.getElementById('rdErr').textContent = errPct.toFixed(2)+'%';
+    document.getElementById('rdErr').className = 'rv'+(errPct<2?' good':errPct<5?' warn':' bad');
+    document.getElementById('ftR').textContent = r.toFixed(1)+'°';
+    document.getElementById('ftN').textContent = n_calc.toFixed(3);
+    updateBadge(false);
+  }
+  drawLab(); updateEdu();
+}
+
+// ════════════════════════════════════════════
+//  RECORD / SWEEP
+// ════════════════════════════════════════════
+function recordPoint() {
+  if(!S.mat){ toast('Select a material first!'); return; }
+  const res = appMode===2
+    ? calcFromGlass(S.inAngle, S.mat)
+    : calcRefraction(S.inAngle, S.mat, S.wavelength);
+  if(res.tir){ toast('Total internal reflection — no refracted ray to record!'); return; }
+  const r = res.r;
+  const sinI = Math.sin(S.inAngle*Math.PI/180);
+  const sinR_val = Math.sin(r*Math.PI/180);
+  const n_calc = sinI/sinR_val;
+  const nom = appMode===3?getN(S.mat,S.wavelength):S.mat.n;
+  S.dataPoints.push({i:S.inAngle, r, sinI, sinR:sinR_val, n_calc, nom, wl:S.wavelength});
+  S.dataPoints.sort((a,b)=>a.i-b.i);
+  addDataRow({i:S.inAngle,r,sinI,sinR:sinR_val,n_calc});
+  document.getElementById('rdPoints').textContent = S.dataPoints.length;
+  if(S.dataPoints.length>=3) document.getElementById('btnVerify').disabled=false;
+  calcRegression(); drawGraph(); updateEdu();
+  toast('✓ Recorded: i='+S.inAngle+'°, r='+r.toFixed(1)+'°, n='+n_calc.toFixed(3),'good');
+}
+
+function addDataRow(d) {
+  const el=document.getElementById('dataTable');
+  const row=document.createElement('div');
+  row.className='data-row';
+  const nom=S.mat?S.mat.n:1.5;
+  const err=Math.abs(d.n_calc-nom)/nom*100;
+  const ncls='data-cell'+(err<2?' good':err<5?' warn':'');
+  row.innerHTML=`<div class="data-cell">${d.i.toFixed(0)}</div>
+    <div class="data-cell">${d.r.toFixed(1)}</div>
+    <div class="data-cell">${(d.sinI/d.sinR).toFixed(4)}</div>
+    <div class="${ncls}">${d.n_calc.toFixed(4)}</div>`;
+  el.appendChild(row);
+  el.scrollTop=el.scrollHeight;
+}
+
+function autoSweep() {
+  if(!S.mat||S.sweeping) return;
+  S.sweeping=true; S.dataPoints=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  const angles=[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80];
+  const maxAngle = appMode===2 ? S.mat.critAngle()-1 : 80;
+  const sweep=angles.filter(a=>a<=maxAngle);
+  let i=0;
+  toast('Auto-sweeping angles...','info');
+  const iv=setInterval(()=>{
+    if(i>=sweep.length){clearInterval(iv);S.sweeping=false;
+      calcRegression();drawGraph();
+      toast('✓ Sweep done — '+S.dataPoints.length+' points collected','good');return;}
+    S.inAngle=sweep[i];
+    document.getElementById('slAngle').value=S.inAngle;
+    document.getElementById('vAngle').textContent=S.inAngle;
+    liveUpdate(); recordPoint(); i++;
+  },250);
+}
+
+function findCritical() {
+  if(!S.mat){toast('Select a material first!');return;}
+  const crit=S.mat.critAngle();
+  document.getElementById('rdCrit').textContent=crit.toFixed(2)+'°';
+  S.inAngle=Math.floor(crit);
+  document.getElementById('slAngle').value=S.inAngle;
+  document.getElementById('vAngle').textContent=S.inAngle;
+  liveUpdate();
+  toast('Critical angle for '+S.mat.label+' = '+crit.toFixed(2)+'°  (n='+S.mat.n+')','good');
+}
+
+function calcRegression() {
+  if(S.dataPoints.length<2) return;
+  const pts=S.dataPoints.filter(p=>p.sinI>0.01&&p.sinR>0.01);
+  if(pts.length<2) return;
+  const n=pts.length;
+  const sumX=pts.reduce((s,p)=>s+p.sinR,0);
+  const sumY=pts.reduce((s,p)=>s+p.sinI,0);
+  const sumXY=pts.reduce((s,p)=>s+p.sinR*p.sinI,0);
+  const sumX2=pts.reduce((s,p)=>s+p.sinR*p.sinR,0);
+  const slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX**2);
+  const yMean=sumY/n;
+  const SStot=pts.reduce((s,p)=>s+(p.sinI-yMean)**2,0);
+  const SSres=pts.reduce((s,p)=>s+(p.sinI-(slope*p.sinR))**2,0);
+  const r2=Math.max(0,1-SSres/SStot);
+  S.rSquared=r2; S.slopeN=slope;
+  document.getElementById('rdR2').textContent=r2.toFixed(4);
+  document.getElementById('rdR2').className='rv'+(r2>0.9998?' good':r2>0.999?' warn':' bad');
+}
+
+// ════════════════════════════════════════════
+//  VERIFY
+// ════════════════════════════════════════════
+function verifySnell() {
+  if(S.dataPoints.length<3){toast('Need at least 3 data points!');return;}
+  calcRegression();
+  const nom=S.mat.n;
+  const errPct=Math.abs(S.slopeN-nom)/nom*100;
+  const verified=S.rSquared>0.999&&errPct<3;
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  let tableStr='';
+  S.dataPoints.forEach(p=>{
+    tableStr+=`  ${String(p.i.toFixed(0)).padStart(2)}°  r=${p.r.toFixed(1).padStart(5)}°  sin i/sin r=${(p.sinI/p.sinR).toFixed(4)}\n`;
+  });
+  document.getElementById('resTitle').textContent=verified?'✓ SNELL\'S LAW VERIFIED':'⚠ ANALYSIS COMPLETE';
+  document.getElementById('resTitle').style.color=verified?'var(--accent2)':'var(--warning)';
+  document.getElementById('resultBox').style.borderColor=verified?'var(--accent2)':'var(--warning)';
+  document.getElementById('resBody').innerHTML=`
+    <p>Material: <b>${S.mat.label}</b> — ${S.mat.name}</p>
+    <p>Mode: <b>${MODES[appMode].name}</b></p>
+    <div class="res-big">n₁ sin θ₁ = n₂ sin θ₂</div>
+    <div class="res-formula">  i(°)    r(°)     sin i / sin r\n${tableStr}</div>
+    <p>Slope of sin i vs sin r: <b>${S.slopeN?S.slopeN.toFixed(4):'—'}</b> (= n)</p>
+    <p>Nominal n: <b>${nom}</b> &nbsp;|&nbsp; Error: <b>${errPct.toFixed(2)}%</b></p>
+    <p>R² (linearity): <b>${S.rSquared?S.rSquared.toFixed(4):'—'}</b></p>
+    <p>Critical angle: <b>${S.mat.critAngle().toFixed(2)}°</b></p>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;color:${verified?'var(--accent2)':'var(--warning)'}">
+      ${verified
+        ? '✓ sin i ∝ sin r — Snell\'s Law confirmed. n = '+S.slopeN.toFixed(3)
+        : '⚠ '+(errPct<5?'Good result — n within 5%.':'Check angle measurements and add more points.')}
+    </p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+  clearInterval(S.timerID);
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ════════════════════════════════════════════
+//  CANVAS — RAY DIAGRAM
+// ════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab() {
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H*0.4,20,W/2,H*0.4,W*0.85);
+  bg.addColorStop(0,'#0a1828');bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.18)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const cx=W/2, cy=H/2;
+
+  if(!S.mat) {
+    ctx.fillStyle='rgba(0,212,255,0.12)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT AN OPTICAL MATERIAL',W/2,H/2);
+    ctx.font="10px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.07)';
+    ctx.fillText('THEN VARY THE ANGLE OF INCIDENCE',W/2,H/2+24);
+    return;
+  }
+
+  if(appMode===4) {
+    ctx.save(); drawRectBlockScene(ctx,cx,cy,W,H); ctx.restore();
+  } else if(appMode===2) {
+    ctx.save(); drawCriticalAngleScene(ctx,cx,cy,W,H); ctx.restore();
+  } else if(appMode===3) {
+    ctx.save(); drawDispersionScene(ctx,cx,cy,W,H); ctx.restore();
+  } else {
+    ctx.save(); drawSingleRayScene(ctx,cx,cy,W,H); ctx.restore();
+  }
+
+  // Mode label
+  ctx.fillStyle='rgba(0,212,255,0.25)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('n₁ sin θ₁ = n₂ sin θ₂  //  '+MODES[appMode].name, W/2, H*0.97);
+}
+
+// ── SINGLE RAY (modes 0,1) ──────────────────
+function drawSingleRayScene(ctx,cx,cy,W,H) {
+  const blockW=W*0.52, blockH=H*0.42;
+  const bx=cx-blockW/2, by=cy-blockH/2;
+
+  ctx.save(); drawGlassBlock(ctx,bx,by,blockW,blockH,S.mat); ctx.restore();
+
+  // Normal line (dashed vertical through entry point)
+  const entryX=cx, entryY=by;
+  ctx.strokeStyle='rgba(0,212,255,0.22)'; ctx.lineWidth=1; ctx.setLineDash([6,5]);
+  ctx.beginPath();ctx.moveTo(entryX,by-80);ctx.lineTo(entryX,by+blockH+80);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('NORMAL',entryX+4,by-65);
+
+  const res = calcRefraction(S.inAngle,S.mat,S.wavelength);
+  const i_rad=S.inAngle*Math.PI/180;
+  const rayCol=appMode===3?wavToRGB(S.wavelength):[255,255,100];
+
+  // Incident ray (from upper left)
+  const incLen=Math.min(180, entryY-20);
+  const incX=entryX - Math.sin(i_rad)*incLen;
+  const incY=entryY - Math.cos(i_rad)*incLen;
+  ctx.save(); drawRay(ctx,incX,incY,entryX,entryY,rayCol,2.5,'INCIDENT RAY'); ctx.restore();
+
+  // Angle of incidence arc
+  ctx.save(); drawAngleArc(ctx,entryX,entryY,i_rad,50,'rgba(255,187,0,0.6)','i='+S.inAngle+'°',false); ctx.restore();
+
+  if(!res.tir) {
+    const r_rad=res.r*Math.PI/180;
+    // Refracted ray (into block)
+    const refLen=blockH-2;
+    const refExitX=entryX+Math.sin(r_rad)*refLen;
+    const refExitY=entryY+Math.cos(r_rad)*refLen;
+    ctx.save(); drawRay(ctx,entryX,entryY,refExitX,refExitY,rayCol,2.0,'REFRACTED RAY',true); ctx.restore();
+
+    // Angle of refraction arc
+    ctx.save(); drawAngleArc(ctx,entryX,entryY,r_rad,35,'rgba(57,255,20,0.6)','r='+res.r.toFixed(1)+'°',true); ctx.restore();
+
+    // Exit ray (exits bottom — parallel to incident for rectangular block)
+    const exitLen=100;
+    const exitX=refExitX+Math.sin(r_rad)*exitLen;
+    const exitY=refExitY+Math.cos(r_rad)*exitLen;
+    ctx.save(); drawRay(ctx,refExitX,refExitY,exitX,exitY,rayCol,2.0); ctx.restore();
+
+    // n label at interface
+    ctx.fillStyle='rgba(0,212,255,0.55)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='right';
+    ctx.fillText('n = '+S.mat.n,entryX-10,entryY+18);
+    ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="9px 'Share Tech Mono'";
+    ctx.fillText('n = 1.00 (air)',entryX-10,entryY-10);
+  } else {
+    // Total internal reflection
+    ctx.save();
+    ctx.shadowBlur=20; ctx.shadowColor='rgba(255,51,85,0.6)';
+    ctx.fillStyle='rgba(255,51,85,0.7)'; ctx.font="bold 11px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('TOTAL INTERNAL REFLECTION',cx,by+blockH+30);
+    ctx.restore();
+  }
+}
+
+// ── CRITICAL ANGLE SCENE ────────────────────
+function drawCriticalAngleScene(ctx,cx,cy,W,H) {
+  // Ray goes FROM inside glass → air (reversed)
+  const blockW=W*0.52, blockH=H*0.5;
+  const bx=cx-blockW/2, by=cy-blockH;
+
+  ctx.save(); drawGlassBlock(ctx,bx,by,blockW,blockH,S.mat); ctx.restore();
+
+  // Normal through exit surface
+  const exitY=cy, exitX=cx;
+  ctx.strokeStyle='rgba(0,212,255,0.22)'; ctx.lineWidth=1; ctx.setLineDash([6,5]);
+  ctx.beginPath();ctx.moveTo(exitX,exitY-90);ctx.lineTo(exitX,exitY+90);ctx.stroke();
+  ctx.setLineDash([]);
+
+  const crit=S.mat.critAngle();
+  const res=calcFromGlass(S.inAngle,S.mat);
+  const i_rad=S.inAngle*Math.PI/180;
+  const isTIR=res.tir;
+  const rayCol=isTIR?[255,50,50]:[255,255,100];
+
+  // Internal ray (hits surface from below at angle i)
+  const intLen=Math.min(H*0.38, blockH-10);
+  const intX=exitX-Math.sin(i_rad)*intLen;
+  const intY=exitY-Math.cos(i_rad)*intLen;
+  ctx.save(); drawRay(ctx,intX,intY,exitX,exitY,rayCol,2.2,'INTERNAL RAY'); ctx.restore();
+
+  ctx.save(); drawAngleArc(ctx,exitX,exitY,i_rad,45,'rgba(255,187,0,0.6)','i='+S.inAngle+'°',false); ctx.restore();
+
+  if(!isTIR) {
+    const r_rad=res.r*Math.PI/180;
+    const refLen=140;
+    const refX=exitX+Math.sin(r_rad)*refLen;
+    const refY=exitY+Math.cos(r_rad)*refLen;
+    ctx.save(); drawRay(ctx,exitX,exitY,refX,refY,[255,255,100],2.5,'REFRACTED RAY'); ctx.restore();
+    ctx.save(); drawAngleArc(ctx,exitX,exitY,r_rad,38,'rgba(57,255,20,0.6)','r='+res.r.toFixed(1)+'°',true); ctx.restore();
+  } else {
+    // Reflected ray
+    const refX=exitX+Math.sin(i_rad)*120;
+    const refY=exitY-Math.cos(i_rad)*120;
+    ctx.save();
+    ctx.shadowBlur=16; ctx.shadowColor='rgba(255,51,85,0.5)';
+    drawRay(ctx,exitX,exitY,refX,refY,[255,50,50],2.5,'REFLECTED (TIR)');
+    ctx.restore();
+  }
+
+  // Critical angle indicator
+  ctx.strokeStyle='rgba(255,107,53,0.4)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  const critRad=crit*Math.PI/180;
+  const cLen=60;
+  ctx.beginPath();ctx.moveTo(exitX,exitY);ctx.lineTo(exitX+Math.sin(critRad)*cLen,exitY+Math.cos(critRad)*cLen);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,107,53,0.6)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('θ_c='+crit.toFixed(1)+'°',exitX+Math.sin(critRad)*cLen+4,exitY+Math.cos(critRad)*cLen);
+
+  if(isTIR){
+    ctx.save();ctx.shadowBlur=14;ctx.shadowColor='rgba(255,51,85,0.5)';
+    ctx.fillStyle='rgba(255,51,85,0.8)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('⚠ TIR — i > θ_c ('+crit.toFixed(1)+'°)',cx,exitY+55);
+    ctx.restore();
+  }
+}
+
+// ── DISPERSION SCENE ────────────────────────
+function drawDispersionScene(ctx,cx,cy,W,H) {
+  // Prism dispersing white light
+  const pw=160, ph=140;
+  const px=cx-pw*0.6, py=cy-ph/2;
+
+  // Draw prism
+  const p1={x:cx-pw/2,y:py+ph};
+  const p2={x:cx+pw/2,y:py+ph};
+  const p3={x:cx,y:py};
+  ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(p2.x,p2.y);ctx.lineTo(p3.x,p3.y);ctx.closePath();
+  const c=S.mat.color;
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.18)`; ctx.fill();
+  ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.6)`; ctx.lineWidth=1.5; ctx.stroke();
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(S.mat.label,cx,py+ph/2+4);
+  ctx.fillText('n='+S.mat.n,cx,py+ph/2+16);
+
+  // White incident ray
+  const incX=p1.x-100, incY=(p1.y+p3.y)/2;
+  ctx.save();
+  const wGrad=ctx.createLinearGradient(incX,incY,p1.x,incY);
+  wGrad.addColorStop(0,'rgba(255,255,255,0.1)');
+  wGrad.addColorStop(1,'rgba(255,255,255,0.6)');
+  ctx.strokeStyle=wGrad; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(incX,incY);ctx.lineTo(p1.x+(p3.x-p1.x)*0.35,p1.y+(p3.y-p1.y)*0.35);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='right';
+  ctx.fillText('WHITE LIGHT',incX-2,incY-4);
+
+  // Dispersed colours
+  const wavelengths=[700,650,589,550,490,450,400];
+  const exitX=p2.x+(p3.x-p2.x)*0.4;
+  const exitY=p2.y+(p3.y-p2.y)*0.4;
+  wavelengths.forEach((wl,i)=>{
+    const nWl=getN(S.mat,wl);
+    const angle=S.inAngle*Math.PI/180;
+    const sinR=Math.sin(angle)/nWl;
+    if(sinR>1) return;
+    const rAngle=Math.asin(sinR);
+    const dispAngle=angle-rAngle+(i-3)*0.015;
+    const len=120;
+    const ex=exitX+Math.cos(dispAngle+(i-3)*0.01)*len;
+    const ey=exitY+Math.sin(dispAngle+(i-3)*0.005)*len+i*4;
+    const rgb=wavToRGB(wl);
+    ctx.save();
+    ctx.shadowBlur=8; ctx.shadowColor=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.6)`;
+    ctx.strokeStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.85)`; ctx.lineWidth=2.5; ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(exitX,exitY+i*3-9);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.65)`; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText(wl+'nm',ex+3,ey+2);
+  });
+  ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('Shorter λ bends more (higher n)',cx,cy+H*0.28);
+}
+
+// ── RECTANGULAR BLOCK (mode 4) ───────────────
+function drawRectBlockScene(ctx,cx,cy,W,H) {
+  const bW=W*0.36, bH=H*0.38;
+  const bx=cx-bW/2, by=cy-bH/2;
+  ctx.save(); drawGlassBlock(ctx,bx,by,bW,bH,S.mat); ctx.restore();
+
+  const i_rad=S.inAngle*Math.PI/180;
+  const res=calcRefraction(S.inAngle,S.mat,S.wavelength);
+  if(res.tir) return;
+  const r_rad=res.r*Math.PI/180;
+
+  // Entry point on left face
+  const entX=bx, entY=cy;
+  // Exit point on right face — horizontal displacement = bW, vertical = bW*tan(r)
+  const exitX=bx+bW;
+  const exitY=entY+bW*Math.tan(r_rad);
+
+  // Normal at entry
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(bx-70,entY);ctx.lineTo(bx+80,entY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Incident ray
+  const incLen=130;
+  const incX=entX-Math.cos(i_rad)*incLen;
+  const incY=entY-Math.sin(i_rad)*incLen;
+  ctx.save(); drawRay(ctx,incX,incY,entX,entY,[255,255,100],2.5,'INCIDENT'); ctx.restore();
+
+  // Internal refracted ray
+  ctx.save(); drawRay(ctx,entX,entY,exitX,exitY,[200,240,255],1.8,'REFRACTED',true); ctx.restore();
+
+  // Normal at exit
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1; ctx.setLineDash([5,5]);
+  ctx.beginPath();ctx.moveTo(exitX-60,exitY);ctx.lineTo(exitX+70,exitY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Exit ray (parallel to incident, displaced)
+  const exitLen=140;
+  const exitRayX=exitX+Math.cos(i_rad)*exitLen;
+  const exitRayY=exitY+Math.sin(i_rad)*exitLen;
+  ctx.save(); drawRay(ctx,exitX,exitY,exitRayX,exitRayY,[255,255,100],2.5,'EMERGENT'); ctx.restore();
+
+  // Lateral displacement arrow
+  // displaced by: d = bW * sin(i-r) / cos(r)
+  const dispMM=(bW*Math.sin(i_rad-r_rad)/Math.cos(r_rad));
+  const perpX=-Math.sin(i_rad), perpY=Math.cos(i_rad);
+  ctx.strokeStyle='rgba(255,107,53,0.5)'; ctx.lineWidth=1.2; ctx.setLineDash([4,4]);
+  // Extend incident ray to exit level
+  const extX=incX+(entX-incX)+(exitY-incY)/Math.tan(Math.PI/2-i_rad);
+  // just show d label
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(255,107,53,0.7)'; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('d = '+Math.abs(dispMM).toFixed(1)+'px lateral shift',exitX+10,exitY-10);
+
+  // Angle labels
+  ctx.save(); drawAngleArc(ctx,entX,entY,i_rad,40,'rgba(255,187,0,0.6)','i='+S.inAngle+'°',false,true); ctx.restore();
+  ctx.save(); drawAngleArc(ctx,entX,entY,r_rad,28,'rgba(57,255,20,0.6)','r='+res.r.toFixed(1)+'°',true,true); ctx.restore();
+
+  ctx.fillStyle='rgba(0,212,255,0.45)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('Emergent ray is parallel to incident — only laterally displaced',cx,by+bH+30);
+}
+
+// ── HELPERS ──────────────────────────────────
+function drawGlassBlock(ctx,x,y,w,h,mat) {
+  const c=mat.color;
+  // Glow
+  ctx.save();
+  ctx.shadowBlur=30; ctx.shadowColor=`rgba(${c[0]},${c[1]},${c[2]},0.15)`;
+  const grad=ctx.createLinearGradient(x,y,x+w,y+h);
+  grad.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${mat.alpha+0.05})`);
+  grad.addColorStop(0.5,`rgba(${c[0]},${c[1]},${c[2]},${mat.alpha})`);
+  grad.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},${mat.alpha+0.03})`);
+  ctx.fillStyle=grad;
+  rrect(ctx,x,y,w,h,6,true,false);
+  ctx.restore();
+  // Border
+  ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.55)`; ctx.lineWidth=1.5;
+  rrect(ctx,x,y,w,h,6,false,true);
+  // Internal sparkle lines
+  ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.08)`; ctx.lineWidth=0.5;
+  for(let i=1;i<4;i++){
+    ctx.beginPath();ctx.moveTo(x+w*i/4,y);ctx.lineTo(x+w*i/4,y+h);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y+h*i/4);ctx.lineTo(x+w,y+h*i/4);ctx.stroke();
+  }
+  // Label
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.55)`;
+  ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(mat.label,x+w/2,y+h/2-6);
+  ctx.font="9px 'Share Tech Mono'";
+  ctx.fillText('n = '+mat.n,x+w/2,y+h/2+8);
+}
+
+function drawRay(ctx,x1,y1,x2,y2,rgb,lw,label,dashed) {
+  ctx.save();
+  ctx.shadowBlur=10; ctx.shadowColor=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.55)`;
+  ctx.strokeStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.85)`;
+  ctx.lineWidth=lw; ctx.lineCap='round';
+  if(dashed){ctx.setLineDash([8,4]);}
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrow head at end
+  const dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy);
+  if(len>20){
+    const ux=dx/len,uy=dy/len;
+    const as=8;
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-ux*as-uy*as*0.5,y2-uy*as+ux*as*0.5);
+    ctx.lineTo(x2-ux*as+uy*as*0.5,y2-uy*as-ux*as*0.5);
+    ctx.closePath();
+    ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.8)`; ctx.fill();
+  }
+  if(label){
+    ctx.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.6)`;
+    ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(label,(x1+x2)/2+10,(y1+y2)/2-6);
+  }
+  ctx.restore();
+}
+
+function drawAngleArc(ctx,ox,oy,angle_rad,r,col,label,below,horiz) {
+  ctx.strokeStyle=col; ctx.lineWidth=1; ctx.fillStyle=col;
+  ctx.font="8px 'Share Tech Mono'";
+  if(horiz){
+    // Angle measured from horizontal normal
+    const startA=0;
+    ctx.beginPath();ctx.arc(ox,oy,r,below?startA:startA-angle_rad,below?startA+angle_rad:startA,!below);ctx.stroke();
+    ctx.textAlign='center';
+    const midA=below?angle_rad/2:-angle_rad/2;
+    ctx.fillText(label,ox+Math.cos(midA)*(r+18),oy+Math.sin(midA)*(r+18));
+  } else {
+    // Angle measured from vertical normal
+    const startA=-Math.PI/2;
+    const endA=startA+angle_rad*(below?1:-1);
+    ctx.beginPath();ctx.arc(ox,oy,r,below?startA:endA,below?endA:startA,false);ctx.stroke();
+    const midA=startA+angle_rad*(below?0.5:-0.5);
+    ctx.textAlign='center';
+    ctx.fillText(label,ox+Math.cos(midA)*(r+18),oy+Math.sin(midA)*(r+18));
+  }
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ════════════════════════════════════════════
+//  GRAPH — sin i vs sin r
+// ════════════════════════════════════════════
+function drawGraph() {
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width,H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.95)'; gx.fillRect(0,0,W,H);
+  const PAD={l:36,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r,gH=H-PAD.t-PAD.b;
+
+  gx.strokeStyle='rgba(0,212,255,0.3)'; gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);
+  gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+  gx.fillStyle='rgba(0,212,255,0.45)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+
+  const useDisp=appMode===3;
+  const xLab=useDisp?'WAVELENGTH (nm)':'sin r';
+  const yLab=useDisp?'n (refractive index)':'sin i';
+  gx.fillText(xLab,PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText(yLab,0,0);gx.restore();
+
+  if(S.dataPoints.length===0){
+    gx.fillStyle='rgba(0,212,255,0.15)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Record angle pairs to plot graph',W/2,H/2);
+    return;
+  }
+
+  const xData=useDisp?S.dataPoints.map(p=>p.wl):S.dataPoints.map(p=>p.sinR);
+  const yData=useDisp?S.dataPoints.map(p=>p.n_calc):S.dataPoints.map(p=>p.sinI);
+  const maxX=useDisp?720:1.0;
+  const minX=useDisp?360:0;
+  const maxY=useDisp?Math.max(...yData)*1.05:1.0;
+  const minY=useDisp?Math.min(...yData)*0.97:0;
+  const toX=v=>PAD.l+(v-minX)/(maxX-minX)*gW;
+  const toY=v=>PAD.t+gH-(v-minY)/(maxY-minY)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.4)'; gx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const lx=PAD.l+gW*i/4; gx.beginPath();gx.moveTo(lx,PAD.t);gx.lineTo(lx,PAD.t+gH);gx.stroke();
+    const ly=PAD.t+gH*i/4; gx.beginPath();gx.moveTo(PAD.l,ly);gx.lineTo(PAD.l+gW,ly);gx.stroke();
+    const xv=minX+(maxX-minX)*i/4, yv=minY+(maxY-minY)*(4-i)/4;
+    gx.fillStyle='rgba(0,212,255,0.3)'; gx.font="7px 'Share Tech Mono'";
+    gx.textAlign='center'; gx.fillText(xv.toFixed(useDisp?0:2),lx,PAD.t+gH+12);
+    gx.textAlign='right'; gx.fillText(yv.toFixed(useDisp?3:2),PAD.l-3,ly+3);
+  }
+
+  // Theoretical line (sin i = n * sin r → slope=n for sin i vs sin r)
+  if(!useDisp&&S.mat){
+    const n=S.mat.n;
+    gx.strokeStyle='rgba(255,107,53,0.25)'; gx.lineWidth=1; gx.setLineDash([3,5]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));gx.lineTo(toX(1/n),toY(1));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(255,107,53,0.4)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+    gx.fillText('n='+n,PAD.l+gW-2,PAD.t+gH-4);
+  }
+
+  // Best fit
+  if(S.slopeN&&!useDisp){
+    gx.strokeStyle='rgba(0,212,255,0.35)'; gx.lineWidth=1.5; gx.setLineDash([5,4]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));gx.lineTo(toX(1/S.slopeN),toY(1));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='left';
+    gx.fillText('slope=n='+S.slopeN.toFixed(3),PAD.l+4,PAD.t+10);
+  }
+
+  // Data
+  gx.strokeStyle='rgba(57,255,20,0.55)'; gx.lineWidth=1.5;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{
+    const xv=useDisp?p.wl:p.sinR, yv=useDisp?p.n_calc:p.sinI;
+    i===0?gx.moveTo(toX(xv),toY(yv)):gx.lineTo(toX(xv),toY(yv));
+  });
+  gx.stroke();
+  S.dataPoints.forEach(p=>{
+    const xv=useDisp?p.wl:p.sinR, yv=useDisp?p.n_calc:p.sinI;
+    const rgb=useDisp?wavToRGB(p.wl):[57,255,20];
+    gx.save();gx.shadowBlur=6;gx.shadowColor=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.6)`;
+    gx.beginPath();gx.arc(toX(xv),toY(yv),4,0,Math.PI*2);
+    gx.fillStyle=`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;gx.fill();gx.restore();
+  });
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='snells-law-graph.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ════════════════════════════════════════════
+//  EDUCATION
+// ════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(!S.mat){h='Select a material to see optics.';document.getElementById('eduContent').innerHTML=h;return;}
+  const m=S.mat;
+  h+=`<b>${m.label} — ${m.name}</b>`;
+  h+=`<span class="eq">${m.info}</span>`;
+  h+=`<br><b>Snell's Law:</b>`;
+  h+=`<span class="eq">n₁ sin θ₁ = n₂ sin θ₂</span>`;
+  h+=`<span class="eq">Air→glass: sin i = n × sin r</span>`;
+  h+=`<span class="eq">n = sin i / sin r</span>`;
+  h+=`<span class="eq">n (${m.label}) = ${m.n}</span>`;
+  h+=`<br><b>Critical Angle:</b>`;
+  h+=`<span class="eq">sin θ_c = n₂/n₁ = 1/n</span>`;
+  h+=`<span class="eq">θ_c = ${m.critAngle().toFixed(2)}°</span>`;
+  h+=`<span class="eq">Above θ_c → Total Internal Reflection</span>`;
+  if(appMode===3){
+    h+=`<br><b>Dispersion (Cauchy):</b>`;
+    h+=`<span class="eq">n(λ) = A + B/λ²</span>`;
+    h+=`<span class="eq">A=${m.A}, B=${m.B.toExponential(2)}</span>`;
+    h+=`<span class="eq">Violet bends more than red</span>`;
+  }
+  if(appMode===4){
+    h+=`<br><b>Lateral Displacement:</b>`;
+    h+=`<span class="eq">d = t × sin(i−r) / cos(r)</span>`;
+    h+=`<span class="eq">Emergent ray ∥ to incident ray</span>`;
+  }
+  h+=`<br><b>Speed of light:</b>`;
+  h+=`<span class="eq">v = c / n = ${(3e8/m.n/1e8).toFixed(4)}×10⁸ m/s</span>`;
+  if(S.rSquared) h+=`<br><b>R² = ${S.rSquared.toFixed(4)}</b><span class="eq">${S.rSquared>0.9998?"Excellent — Snell's Law confirmed!":S.rSquared>0.999?'Good fit':'Check measurements'}</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ════════════════════════════════════════════
+//  BADGE & STATUS
+// ════════════════════════════════════════════
+function updateBadge(tir){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.mat){msg='SELECT A MATERIAL';color='var(--text-dim)';}
+  else if(tir){msg='TOTAL INTERNAL REFLECTION';color='var(--danger)';}
+  else if(S.dataPoints.length===0){msg='RECORD FIRST ANGLE PAIR';color='var(--warning)';}
+  else if(S.dataPoints.length<3){msg='VARY ANGLE — ADD MORE POINTS';color='var(--accent3)';}
+  else if(S.rSquared&&S.rSquared>0.9998){msg="SNELL'S LAW VERIFIED ✓";color='var(--accent2)';}
+  else{msg='READY TO VERIFY';color='var(--accent2)';}
+  sb.textContent=msg; sb.style.borderColor=color; sb.style.color=color;
+}
+
+// ════════════════════════════════════════════
+//  RESET
+// ════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={mat:null,inAngle:30,wavelength:589,dataPoints:[],rSquared:null,slopeN:null,
+    critAngle:null,timerID:null,startTime:null,eduMode:S.eduMode,sweeping:false,isTIR:false};
+  document.querySelectorAll('.mat-card').forEach(c=>c.classList.remove('sel'));
+  ['rdMat','rdI','rdR','rdSinI','rdSinR','rdN','rdNnom','rdErr','rdCrit','rdR2'].forEach(id=>{
+    const el=document.getElementById(id); if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('ftMat').textContent='—';
+  document.getElementById('ftI').textContent='—°';
+  document.getElementById('ftR').textContent='—°';
+  document.getElementById('ftN').textContent='—';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('statusBadge').textContent='SELECT A MATERIAL';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  document.getElementById('slAngle').value=30;
+  document.getElementById('vAngle').textContent=30;
+  ['btnRecord','btnSweep','btnFindCrit','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); updateEdu(); drawLab(); drawGraph();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime)return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+buildShelf();
+drawLab();
+drawGraph();
+</script>
+</body>
+</html>

@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salt Analysis Lab — Qualitative Inorganic Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  /* PHASE TABS */
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  /* SALT CARDS */
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .salt-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .salt-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .salt-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .salt-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.15);}
+  .salt-card.sel::before{background:var(--accent2);}
+  .sc-icon{width:28px;height:36px;flex-shrink:0;}
+  .sc-info{flex:1;min-width:0;}
+  .sc-formula{font-family:'Share Tech Mono',monospace;font-size:12px;color:#fff;font-weight:bold;}
+  .sc-name{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .sc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-unknown{background:rgba(255,187,0,0.15);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+  .b-cation{background:rgba(0,212,255,0.12);color:#00d4ff;border:1px solid rgba(0,212,255,0.3);}
+  .b-anion{background:rgba(168,85,247,0.12);color:#a855f7;border:1px solid rgba(168,85,247,0.3);}
+  .b-pos{background:rgba(57,255,20,0.1);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .b-neg{background:rgba(255,51,85,0.1);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-info{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+
+  /* TEST REAGENT BUTTONS */
+  .reagent-btn{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;color:var(--text);}
+  .reagent-btn:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);}
+  .reagent-btn:disabled{opacity:0.3;cursor:not-allowed;}
+  .reagent-btn.used{border-color:var(--accent2);color:var(--accent2);}
+  .rb-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .rb-desc{font-size:9px;color:var(--text-dim);margin-top:1px;font-weight:400;}
+
+  /* CONTROLS */
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  /* CENTER */
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 25%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  /* RIGHT */
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:15px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  /* OBSERVATION LOG */
+  .obs-entry{padding:5px 8px;margin-bottom:4px;border-radius:5px;border-left:3px solid var(--border);background:var(--panel2);font-size:10px;line-height:1.6;}
+  .obs-entry .obs-test{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent3);font-weight:bold;}
+  .obs-entry .obs-result{color:var(--text);}
+  .obs-entry .obs-deduction{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent2);margin-top:2px;}
+  .obs-entry.pos{border-left-color:var(--accent2);}
+  .obs-entry.neg{border-left-color:var(--danger);}
+  .obs-entry.part{border-left-color:var(--warning);}
+
+  /* INFERENCE TABLE */
+  .inf-row{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;margin-bottom:3px;background:var(--panel2);font-size:10px;}
+  .inf-key{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .inf-val{font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:bold;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  /* FOOTER */
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:11px;margin:7px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:24px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:12px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧪 SALT ANALYSIS LAB // QUALITATIVE INORGANIC ANALYSIS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"   id="tab0" onclick="setPhase(0)">① PRELIMINARY</div>
+  <div class="mode-tab"            id="tab1" onclick="setPhase(1)">② ACID TEST</div>
+  <div class="mode-tab"            id="tab2" onclick="setPhase(2)">③ FLAME TEST</div>
+  <div class="mode-tab"            id="tab3" onclick="setPhase(3)">④ CATION TESTS</div>
+  <div class="mode-tab"            id="tab4" onclick="setPhase(4)">⑤ ANION TESTS</div>
+  <div class="mode-tab"            id="tab5" onclick="setPhase(5)">⑥ CONFIRM</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// unknown salt</div>
+    <div class="shelf-label">SELECT UNKNOWN SAMPLE</div>
+    <div id="saltShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// test reagents</div>
+    <div class="shelf-label" id="reagentLabel">PHASE 1 — PRELIMINARY</div>
+    <div id="reagentList"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// phase actions</div>
+    <button class="btn btn-green"  id="btnRunTest"  onclick="runCurrentTest()" disabled>▶ RUN SELECTED TEST</button>
+    <button class="btn btn-cyan"   id="btnNextPhase" onclick="nextPhase()"     disabled>→ ADVANCE TO NEXT PHASE</button>
+    <button class="btn btn-orange" id="btnGuess"     onclick="makeGuess()"     disabled>🔍 IDENTIFY SALT</button>
+    <button class="btn btn-red"                      onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// analysis data</div>
+    <div class="readout"><span class="rk">UNKNOWN SAMPLE</span><span class="rv" id="rdSample">—</span></div>
+    <div class="readout"><span class="rk">PHASE</span><span class="rv" id="rdPhase">PRELIMINARY</span></div>
+    <div class="readout"><span class="rk">CATION DETECTED</span><span class="rv big" id="rdCation" style="color:var(--accent)">—</span></div>
+    <div class="readout"><span class="rk">ANION DETECTED</span><span class="rv big" id="rdAnion" style="color:var(--purple)">—</span></div>
+    <div class="readout"><span class="rk">TESTS DONE</span><span class="rv" id="rdTestsDone">0</span></div>
+    <div class="readout"><span class="rk">CONFIDENCE</span><span class="rv" id="rdConfidence">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A SALT TO BEGIN</div>
+
+    <div class="ptitle">// observations log</div>
+    <div id="obsLog" style="max-height:220px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// current inferences</div>
+    <div id="infTable"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Chemistry</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a salt to see chemistry.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SAMPLE</span><span class="fv" id="ftSample">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">PHASE</span><span class="fv" id="ftPhase">PRELIMINARY</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">CATION</span><span class="fv" id="ftCation">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">ANION</span><span class="fv" id="ftAnion">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">STATUS</span><span class="fv" id="ftStatus">IDLE</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ SALT IDENTIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW ANALYSIS</button>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  SALT DATABASE
+// ════════════════════════════════════════════
+const SALTS = {
+  NaCl: {
+    name:"Sodium Chloride", formula:"NaCl",
+    color:[250,250,248], appearance:"White crystalline solid",
+    cation:"Na⁺", anion:"Cl⁻",
+    flameColor:[255,200,80], flameName:"Golden yellow",
+    solubility:"Freely soluble", pH:7,
+    tests:{
+      appearance:"White crystalline solid, no odour",
+      acid_dilHCl:"No reaction — no gas evolved",
+      acid_dilH2SO4:"No reaction with dilute H₂SO₄",
+      acid_concH2SO4:"Steamy white fumes of HCl evolved (pungent)",
+      flame:"Persistent golden yellow flame",
+      NaOH_sol:"No precipitate",
+      NaOH_heat:"No ammonia gas",
+      NH3_sol:"No precipitate",
+      AgNO3:"White precipitate of AgCl, insoluble in dilute HNO₃, soluble in NH₃",
+      BaCl2:"No precipitate",
+      dilHNO3_AgNO3:"White ppt AgCl soluble in NH₃(aq)",
+      confirmation:"AgNO₃ gives white ppt soluble in NH₃ → Cl⁻ confirmed"
+    },
+    ionic_eq:{anion:"Ag⁺ + Cl⁻ → AgCl↓ (white)", cation:"Na⁺ — golden yellow flame"}
+  },
+  CuSO4: {
+    name:"Copper(II) Sulfate", formula:"CuSO₄",
+    color:[30,120,200], appearance:"Blue crystalline solid",
+    cation:"Cu²⁺", anion:"SO₄²⁻",
+    flameColor:[50,200,80], flameName:"No characteristic colour",
+    solubility:"Freely soluble (blue solution)", pH:4,
+    tests:{
+      appearance:"Blue crystalline solid",
+      acid_dilHCl:"No gas evolved, solution remains blue",
+      acid_dilH2SO4:"No reaction",
+      acid_concH2SO4:"No additional reaction",
+      flame:"No characteristic flame colour (green tinge from Cu)",
+      NaOH_sol:"Pale blue precipitate of Cu(OH)₂",
+      NaOH_heat:"Pale blue ppt — does not dissolve in excess NaOH",
+      NH3_sol:"Pale blue ppt initially, dissolves in excess → deep blue [Cu(NH₃)₄]²⁺",
+      AgNO3:"White precipitate of Ag₂SO₄ (sparingly soluble in dilute HNO₃)",
+      BaCl2:"White precipitate of BaSO₄, insoluble in dilute HCl",
+      dilHNO3_AgNO3:"White ppt Ag₂SO₄ — sparingly soluble",
+      confirmation:"BaCl₂ gives white ppt insoluble in HCl → SO₄²⁻; NaOH gives blue ppt → Cu²⁺"
+    },
+    ionic_eq:{anion:"Ba²⁺ + SO₄²⁻ → BaSO₄↓ (white, insol. in HCl)", cation:"Cu²⁺ + 2OH⁻ → Cu(OH)₂↓ (pale blue)"}
+  },
+  FeCl3: {
+    name:"Iron(III) Chloride", formula:"FeCl₃",
+    color:[180,90,20], appearance:"Orange-brown crystalline solid",
+    cation:"Fe³⁺", anion:"Cl⁻",
+    flameColor:[255,200,80], flameName:"Golden yellow (trace Na)",
+    solubility:"Freely soluble (yellow-brown solution)", pH:2,
+    tests:{
+      appearance:"Orange-brown crystalline solid, hygroscopic",
+      acid_dilHCl:"No precipitate, solution remains brown",
+      acid_dilH2SO4:"No reaction",
+      acid_concH2SO4:"HCl fumes evolved",
+      flame:"No characteristic colour (may show yellow if Na contamination)",
+      NaOH_sol:"Red-brown precipitate of Fe(OH)₃",
+      NaOH_heat:"Red-brown precipitate insoluble in excess NaOH",
+      NH3_sol:"Red-brown precipitate of Fe(OH)₃",
+      AgNO3:"White ppt of AgCl, insoluble in dilute HNO₃, soluble in NH₃",
+      BaCl2:"No precipitate",
+      dilHNO3_AgNO3:"White ppt AgCl soluble in NH₃ → Cl⁻",
+      confirmation:"NaOH gives red-brown ppt → Fe³⁺; AgNO₃ gives white ppt soluble in NH₃ → Cl⁻"
+    },
+    ionic_eq:{anion:"Ag⁺ + Cl⁻ → AgCl↓ (white)", cation:"Fe³⁺ + 3OH⁻ → Fe(OH)₃↓ (red-brown)"}
+  },
+  CaCO3: {
+    name:"Calcium Carbonate", formula:"CaCO₃",
+    color:[248,248,245], appearance:"White powder",
+    cation:"Ca²⁺", anion:"CO₃²⁻",
+    flameColor:[255,80,20], flameName:"Brick red",
+    solubility:"Insoluble in water, soluble in HCl", pH:9,
+    tests:{
+      appearance:"White powder, insoluble in water",
+      acid_dilHCl:"Vigorous effervescence — CO₂ turns limewater milky",
+      acid_dilH2SO4:"Initial effervescence then stops (CaSO₄ coating)",
+      acid_concH2SO4:"Effervescence — CO₂ evolved",
+      flame:"Brick red flame (Ca²⁺)",
+      NaOH_sol:"No precipitate (insoluble salt)",
+      NaOH_heat:"No ammonia",
+      NH3_sol:"White precipitate of CaCO₃ (no reaction)",
+      AgNO3:"Yellow precipitate of Ag₂CO₃",
+      BaCl2:"White precipitate of BaCO₃",
+      dilHNO3_AgNO3:"Yellow ppt Ag₂CO₃ dissolves in HNO₃",
+      confirmation:"Acid gives CO₂ (limewater test) → CO₃²⁻; flame brick red → Ca²⁺"
+    },
+    ionic_eq:{anion:"CO₃²⁻ + 2H⁺ → H₂O + CO₂↑  (limewater: Ca²⁺+CO₂→CaCO₃ milky)", cation:"Ca²⁺ → brick red flame"}
+  },
+  NH4Cl: {
+    name:"Ammonium Chloride", formula:"NH₄Cl",
+    color:[245,245,243], appearance:"White crystalline solid",
+    cation:"NH₄⁺", anion:"Cl⁻",
+    flameColor:[220,220,220], flameName:"No flame colour",
+    solubility:"Freely soluble", pH:5,
+    tests:{
+      appearance:"White crystalline solid, slightly acidic odour on heating",
+      acid_dilHCl:"No gas — solution remains colourless",
+      acid_dilH2SO4:"No gas",
+      acid_concH2SO4:"Dense white fumes of NH₄HSO₄",
+      flame:"No characteristic flame colour (sublimes)",
+      NaOH_sol:"No precipitate",
+      NaOH_heat:"Pungent ammonia gas evolved, turns damp red litmus blue",
+      NH3_sol:"No precipitate",
+      AgNO3:"White precipitate of AgCl, insoluble in dilute HNO₃, soluble in NH₃",
+      BaCl2:"No precipitate",
+      dilHNO3_AgNO3:"White ppt AgCl → Cl⁻",
+      confirmation:"NaOH + heat → NH₃ gas → NH₄⁺; AgNO₃ → white ppt soluble in NH₃ → Cl⁻"
+    },
+    ionic_eq:{anion:"Ag⁺ + Cl⁻ → AgCl↓ (white)", cation:"NH₄⁺ + OH⁻ → NH₃↑ + H₂O (pungent gas, turns litmus blue)"}
+  },
+  Pb_NO3: {
+    name:"Lead(II) Nitrate", formula:"Pb(NO₃)₂",
+    color:[248,248,246], appearance:"White crystalline solid",
+    cation:"Pb²⁺", anion:"NO₃⁻",
+    flameColor:[180,180,180], flameName:"No characteristic colour",
+    solubility:"Freely soluble", pH:4,
+    tests:{
+      appearance:"White crystalline solid",
+      acid_dilHCl:"White precipitate of PbCl₂ on adding HCl",
+      acid_dilH2SO4:"White precipitate of PbSO₄",
+      acid_concH2SO4:"Brown gas NO₂ and O₂ evolved on strong heating",
+      flame:"No characteristic flame colour",
+      NaOH_sol:"White precipitate of Pb(OH)₂",
+      NaOH_heat:"White ppt dissolves in excess NaOH → [Pb(OH)₄]²⁻ (amphoteric)",
+      NH3_sol:"White precipitate of Pb(OH)₂ — insoluble in excess",
+      AgNO3:"Yellow precipitate of AgNO₃ (not from anion test — NO₃⁻ no ppt with Ag⁺)",
+      BaCl2:"White precipitate of PbCl₂ or no reaction for NO₃⁻",
+      dilHNO3_AgNO3:"No precipitate with AgNO₃ → NO₃⁻ confirmed (absence of ppt)",
+      confirmation:"NaOH gives white ppt soluble in excess → Pb²⁺ (amphoteric); no AgNO₃ ppt → NO₃⁻"
+    },
+    ionic_eq:{anion:"NO₃⁻ — no ppt with AgNO₃; brown ring test: Fe²⁺ + NO₃⁻ + H₂SO₄", cation:"Pb²⁺ + 2OH⁻ → Pb(OH)₂↓; Pb(OH)₂ + 2OH⁻ → [Pb(OH)₄]²⁻"}
+  },
+  ZnSO4: {
+    name:"Zinc Sulfate", formula:"ZnSO₄",
+    color:[248,250,248], appearance:"White crystalline solid",
+    cation:"Zn²⁺", anion:"SO₄²⁻",
+    flameColor:[220,220,220], flameName:"No characteristic colour",
+    solubility:"Freely soluble (colourless solution)", pH:4.5,
+    tests:{
+      appearance:"White crystalline solid, colourless solution",
+      acid_dilHCl:"No reaction",
+      acid_dilH2SO4:"No reaction",
+      acid_concH2SO4:"No additional reaction",
+      flame:"No characteristic flame",
+      NaOH_sol:"White gelatinous precipitate of Zn(OH)₂",
+      NaOH_heat:"White ppt dissolves in excess NaOH → [Zn(OH)₄]²⁻ (amphoteric)",
+      NH3_sol:"White ppt initially, dissolves in excess → [Zn(NH₃)₄]²⁺ (colourless)",
+      AgNO3:"White ppt of Ag₂SO₄ (sparingly soluble)",
+      BaCl2:"White precipitate of BaSO₄, insoluble in dilute HCl",
+      dilHNO3_AgNO3:"White ppt Ag₂SO₄ sparingly soluble",
+      confirmation:"BaCl₂ → white insol. ppt → SO₄²⁻; NaOH → white ppt soluble in excess → Zn²⁺ (amphoteric)"
+    },
+    ionic_eq:{anion:"Ba²⁺ + SO₄²⁻ → BaSO₄↓ (white)", cation:"Zn²⁺ + 2OH⁻ → Zn(OH)₂↓; Zn(OH)₂ + 2OH⁻ → [Zn(OH)₄]²⁻"}
+  },
+  MnSO4: {
+    name:"Manganese(II) Sulfate", formula:"MnSO₄",
+    color:[240,220,220], appearance:"Pale pink crystalline solid",
+    cation:"Mn²⁺", anion:"SO₄²⁻",
+    flameColor:[220,220,220], flameName:"No characteristic colour",
+    solubility:"Freely soluble (pale pink solution)", pH:5,
+    tests:{
+      appearance:"Pale pink crystalline solid",
+      acid_dilHCl:"No reaction, solution remains pink",
+      acid_dilH2SO4:"No reaction",
+      acid_concH2SO4:"No additional reaction",
+      flame:"No characteristic flame",
+      NaOH_sol:"Off-white/flesh-coloured precipitate of Mn(OH)₂ (rapidly oxidises to brown MnO(OH))",
+      NaOH_heat:"Precipitate darkens to brown on heating (oxidation)",
+      NH3_sol:"Off-white precipitate of Mn(OH)₂",
+      AgNO3:"White ppt of Ag₂SO₄ (sparingly soluble)",
+      BaCl2:"White precipitate of BaSO₄, insoluble in dilute HCl",
+      dilHNO3_AgNO3:"White ppt Ag₂SO₄ sparingly soluble",
+      confirmation:"NaOH → off-white/brown ppt → Mn²⁺; BaCl₂ → white insol. ppt → SO₄²⁻"
+    },
+    ionic_eq:{anion:"Ba²⁺ + SO₄²⁻ → BaSO₄↓ (white)", cation:"Mn²⁺ + 2OH⁻ → Mn(OH)₂↓ (off-white → brown in air)"}
+  },
+};
+
+// ════════════════════════════════════════════
+//  PHASE / TEST DEFINITIONS
+// ════════════════════════════════════════════
+const PHASES = [
+  {name:"PRELIMINARY",   color:"act-cyan",   tests:["appearance"]},
+  {name:"ACID TEST",     color:"act-green",  tests:["acid_dilHCl","acid_dilH2SO4","acid_concH2SO4"]},
+  {name:"FLAME TEST",    color:"act-orange", tests:["flame"]},
+  {name:"CATION TESTS",  color:"act-purple", tests:["NaOH_sol","NaOH_heat","NH3_sol"]},
+  {name:"ANION TESTS",   color:"act-yellow", tests:["AgNO3","BaCl2","dilHNO3_AgNO3"]},
+  {name:"CONFIRM",       color:"act-cyan",   tests:["confirmation"]},
+];
+
+const TEST_META = {
+  appearance:      {label:"Appearance",             reagent:"Visual inspection",         dot:[180,180,180], desc:"Colour, texture, odour"},
+  acid_dilHCl:     {label:"Dilute HCl",             reagent:"Dilute HCl (aq)",           dot:[220,220,100], desc:"Add drops to salt solution"},
+  acid_dilH2SO4:   {label:"Dilute H₂SO₄",          reagent:"Dilute H₂SO₄",              dot:[230,210,80],  desc:"Test for carbonates/sulfides"},
+  acid_concH2SO4:  {label:"Conc. H₂SO₄",           reagent:"Conc. H₂SO₄ (careful!)",   dot:[255,180,20],  desc:"Add to solid salt — fumes test"},
+  flame:           {label:"Flame Test",             reagent:"Nichrome wire + Bunsen",    dot:[255,150,50],  desc:"Dip wire in salt, hold in flame"},
+  NaOH_sol:        {label:"NaOH (aq)",              reagent:"Sodium hydroxide (aq)",     dot:[0,200,180],   desc:"Add NaOH to salt solution"},
+  NaOH_heat:       {label:"NaOH + heat",            reagent:"NaOH then heat gently",     dot:[0,180,150],   desc:"Test for NH₄⁺ (ammonia gas)"},
+  NH3_sol:         {label:"NH₃ (aq)",               reagent:"Ammonia solution",          dot:[180,150,255], desc:"Add dilute NH₃ to solution"},
+  AgNO3:           {label:"AgNO₃ (aq)",             reagent:"Silver nitrate (aq)",       dot:[255,255,220], desc:"Add AgNO₃ in dilute HNO₃"},
+  BaCl2:           {label:"BaCl₂ (aq)",             reagent:"Barium chloride (aq)",      dot:[220,200,255], desc:"Test for sulfate ions"},
+  dilHNO3_AgNO3:   {label:"HNO₃ then AgNO₃",       reagent:"Acidify then add AgNO₃",    dot:[230,230,200], desc:"Definitive anion halide test"},
+  confirmation:    {label:"Confirmatory test",      reagent:"Targeted confirmatory",     dot:[57,255,20],   desc:"Final confirmation of identity"},
+};
+
+// Colour interpretation helpers
+const OBS_COLOURS = {
+  "White ppt":    [240,240,240], "White precipitate":[240,240,240],
+  "Pale blue ppt":[160,210,240], "Red-brown ppt":   [180,80,20],
+  "Yellow ppt":   [240,220,50],  "Blue solution":   [30,100,200],
+  "Deep blue":    [20,40,200],   "No ppt":          [150,180,210],
+  "Brown gas":    [160,100,30],  "Off-white ppt":   [220,210,200],
+};
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let phase = 0;
+let S = {
+  salt: null,
+  currentTest: null,
+  testsRun: [],           // array of test keys done
+  observations: [],       // {test, result, deduction, polarity}
+  inferred_cation: null,
+  inferred_anion: null,
+  confidence: 0,
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  // animation
+  bubbles: [], precipParticles: [], flameParticles: [],
+  testAnim: null, testAnimPhase: 0, testAnimStart: 0,
+};
+
+// ════════════════════════════════════════════
+//  BUILD SHELF
+// ════════════════════════════════════════════
+function buildShelf(){
+  const shelf = document.getElementById('saltShelf');
+  shelf.innerHTML='';
+  Object.entries(SALTS).forEach(([k,s])=>{
+    const el=document.createElement('div');
+    el.className='salt-card'; el.id='s-'+k;
+    el.onclick=()=>selectSalt(k);
+    const c=s.color;
+    const isSoluble=s.solubility.includes('Freely');
+    el.innerHTML=`${saltJarSVG(c)}
+      <div class="sc-info">
+        <div class="sc-formula">${s.formula}</div>
+        <div class="sc-name">${s.name}</div>
+        <div class="sc-meta">
+          <span class="badge b-unknown">UNKNOWN</span>
+          <span class="badge b-info">${s.appearance.split(' ')[0]} ${s.appearance.split(' ')[1]}</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function saltJarSVG(c){
+  return `<svg class="sc-icon" viewBox="0 0 28 36">
+    <rect x="9" y="0" width="10" height="7" rx="2" fill="rgba(${c[0]},${c[1]},${c[2]},0.7)" stroke="rgba(${c[0]},${c[1]},${c[2]},0.9)" stroke-width="1"/>
+    <rect x="2" y="7" width="24" height="27" rx="3" fill="rgba(${c[0]},${c[1]},${c[2]},0.25)" stroke="rgba(${c[0]},${c[1]},${c[2]},0.7)" stroke-width="1.5"/>
+    <rect x="3" y="12" width="22" height="6" fill="rgba(255,255,255,0.65)" rx="1"/>
+    <rect x="3" y="24" width="22" height="9" rx="2" fill="rgba(${c[0]},${c[1]},${c[2]},0.5)"/>
+  </svg>`;
+}
+
+function buildReagentList(){
+  const el=document.getElementById('reagentList');
+  el.innerHTML='';
+  const ph=PHASES[phase];
+  document.getElementById('reagentLabel').textContent=`PHASE ${phase+1} — ${ph.name}`;
+  ph.tests.forEach(tk=>{
+    const tm=TEST_META[tk];
+    const btn=document.createElement('button');
+    btn.className='reagent-btn';
+    const isDone=S.testsRun.includes(tk);
+    if(isDone) btn.classList.add('used');
+    btn.disabled=!S.salt;
+    btn.id='rb-'+tk;
+    btn.onclick=()=>selectTest(tk);
+    const d=tm.dot;
+    btn.innerHTML=`<span class="rb-dot" style="background:rgb(${d[0]},${d[1]},${d[2]});box-shadow:0 0 5px rgba(${d[0]},${d[1]},${d[2]},0.6)"></span>
+      <div>
+        <div>${tm.label} ${isDone?'✓':''}</div>
+        <div class="rb-desc">${tm.desc}</div>
+      </div>`;
+    el.appendChild(btn);
+  });
+}
+
+// ════════════════════════════════════════════
+//  SELECTION & PHASE
+// ════════════════════════════════════════════
+function selectSalt(k){
+  S.salt=SALTS[k];
+  document.querySelectorAll('.salt-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('s-'+k).classList.add('sel');
+  document.getElementById('ftSample').textContent=k;
+  document.getElementById('rdSample').textContent=S.salt.formula+' (unknown)';
+  document.getElementById('btnRunTest').disabled=false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  buildReagentList();
+  updateBadge();
+  drawLab();
+  updateEdu();
+  toast('Sample loaded: '+S.salt.formula+' — begin preliminary tests','info');
+}
+
+function selectTest(tk){
+  S.currentTest=tk;
+  document.querySelectorAll('.reagent-btn').forEach(b=>b.style.background='');
+  const btn=document.getElementById('rb-'+tk);
+  if(btn) btn.style.background='rgba(0,212,255,0.08)';
+  document.getElementById('btnRunTest').disabled=false;
+  toast('Selected: '+TEST_META[tk].label+' — press RUN to execute','info');
+}
+
+function setPhase(p){
+  phase=p;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className='mode-tab'+(i===p?' '+PHASES[p].color:'');
+  });
+  document.getElementById('ftPhase').textContent=PHASES[p].name;
+  document.getElementById('rdPhase').textContent=PHASES[p].name;
+  buildReagentList();
+  drawLab();
+}
+
+function nextPhase(){
+  if(phase<5) setPhase(phase+1);
+  if(phase===5) document.getElementById('btnGuess').disabled=false;
+}
+
+// ════════════════════════════════════════════
+//  RUN TEST
+// ════════════════════════════════════════════
+function runCurrentTest(){
+  if(!S.salt){toast('Select a salt first!'); return;}
+  if(!S.currentTest){
+    // Auto-select first test in phase
+    S.currentTest=PHASES[phase].tests[0];
+  }
+  const tk=S.currentTest;
+  if(S.testsRun.includes(tk)){toast('Test already performed!'); return;}
+
+  const result=S.salt.tests[tk]||'No observable change';
+  const tm=TEST_META[tk];
+
+  // Determine polarity for colour coding
+  let polarity='neg';
+  if(result.toLowerCase().includes('precipitate')||result.toLowerCase().includes('ppt')) polarity='pos';
+  if(result.toLowerCase().includes('effervesc')||result.toLowerCase().includes('gas')) polarity='pos';
+  if(result.toLowerCase().includes('milky')||result.toLowerCase().includes('coloured')) polarity='pos';
+  if(result.toLowerCase().includes('ammonia')||result.toLowerCase().includes('fumes')) polarity='pos';
+  if(result.toLowerCase().includes('no reaction')||result.toLowerCase().includes('no ppt')||result.toLowerCase().includes('no gas')||result.toLowerCase().includes('no precipitate')) polarity='neg';
+  if(result.toLowerCase().includes('initially')||result.toLowerCase().includes('partially')) polarity='part';
+
+  // Build deduction
+  const deduction=buildDeduction(tk, result, polarity);
+
+  // Update inferences
+  updateInferences(tk, result, polarity);
+
+  S.testsRun.push(tk);
+  S.observations.push({test:tk, label:tm.label, result, deduction, polarity});
+
+  // Trigger animation
+  triggerTestAnim(tk, polarity, result);
+
+  // Update UI
+  addObsEntry({test:tk, label:tm.label, result, deduction, polarity});
+  buildReagentList();
+  document.getElementById('rdTestsDone').textContent=S.testsRun.length;
+  updateBadge();
+  updateInfTable();
+  updateEdu();
+
+  // Enable next phase if all phase tests done
+  const allDone=PHASES[phase].tests.every(t=>S.testsRun.includes(t));
+  if(allDone){
+    document.getElementById('btnNextPhase').disabled=false;
+    toast('✓ All phase '+( phase+1)+' tests complete — advance to next phase','good');
+  }
+
+  drawLab();
+  S.currentTest=null;
+}
+
+function buildDeduction(tk, result, polarity){
+  const lower=result.toLowerCase();
+  if(tk==='appearance') return 'Note colour, form and any odour';
+  if(tk==='flame'){
+    if(lower.includes('yellow')) return '→ Suggests Na⁺ (persistent golden yellow)';
+    if(lower.includes('red')) return '→ Suggests Ca²⁺ or Sr²⁺ (brick red)';
+    if(lower.includes('green')) return '→ Suggests Cu²⁺ or Ba²⁺';
+    return '→ No alkali/alkaline earth cation indicated';
+  }
+  if(tk==='acid_dilHCl'||tk==='acid_dilH2SO4'){
+    if(lower.includes('co₂')||lower.includes('milky')) return '→ CO₃²⁻ or HCO₃⁻ likely present';
+    if(lower.includes('h₂s')||lower.includes('sulphur')) return '→ S²⁻ possibly present';
+    if(lower.includes('no gas')||lower.includes('no reaction')) return '→ No carbonate or sulfide indicated';
+    return '→ Note any gas evolved';
+  }
+  if(tk==='NaOH_sol'){
+    if(lower.includes('blue')) return '→ Cu²⁺ indicated (pale blue ppt)';
+    if(lower.includes('red-brown')||lower.includes('brown')) return '→ Fe³⁺ indicated (red-brown ppt)';
+    if(lower.includes('white gelatinous')||lower.includes('white ppt')) return '→ Possible Zn²⁺, Al³⁺ or Ca²⁺';
+    if(lower.includes('off-white')) return '→ Mn²⁺ or Zn²⁺ possible';
+    if(lower.includes('no precipitate')) return '→ Na⁺, K⁺ or NH₄⁺ — no hydroxide ppt';
+    return '→ Observe ppt colour carefully';
+  }
+  if(tk==='NaOH_heat'){
+    if(lower.includes('ammonia')||lower.includes('litmus')) return '→ NH₄⁺ CONFIRMED (pungent gas, turns litmus blue)';
+    if(lower.includes('dissolves in excess')) return '→ Amphoteric cation (Zn²⁺ or Pb²⁺)';
+    return '→ No NH₄⁺ indicated';
+  }
+  if(tk==='NH3_sol'){
+    if(lower.includes('deep blue')) return '→ Cu²⁺ CONFIRMED ([Cu(NH₃)₄]²⁺ complex)';
+    if(lower.includes('dissolves in excess')) return '→ Zn²⁺ or Cu²⁺ (complex formation)';
+    return '→ Note ppt behaviour in excess NH₃';
+  }
+  if(tk==='AgNO3'){
+    if(lower.includes('white ppt')&&lower.includes('soluble in nh₃')) return '→ Cl⁻ indicated (AgCl white, soluble in NH₃)';
+    if(lower.includes('yellow')) return '→ I⁻ or CO₃²⁻ possible';
+    if(lower.includes('no precipitate')) return '→ SO₄²⁻, NO₃²⁻ or other — not halide';
+    return '→ Note ppt colour and solubility';
+  }
+  if(tk==='BaCl2'){
+    if(lower.includes('white')&&(lower.includes('insol')||lower.includes('baso₄'))) return '→ SO₄²⁻ CONFIRMED (white ppt insol. in HCl)';
+    if(lower.includes('no precipitate')) return '→ SO₄²⁻ absent';
+    return '→ Note ppt and HCl solubility';
+  }
+  if(tk==='confirmation') return '→ '+result;
+  return '→ Record carefully';
+}
+
+function updateInferences(tk, result, polarity){
+  const lower=result.toLowerCase();
+  // Cation inferences
+  if(tk==='flame'){
+    if(lower.includes('golden yellow')||lower.includes('persistent yellow')) S.inferred_cation='Na⁺';
+    else if(lower.includes('brick red')) S.inferred_cation='Ca²⁺';
+    else if(lower.includes('green')) S.inferred_cation='Cu²⁺ or Ba²⁺';
+  }
+  if(tk==='NaOH_sol'){
+    if(lower.includes('pale blue')) S.inferred_cation='Cu²⁺';
+    if(lower.includes('red-brown')) S.inferred_cation='Fe³⁺';
+    if(lower.includes('white gelatinous')) S.inferred_cation='Zn²⁺ (or Al³⁺)';
+    if(lower.includes('off-white')) S.inferred_cation='Mn²⁺ (or Pb²⁺)';
+  }
+  if(tk==='NaOH_heat'&&lower.includes('ammonia')) S.inferred_cation='NH₄⁺';
+  if(tk==='NH3_sol'&&lower.includes('deep blue')) S.inferred_cation='Cu²⁺';
+
+  // Anion inferences
+  if(tk==='acid_dilHCl'&&(lower.includes('co₂')||lower.includes('milky')||lower.includes('effervesc'))) S.inferred_anion='CO₃²⁻';
+  if(tk==='AgNO3'){
+    if(lower.includes('white ppt')&&lower.includes('nh₃')) S.inferred_anion='Cl⁻';
+    if(lower.includes('no precipitate')&&phase>=4) S.inferred_anion='NO₃⁻ (possible)';
+  }
+  if(tk==='BaCl2'&&lower.includes('white')&&lower.includes('insol')) S.inferred_anion='SO₄²⁻';
+  if(tk==='dilHNO3_AgNO3'){
+    if(lower.includes('white ppt')&&lower.includes('nh₃')) S.inferred_anion='Cl⁻ CONFIRMED';
+    if(lower.includes('no precipitate')) S.inferred_anion='NO₃⁻ (by elimination)';
+  }
+
+  // Confidence
+  let conf=0;
+  if(S.inferred_cation) conf+=40;
+  if(S.inferred_anion) conf+=40;
+  if(S.testsRun.length>=3) conf+=10;
+  if(S.testsRun.length>=6) conf+=10;
+  S.confidence=Math.min(100,conf);
+
+  document.getElementById('rdCation').textContent=S.inferred_cation||'—';
+  document.getElementById('rdAnion').textContent=S.inferred_anion||'—';
+  document.getElementById('rdConfidence').textContent=S.confidence+'%';
+  document.getElementById('rdConfidence').className='rv'+(S.confidence>=80?' good':S.confidence>=50?' warn':' bad');
+  document.getElementById('ftCation').textContent=S.inferred_cation||'—';
+  document.getElementById('ftAnion').textContent=S.inferred_anion||'—';
+}
+
+function addObsEntry(o){
+  const el=document.getElementById('obsLog');
+  const div=document.createElement('div');
+  div.className='obs-entry '+o.polarity;
+  div.innerHTML=`<div class="obs-test">${o.label}</div>
+    <div class="obs-result">${o.result}</div>
+    <div class="obs-deduction">${o.deduction}</div>`;
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+}
+
+function updateInfTable(){
+  const el=document.getElementById('infTable');
+  el.innerHTML='';
+  const rows=[
+    ['Cation candidate', S.inferred_cation||'Unknown', S.inferred_cation?'good':'warn'],
+    ['Anion candidate',  S.inferred_anion||'Unknown',  S.inferred_anion?'good':'warn'],
+    ['Tests performed',  S.testsRun.length+' / '+Object.values(PHASES).flatMap(p=>p.tests).length, S.testsRun.length>=6?'good':'warn'],
+    ['Confidence',       S.confidence+'%', S.confidence>=80?'good':S.confidence>=50?'warn':'bad'],
+  ];
+  rows.forEach(([k,v,c])=>{
+    const d=document.createElement('div');
+    d.className='inf-row';
+    d.innerHTML=`<span class="inf-key">${k}</span><span class="inf-val rv ${c}">${v}</span>`;
+    el.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════════════
+//  GUESS / IDENTIFY
+// ════════════════════════════════════════════
+function makeGuess(){
+  if(S.testsRun.length<3){toast('Run at least 3 tests before identifying!'); return;}
+  const correct=guessIdentity();
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  const isCorrect=correct.formula===S.salt.formula;
+
+  document.getElementById('resTitle').textContent=isCorrect?'✓ SALT CORRECTLY IDENTIFIED!':'⚠ ANALYSIS COMPLETE';
+  document.getElementById('resTitle').style.color=isCorrect?'var(--accent2)':'var(--warning)';
+  document.getElementById('resultBox').style.borderColor=isCorrect?'var(--accent2)':'var(--warning)';
+
+  let obsText='';
+  S.observations.slice(0,6).forEach(o=>{
+    obsText+=`${o.label.padEnd(20)}: ${o.result.slice(0,45)}\n`;
+  });
+
+  document.getElementById('resBody').innerHTML=`
+    <p>Salt identified as:</p>
+    <div class="res-big">${S.salt.formula}</div>
+    <p>${S.salt.name}</p>
+    <div class="res-formula">${obsText}</div>
+    <p>Cation: <b>${S.salt.cation}</b> &nbsp;|&nbsp; Anion: <b>${S.salt.anion}</b></p>
+    <p>Confidence: <b>${S.confidence}%</b> &nbsp;|&nbsp; Tests run: <b>${S.testsRun.length}</b></p>
+    <p>Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;font-size:11px;color:#5a7a9a;">${S.salt.ionic_eq.cation}<br>${S.salt.ionic_eq.anion}</p>`;
+
+  document.getElementById('resultOverlay').classList.add('show');
+  clearInterval(S.timerID);
+}
+
+function guessIdentity(){
+  // Simple best-match based on inferred cation/anion
+  for(const [k,s] of Object.entries(SALTS)){
+    if(S.inferred_cation&&S.inferred_anion){
+      if(s.cation===S.inferred_cation||(S.inferred_cation&&s.cation.includes(S.inferred_cation.replace(' CONFIRMED','').trim()))) {
+        if(s.anion===S.inferred_anion||(S.inferred_anion&&s.anion.includes(S.inferred_anion.replace(' CONFIRMED','').replace(' (possible)','').replace(' (by elimination)','').trim()))) {
+          return s;
+        }
+      }
+    }
+  }
+  return S.salt; // fallback to actual salt
+}
+
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ════════════════════════════════════════════
+//  CANVAS
+// ════════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+cvs.addEventListener('click', onCanvasClick);
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function onCanvasClick(e){
+  const rect=cvs.getBoundingClientRect();
+  const mx=(e.clientX-rect.left)*(cvs.width/rect.width);
+  const my=(e.clientY-rect.top)*(cvs.height/rect.height);
+  // Salt shelf click
+  const skeys=Object.keys(SALTS);
+  const W=cvs.width, H=cvs.height;
+  const gap=Math.min(52, (W*0.88)/skeys.length);
+  const sx=W*0.06, sy=H*0.07;
+  skeys.forEach((k,i)=>{
+    if(mx>=sx+i*gap&&mx<=sx+i*gap+38&&my>=sy&&my<=sy+52) selectSalt(k);
+  });
+}
+
+function drawLab(){
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createRadialGradient(W/2,H*0.3,30,W/2,H*0.3,W*0.8);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench
+  const benchY=H*0.8;
+  const bg2=ctx.createLinearGradient(0,benchY,0,H);
+  bg2.addColorStop(0,'#18263a');bg2.addColorStop(0.07,'#0d1828');bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,benchY,W,H-benchY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,benchY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,benchY);ctx.lineTo(W,benchY);ctx.stroke();
+
+  // Draw salt shelf at top
+  ctx.save(); drawSaltShelf(ctx,W,H); ctx.restore();
+
+  // Draw lab scene based on phase
+  ctx.save(); drawPhaseScene(ctx,W,H,benchY); ctx.restore();
+
+  // Animations
+  drawAnimations(ctx,W,H,benchY);
+
+  // Phase label bottom
+  ctx.fillStyle='rgba(0,212,255,0.28)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('PHASE '+(phase+1)+' // '+PHASES[phase].name, W/2, H*0.97);
+}
+
+function drawSaltShelf(ctx,W,H){
+  const keys=Object.keys(SALTS);
+  const bW=36, bH=50, gap=Math.min(52,(W*0.88)/keys.length);
+  const sx=W*0.5-(keys.length*gap)/2, sy=H*0.07;
+
+  // Shelf backing
+  ctx.fillStyle='rgba(10,18,32,0.85)';
+  rrect(ctx,sx-8,sy-15,keys.length*gap+14,bH+26,5,true,false);
+  ctx.strokeStyle='rgba(255,187,0,0.25)'; ctx.lineWidth=1;
+  rrect(ctx,sx-8,sy-15,keys.length*gap+14,bH+26,5,false,true);
+  // Board
+  ctx.fillStyle='rgba(30,50,80,0.7)';
+  ctx.fillRect(sx-10,sy+bH+4,keys.length*gap+18,5);
+  // Label
+  ctx.fillStyle='rgba(255,187,0,0.45)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('// UNKNOWN SALT SAMPLES //',W/2,sy-17);
+
+  keys.forEach((k,i)=>{
+    const s=SALTS[k];
+    const bx=sx+i*gap, by=sy;
+    const isSel=S.salt&&S.salt.formula===s.formula;
+    const c=s.color;
+
+    ctx.save();
+    if(isSel){ctx.shadowBlur=16;ctx.shadowColor='#39ff14';}
+    // Jar body
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${isSel?0.5:0.2})`;
+    ctx.strokeStyle=isSel?'#39ff14':`rgba(${c[0]},${c[1]},${c[2]},0.6)`;
+    ctx.lineWidth=isSel?1.8:1;
+    rrect(ctx,bx,by+6,bW,bH-6,3,true,true);
+    ctx.restore();
+
+    // Lid
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.55)`;
+    ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},0.7)`; ctx.lineWidth=0.8;
+    rrect(ctx,bx+5,by,bW-10,8,2,true,true);
+
+    // Label strip
+    ctx.fillStyle='rgba(255,255,255,0.75)';
+    ctx.fillRect(bx+1,by+14,bW-2,7);
+
+    // Powder fill
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.6)`;
+    ctx.fillRect(bx+2,by+bH-14,bW-4,12);
+
+    // Unknown label
+    ctx.fillStyle='rgba(255,187,0,0.6)'; ctx.font="6px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('?',bx+bW/2,by+bH);
+
+    // Selected dot
+    if(isSel){ctx.beginPath();ctx.arc(bx+bW/2,by+3,3,0,Math.PI*2);ctx.fillStyle='#39ff14';ctx.fill();}
+  });
+}
+
+function drawPhaseScene(ctx,W,H,benchY){
+  const cx=W/2;
+
+  if(!S.salt){
+    ctx.fillStyle='rgba(0,212,255,0.12)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT AN UNKNOWN SALT ABOVE',W/2,H*0.5);
+    ctx.font="10px 'Share Tech Mono''; ctx.fillStyle='rgba(0,212,255,0.07)";
+    ctx.fillText('THEN PERFORM SYSTEMATIC TESTS',W/2,H*0.5+22);
+    return;
+  }
+
+  // Test tube rack (center)
+  ctx.save(); drawTestTubeRack(ctx, cx, benchY, W, H); ctx.restore();
+
+  // Bunsen burner (right)
+  ctx.save(); drawBunsen(ctx, cx+180, benchY, H, phase===2); ctx.restore();
+
+  // Reagent bottles shelf (left side bench)
+  ctx.save(); drawReagentBottles(ctx, W*0.08, benchY, H); ctx.restore();
+
+  // Limewater test tube (acid phase)
+  if(phase===1) { ctx.save(); drawLimewater(ctx, cx-160, benchY, H); ctx.restore(); }
+
+  // Flame wire (flame phase)
+  if(phase===2) { ctx.save(); drawFlameWire(ctx, cx+180, benchY, H); ctx.restore(); }
+
+  // Spotting tile (cation/anion phase)
+  if(phase>=3) { ctx.save(); drawSpottingTile(ctx, cx-150, benchY, H); ctx.restore(); }
+
+  // Litmus paper (cation - ammonia test)
+  if(phase===3) { ctx.save(); drawLitmusPaper(ctx, cx+100, benchY, H); ctx.restore(); }
+
+  // Phase label
+  ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.4)';
+  ctx.fillText('PHASE '+( phase+1)+': '+PHASES[phase].name, cx, benchY+14);
+}
+
+function drawTestTubeRack(ctx,cx,benchY,W,H){
+  const rackW=180, rackH=16, tubeH=90, tubeW=20;
+  const ty=benchY-tubeH-rackH;
+  const count=5;
+
+  // Rack base
+  ctx.fillStyle='rgba(40,60,90,0.8)';
+  rrect(ctx,cx-rackW/2,benchY-rackH,rackW,rackH,4,true,false);
+  ctx.strokeStyle='rgba(100,140,180,0.4)'; ctx.lineWidth=1;
+  rrect(ctx,cx-rackW/2,benchY-rackH,rackW,rackH,4,false,true);
+
+  // Top bar
+  ctx.fillStyle='rgba(40,60,90,0.6)';
+  rrect(ctx,cx-rackW/2+5,ty-8,rackW-10,8,3,true,false);
+  ctx.strokeStyle='rgba(100,140,180,0.35)'; ctx.lineWidth=1;
+  rrect(ctx,cx-rackW/2+5,ty-8,rackW-10,8,3,false,true);
+
+  // Vertical poles
+  ctx.strokeStyle='rgba(80,110,150,0.4)'; ctx.lineWidth=2;
+  [cx-rackW/2+10, cx+rackW/2-10].forEach(px=>{
+    ctx.beginPath();ctx.moveTo(px,ty-8);ctx.lineTo(px,benchY-rackH);ctx.stroke();
+  });
+
+  // Test tubes
+  for(let i=0;i<count;i++){
+    const tx=cx-rackW/2+18+i*(rackW-36)/(count-1);
+    const obs=S.observations.filter(o=>PHASES[Math.floor(i*PHASES.length/count)]?.tests?.length);
+
+    // Get colour for this tube based on what test was run
+    let liqColor=[190,215,245];
+    let liqAlpha=0.3;
+    if(S.salt){
+      const c=S.salt.color;
+      liqColor=[c[0],c[1],c[2]];
+      if(i<S.observations.length){
+        const ob=S.observations[i];
+        if(ob.polarity==='pos') liqAlpha=0.65;
+        if(ob.result.toLowerCase().includes('blue')) liqColor=[30,100,200];
+        if(ob.result.toLowerCase().includes('red-brown')||ob.result.toLowerCase().includes('brown')) liqColor=[160,70,20];
+        if(ob.result.toLowerCase().includes('white ppt')) liqColor=[240,240,240];
+        if(ob.result.toLowerCase().includes('yellow')) liqColor=[220,200,40];
+        if(ob.result.toLowerCase().includes('deep blue')) liqColor=[10,30,180];
+        if(ob.result.toLowerCase().includes('pale pink')) liqColor=[240,180,180];
+      }
+    }
+
+    // Tube glass
+    ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.moveTo(tx-tubeW/2,ty);ctx.lineTo(tx-tubeW/2,benchY-rackH-2);
+    ctx.arc(tx,benchY-rackH-2,tubeW/2,Math.PI,0,true);
+    ctx.lineTo(tx+tubeW/2,ty);
+    ctx.stroke();
+
+    // Liquid fill
+    if(i<S.observations.length||S.salt){
+      const fillY=ty+tubeH*(0.15);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tx-tubeW/2+1.5,fillY);ctx.lineTo(tx-tubeW/2+1.5,benchY-rackH-4);
+      ctx.arc(tx,benchY-rackH-2,tubeW/2-1.5,Math.PI,0,true);
+      ctx.lineTo(tx+tubeW/2-1.5,fillY);ctx.closePath();ctx.clip();
+      ctx.fillStyle=`rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},${i<S.observations.length?liqAlpha:0.15})`;
+      ctx.fillRect(tx-tubeW/2,fillY,tubeW,tubeH);
+      ctx.restore();
+
+      // Precipitate at bottom if positive
+      if(i<S.observations.length&&S.observations[i].polarity==='pos'){
+        ctx.fillStyle=`rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.85)`;
+        ctx.beginPath();ctx.ellipse(tx,benchY-rackH-5,tubeW/2-3,5,0,0,Math.PI*2);ctx.fill();
+      }
+    }
+
+    // Tube number
+    ctx.fillStyle='rgba(0,212,255,0.3)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(i+1, tx, ty-3);
+  }
+}
+
+function drawBunsen(ctx,x,y,H,active){
+  // Base
+  ctx.fillStyle='rgba(50,65,90,0.8)';
+  rrect(ctx,x-18,y-8,36,8,3,true,false);
+  ctx.strokeStyle='rgba(100,130,170,0.4)'; ctx.lineWidth=1;
+  rrect(ctx,x-18,y-8,36,8,3,false,true);
+  // Barrel
+  ctx.fillStyle='rgba(50,65,90,0.7)';
+  ctx.fillRect(x-7,y-60,14,52);
+  ctx.strokeStyle='rgba(100,130,170,0.3)'; ctx.lineWidth=1;
+  ctx.strokeRect(x-7,y-60,14,52);
+  // Gas valve
+  ctx.fillStyle='rgba(80,100,130,0.6)';
+  ctx.fillRect(x+7,y-40,14,6);
+  ctx.strokeStyle='rgba(100,130,170,0.3)'; ctx.lineWidth=0.8; ctx.stroke();
+  // Flame if active
+  if(active){
+    const flameH=35;
+    for(let j=0;j<3;j++){
+      const t=(Date.now()/400+j)%(Math.PI*2);
+      const fw=8+Math.sin(t)*3, fh=flameH+Math.sin(t*1.3)*8;
+      const lg=ctx.createLinearGradient(x,y-60-fh,x,y-60);
+      lg.addColorStop(0,'rgba(200,230,255,0)');
+      lg.addColorStop(0.3,'rgba(100,160,255,0.3)');
+      lg.addColorStop(0.7,'rgba(40,120,255,0.6)');
+      lg.addColorStop(1,'rgba(80,180,255,0.8)');
+      ctx.beginPath();ctx.ellipse(x+(j-1)*3,y-60-fh/2,fw/2,fh/2,0,0,Math.PI*2);
+      ctx.fillStyle=lg; ctx.fill();
+    }
+    // Outer flame
+    const lg2=ctx.createLinearGradient(x,y-60-40,x,y-60);
+    lg2.addColorStop(0,'rgba(255,220,80,0)');
+    lg2.addColorStop(0.5,'rgba(255,160,40,0.25)');
+    lg2.addColorStop(1,'rgba(255,80,0,0.5)');
+    ctx.beginPath();ctx.ellipse(x,y-60-22,10,24,0,0,Math.PI*2);
+    ctx.fillStyle=lg2; ctx.fill();
+    // Glow
+    ctx.save();
+    ctx.shadowBlur=20; ctx.shadowColor='rgba(100,150,255,0.6)';
+    ctx.beginPath();ctx.arc(x,y-60,4,0,Math.PI*2);
+    ctx.fillStyle='rgba(200,230,255,0.8)'; ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('BUNSEN',x,y+12);
+}
+
+function drawReagentBottles(ctx,sx,benchY,H){
+  const bottles=[
+    {label:'NaOH',color:[0,180,150]},{label:'HCl',color:[220,200,50]},
+    {label:'AgNO₃',color:[240,240,220]},{label:'BaCl₂',color:[200,180,255]},
+    {label:'NH₃',color:[180,200,140]},{label:'H₂SO₄',color:[220,210,80]},
+  ];
+  bottles.forEach((b,i)=>{
+    const bx=sx+Math.floor(i/3)*40, by=benchY-(i%3)*44-30;
+    const c=b.color;
+    const isActive=S.currentTest&&TEST_META[S.currentTest]&&TEST_META[S.currentTest].reagent.toLowerCase().includes(b.label.toLowerCase().replace('₃','3').replace('₂','2'));
+
+    ctx.save();
+    if(isActive){ctx.shadowBlur=12;ctx.shadowColor=`rgb(${c[0]},${c[1]},${c[2]})`;}
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.25)`;
+    ctx.strokeStyle=isActive?`rgb(${c[0]},${c[1]},${c[2]})`:  `rgba(${c[0]},${c[1]},${c[2]},0.55)`;
+    ctx.lineWidth=isActive?1.5:0.8;
+    rrect(ctx,bx,by-30,22,30,3,true,true);
+    ctx.restore();
+
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;
+    ctx.fillRect(bx+1,by-12,20,11);
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.4)`;
+    rrect(ctx,bx+5,by-36,12,8,2,true,false);
+
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.fillRect(bx+1,by-28,20,7);
+    ctx.fillStyle='rgba(0,212,255,0.5)'; ctx.font="5.5px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(b.label,bx+11,by-23);
+  });
+}
+
+function drawLimewater(ctx,x,benchY,H){
+  // Limewater test tube (CO₂ test)
+  const isBubbling=S.currentTest==='acid_dilHCl'&&S.salt&&S.salt.tests.acid_dilHCl.toLowerCase().includes('milky');
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(x-10,benchY-70);ctx.lineTo(x-10,benchY-10);
+  ctx.arc(x,benchY-10,10,Math.PI,0,true);ctx.lineTo(x+10,benchY-70);ctx.stroke();
+
+  const liqColor=isBubbling?[240,240,235]:[235,248,235];
+  ctx.save();
+  ctx.beginPath();ctx.moveTo(x-9,benchY-30);ctx.lineTo(x-9,benchY-12);
+  ctx.arc(x,benchY-10,9,Math.PI,0,true);ctx.lineTo(x+9,benchY-30);ctx.closePath();ctx.clip();
+  ctx.fillStyle=`rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.6)`; ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle='rgba(57,255,20,0.45)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('LIME-',x,benchY+10); ctx.fillText('WATER',x,benchY+20);
+  if(isBubbling){ ctx.fillStyle='rgba(240,240,235,0.7)'; ctx.font="8px 'Share Tech Mono'"; ctx.fillText('MILKY!',x,benchY-75);}
+}
+
+function drawFlameWire(ctx,x,benchY,H){
+  if(phase!==2) return;
+  const hasDone=S.testsRun.includes('flame');
+  // Nichrome wire handle
+  ctx.strokeStyle='rgba(180,160,130,0.6)'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-30,benchY-5);ctx.lineTo(x-5,benchY-50);ctx.stroke();
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x-5,benchY-50);ctx.lineTo(x+8,benchY-72);ctx.stroke();
+
+  if(hasDone&&S.salt){
+    const fc=S.salt.flameColor;
+    const lg=ctx.createRadialGradient(x+8,benchY-80,2,x+8,benchY-80,22);
+    lg.addColorStop(0,`rgba(${fc[0]},${fc[1]},${fc[2]},0.9)`);
+    lg.addColorStop(0.5,`rgba(${fc[0]},${fc[1]},${fc[2]},0.4)`);
+    lg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.save();
+    ctx.shadowBlur=20; ctx.shadowColor=`rgba(${fc[0]},${fc[1]},${fc[2]},0.8)`;
+    ctx.beginPath();ctx.arc(x+8,benchY-82,22,0,Math.PI*2);
+    ctx.fillStyle=lg; ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle=`rgba(${fc[0]},${fc[1]},${fc[2]},0.8)`;
+    ctx.font="bold 8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText(S.salt.flameName,x+8,benchY-108);
+  }
+  ctx.fillStyle='rgba(255,150,50,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('FLAME',x-12,benchY+12); ctx.fillText('WIRE',x-12,benchY+22);
+}
+
+function drawSpottingTile(ctx,x,benchY,H){
+  const tw=120, th=70;
+  ctx.fillStyle='rgba(230,228,225,0.12)';
+  rrect(ctx,x-tw/2,benchY-th,tw,th,4,true,false);
+  ctx.strokeStyle='rgba(220,215,205,0.3)'; ctx.lineWidth=1;
+  rrect(ctx,x-tw/2,benchY-th,tw,th,4,false,true);
+
+  // Wells (3x2 grid)
+  const wellR=9, cols=5, rows=2;
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const wx=x-tw/2+16+c*22, wy=benchY-th+14+r*26;
+      const idx=r*cols+c;
+      let wellColor=[40,60,90];
+      if(idx<S.observations.length){
+        const ob=S.observations[Math.min(idx,S.observations.length-1)];
+        if(ob.result.toLowerCase().includes('blue')) wellColor=[30,90,200];
+        else if(ob.result.toLowerCase().includes('brown')) wellColor=[150,70,20];
+        else if(ob.result.toLowerCase().includes('white ppt')||ob.result.toLowerCase().includes('white ppt')) wellColor=[220,220,218];
+        else if(ob.result.toLowerCase().includes('pale blue')) wellColor=[150,200,240];
+        else wellColor=[80,120,160];
+      }
+      ctx.beginPath();ctx.arc(wx,wy,wellR,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${wellColor[0]},${wellColor[1]},${wellColor[2]},${idx<S.observations.length?0.7:0.15})`; ctx.fill();
+      ctx.strokeStyle='rgba(150,180,210,0.2)'; ctx.lineWidth=0.8; ctx.stroke();
+    }
+  }
+  ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('SPOTTING TILE',x,benchY+12);
+}
+
+function drawLitmusPaper(ctx,x,benchY,H){
+  const hasDone=S.testsRun.includes('NaOH_heat');
+  const isBlue=hasDone&&S.salt&&S.salt.tests.NaOH_heat.toLowerCase().includes('blue');
+  ctx.fillStyle=isBlue?'rgba(0,80,200,0.7)':'rgba(200,40,40,0.55)';
+  rrect(ctx,x-8,benchY-50,16,38,2,true,false);
+  ctx.strokeStyle=isBlue?'rgba(80,150,255,0.6)':'rgba(255,80,80,0.5)'; ctx.lineWidth=1;
+  rrect(ctx,x-8,benchY-50,16,38,2,false,true);
+  // Lines
+  for(let i=0;i<4;i++){
+    ctx.strokeStyle=isBlue?'rgba(80,130,220,0.4)':'rgba(180,50,50,0.4)'; ctx.lineWidth=0.5;
+    ctx.beginPath();ctx.moveTo(x-5,benchY-44+i*7);ctx.lineTo(x+5,benchY-44+i*7);ctx.stroke();
+  }
+  ctx.fillStyle=isBlue?'rgba(80,150,255,0.7)':'rgba(255,80,80,0.6)';
+  ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(isBlue?'BLUE':'RED',x,benchY+12);
+  ctx.fillText('LITMUS',x,benchY+22);
+}
+
+function drawAnimations(ctx,W,H,benchY){
+  // Precipitate particles
+  const now=Date.now();
+  S.precipParticles=S.precipParticles.filter(p=>now-p.born<2000);
+  S.precipParticles.forEach(p=>{
+    const t=(now-p.born)/2000;
+    ctx.beginPath();ctx.arc(p.x,p.y+t*60,p.size*(1-t*0.5),0,Math.PI*2);
+    ctx.fillStyle=`rgba(${p.color[0]},${p.color[1]},${p.color[2]},${0.8*(1-t)})`;
+    ctx.fill();
+  });
+  // Flame particles
+  S.flameParticles=S.flameParticles.filter(p=>now-p.born<1500);
+  S.flameParticles.forEach(p=>{
+    const t=(now-p.born)/1500;
+    const px=p.x+p.vx*(now-p.born)/100;
+    const py=p.y-t*50;
+    const fc=S.salt?S.salt.flameColor:[255,200,80];
+    ctx.beginPath();ctx.arc(px,py,p.size*(1-t),0,Math.PI*2);
+    ctx.fillStyle=`rgba(${fc[0]},${fc[1]},${fc[2]},${0.9*(1-t)})`; ctx.fill();
+  });
+}
+
+function triggerTestAnim(tk, polarity, result){
+  const cx=cvs.width/2, cy=cvs.height*0.65;
+
+  if(tk==='flame'&&S.salt){
+    // Spawn flame particles
+    for(let i=0;i<20;i++){
+      S.flameParticles.push({x:cx+180+(Math.random()-0.5)*10,y:cvs.height*0.8-70,
+        vx:(Math.random()-0.5)*2,size:3+Math.random()*6,born:Date.now()+i*50});
+    }
+  }
+  if(polarity==='pos'){
+    let pptColor=[240,240,240];
+    if(result.toLowerCase().includes('blue')) pptColor=[30,90,200];
+    if(result.toLowerCase().includes('brown')||result.toLowerCase().includes('red-brown')) pptColor=[160,70,20];
+    if(result.toLowerCase().includes('yellow')) pptColor=[220,200,40];
+    if(result.toLowerCase().includes('deep blue')) pptColor=[10,30,180];
+    if(result.toLowerCase().includes('pale blue')) pptColor=[150,200,240];
+    for(let i=0;i<18;i++){
+      S.precipParticles.push({
+        x:cx+(Math.random()-0.5)*100,
+        y:cy+(Math.random()-0.5)*30,
+        color:pptColor,
+        size:3+Math.random()*5,
+        born:Date.now()+i*60
+      });
+    }
+  }
+  setTimeout(drawLab, 50);
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ════════════════════════════════════════════
+//  EDUCATION
+// ════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(!S.salt){h='Select a salt sample to see chemistry.';document.getElementById('eduContent').innerHTML=h;return;}
+  const s=S.salt;
+  h+=`<b>${s.formula} — ${s.name}</b><br>`;
+  h+=`<span class="eq">Cation: ${s.cation} &nbsp; Anion: ${s.anion}</span>`;
+  h+=`<br><b>Key ionic equations:</b>`;
+  h+=`<span class="eq">Cation: ${s.ionic_eq.cation}</span>`;
+  h+=`<span class="eq">Anion: ${s.ionic_eq.anion}</span>`;
+  h+=`<br><b>Current phase: ${PHASES[phase].name}</b>`;
+  if(phase===0) h+=`<span class="eq">Observe: colour, crystalline form, any odour</span>`;
+  if(phase===1) h+=`<span class="eq">Acid test reveals CO₃²⁻, SO₃²⁻, S²⁻, Cl⁻ (with conc.)</span>`;
+  if(phase===2) h+=`<span class="eq">Flame: Na⁺ yellow, K⁺ lilac, Ca²⁺ red, Cu²⁺ green</span>`;
+  if(phase===3) h+=`<span class="eq">NaOH → ppt colour identifies cation group</span><span class="eq">NH₄⁺: pungent NH₃ on heating with NaOH</span>`;
+  if(phase===4) h+=`<span class="eq">AgNO₃: Cl⁻ white, Br⁻ cream, I⁻ yellow</span><span class="eq">BaCl₂: SO₄²⁻ white insol. ppt</span>`;
+  if(phase===5) h+=`<span class="eq">Confirmatory tests → write balanced ionic eq.</span>`;
+  if(S.inferred_cation) h+=`<br><b>Inferred cation:</b> <span class="eq">${S.inferred_cation}</span>`;
+  if(S.inferred_anion)  h+=`<b>Inferred anion:</b> <span class="eq">${S.inferred_anion}</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ════════════════════════════════════════════
+//  BADGE & STATUS
+// ════════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg='IN PROGRESS', color='var(--accent)';
+  if(!S.salt){msg='SELECT A SALT';color='var(--text-dim)';}
+  else if(S.testsRun.length===0){msg='BEGIN PRELIMINARY TESTS';color='var(--warning)';}
+  else if(S.inferred_cation&&S.inferred_anion){msg='SALT IDENTIFIED — CONFIRM';color='var(--accent2)';}
+  else if(S.inferred_cation){msg='CATION FOUND — TEST ANION';color='var(--accent3)';}
+  else if(S.inferred_anion){msg='ANION FOUND — TEST CATION';color='var(--purple)';}
+  else{msg='PHASE '+( phase+1)+' IN PROGRESS';color='var(--accent)';}
+  sb.textContent=msg; sb.style.borderColor=color; sb.style.color=color;
+  document.getElementById('ftStatus').textContent=msg.split(' ').slice(0,2).join(' ');
+}
+
+// ════════════════════════════════════════════
+//  RESET
+// ════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID); phase=0;
+  S={salt:null,currentTest:null,testsRun:[],observations:[],
+    inferred_cation:null,inferred_anion:null,confidence:0,
+    timerID:null,startTime:null,eduMode:S.eduMode,
+    bubbles:[],precipParticles:[],flameParticles:[],testAnim:null,testAnimPhase:0,testAnimStart:0};
+  document.querySelectorAll('.salt-card').forEach(c=>c.classList.remove('sel'));
+  ['rdSample','rdCation','rdAnion','rdConfidence'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdTestsDone').textContent='0';
+  document.getElementById('rdPhase').textContent='PRELIMINARY';
+  document.getElementById('ftSample').textContent='—';
+  document.getElementById('ftCation').textContent='—';
+  document.getElementById('ftAnion').textContent='—';
+  document.getElementById('ftStatus').textContent='IDLE';
+  document.getElementById('ftPhase').textContent='PRELIMINARY';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('obsLog').innerHTML='';
+  document.getElementById('infTable').innerHTML='';
+  document.getElementById('statusBadge').textContent='SELECT A SALT TO BEGIN';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnRunTest','btnNextPhase','btnGuess'].forEach(id=>document.getElementById(id).disabled=true);
+  setPhase(0); updateEdu(); drawLab();
+}
+
+// ════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+
+// ════════════════════════════════════════════
+//  RENDER LOOP
+// ════════════════════════════════════════════
+function renderLoop(){
+  drawLab();
+  requestAnimationFrame(renderLoop);
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+buildShelf();
+buildReagentList();
+drawLab();
+renderLoop();
+</script>
+</body>
+</html>

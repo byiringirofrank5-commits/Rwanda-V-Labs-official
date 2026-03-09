@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enzyme Experiments Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+    --enzyme:#e879f9;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#130a1e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--enzyme);text-shadow:0 0 20px rgba(232,121,249,0.4);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--enzyme);box-shadow:0 0 8px var(--enzyme);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--enzyme);background:rgba(232,121,249,0.03);}
+  .mode-tab.act-pink{color:var(--enzyme);border-bottom-color:var(--enzyme);background:rgba(232,121,249,0.06);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--enzyme);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .var-card{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .var-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .var-card:hover{border-color:var(--enzyme);}
+  .var-card.sel{border-color:var(--enzyme);box-shadow:0 0 10px rgba(232,121,249,0.15);}
+  .var-card.sel::before{background:var(--enzyme);}
+  .vc-icon{width:34px;height:28px;flex-shrink:0;}
+  .vc-info{flex:1;}
+  .vc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;}
+  .vc-sub{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-p{background:rgba(232,121,249,0.08);color:#e879f9;border:1px solid rgba(232,121,249,0.2);}
+  .b-g{background:rgba(57,255,20,0.08);color:#39ff14;border:1px solid rgba(57,255,20,0.2);}
+  .b-r{background:rgba(255,51,85,0.08);color:#ff3355;border:1px solid rgba(255,51,85,0.2);}
+  .ctrl-group{margin-bottom:11px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--enzyme);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--enzyme),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--enzyme);box-shadow:0 0 7px var(--enzyme);cursor:pointer;}
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-pink{border-color:var(--enzyme);color:var(--enzyme);}
+  .btn-pink:hover{background:rgba(232,121,249,0.1);box-shadow:0 0 14px rgba(232,121,249,0.2);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+  .lab-vp{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#0e0814 0%,#060a0d 70%);}
+  #labCanvas{display:block;width:100%;height:100%;}
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--enzyme);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.opt{color:var(--accent2)!important;}
+  .rv.low{color:var(--warning)!important;}
+  .rv.dead{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.opt{color:var(--accent2);}
+  .data-cell.low{color:var(--warning);}
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:140px;display:block;}
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--enzyme);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--enzyme);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--enzyme);font-weight:bold;}
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--enzyme);color:var(--enzyme);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(8,4,14,0.98);border:2px solid var(--enzyme);border-radius:12px;padding:28px 36px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--enzyme);margin-bottom:12px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:4px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--enzyme);font-size:10px;margin:7px 0;background:rgba(232,121,249,0.04);border:1px solid rgba(232,121,249,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:20px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--enzyme);margin:8px 0;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 ENZYME EXPERIMENTS LAB // BIOLOGICAL CATALYSTS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+<div class="mode-tabs">
+  <div class="mode-tab act-pink" id="tab0" onclick="setMode(0)">🌡 TEMPERATURE</div>
+  <div class="mode-tab"          id="tab1" onclick="setMode(1)">⚗ pH EFFECT</div>
+  <div class="mode-tab"          id="tab2" onclick="setMode(2)">🧫 SUBSTRATE CONC.</div>
+  <div class="mode-tab"          id="tab3" onclick="setMode(3)">💉 ENZYME CONC.</div>
+  <div class="mode-tab"          id="tab4" onclick="setMode(4)">🚫 INHIBITORS</div>
+</div>
+<div class="main">
+  <!-- LEFT -->
+  <div class="panel">
+    <div class="ptitle">// enzyme system</div>
+    <div class="shelf-label">SELECT ENZYME</div>
+    <div id="enzymeShelf"></div>
+    <div class="ptitle" style="margin-top:10px;">// variable</div>
+    <div id="varShelf"></div>
+    <div class="ptitle" style="margin-top:8px;">// fixed conditions</div>
+    <div class="ctrl-group" id="fixTempGroup">
+      <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vFT">37</span></div>
+      <input type="range" id="slFT" min="5" max="75" step="1" value="37"
+        oninput="S.fixTemp=+this.value;document.getElementById('vFT').textContent=S.fixTemp;compute();">
+    </div>
+    <div class="ctrl-group" id="fixPHGroup">
+      <div class="ctrl-label">pH <span class="ctrl-val" id="vFP">7.0</span></div>
+      <input type="range" id="slFP" min="1" max="14" step="0.1" value="7"
+        oninput="S.fixPH=+this.value;document.getElementById('vFP').textContent=S.fixPH.toFixed(1);compute();">
+    </div>
+    <div class="ctrl-group" id="fixSubGroup">
+      <div class="ctrl-label">SUBSTRATE CONC. (mM) <span class="ctrl-val" id="vFS">10</span></div>
+      <input type="range" id="slFS" min="1" max="100" step="1" value="10"
+        oninput="S.fixSub=+this.value;document.getElementById('vFS').textContent=S.fixSub;compute();">
+    </div>
+    <div class="ptitle" style="margin-top:4px;">// actions</div>
+    <button class="btn btn-pink"   id="btnRecord" onclick="recordPoint()" disabled>📊 RECORD RATE</button>
+    <button class="btn btn-cyan"   id="btnSweep"  onclick="autoSweep()"   disabled>⚡ AUTO SWEEP</button>
+    <button class="btn btn-green"  id="btnVerify" onclick="verifyEnzyme()" disabled>✓ ANALYSE RESULTS</button>
+    <button class="btn btn-red"                   onclick="resetAll()">↺ RESET</button>
+  </div>
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+  <!-- RIGHT -->
+  <div class="panel">
+    <div class="ptitle">// live readings</div>
+    <div class="readout"><span class="rk">ENZYME</span><span class="rv" id="rdEnz">—</span></div>
+    <div class="readout"><span class="rk">VARIABLE</span><span class="rv big" id="rdVar" style="color:var(--enzyme)">—</span></div>
+    <div class="readout"><span class="rk">REACTION RATE</span><span class="rv big" id="rdRate">—</span></div>
+    <div class="readout"><span class="rk">% MAX ACTIVITY</span><span class="rv big" id="rdPct">—</span></div>
+    <div class="readout"><span class="rk">OPTIMUM VALUE</span><span class="rv" id="rdOpt">—</span></div>
+    <div class="readout"><span class="rk">ENZYME STATE</span><span class="rv" id="rdState">—</span></div>
+    <div class="readout"><span class="rk">TIME TO CLEAR (s)</span><span class="rv" id="rdTTC">—</span></div>
+    <div class="readout"><span class="rk">INHIBITOR EFFECT</span><span class="rv" id="rdInhib">—</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT AN ENZYME</div>
+    <div class="ptitle">// rate graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="140"></canvas></div>
+    <button class="btn btn-pink" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd" id="col0">Variable</div>
+      <div class="data-cell hd">Rate</div>
+      <div class="data-cell hd">% Max</div>
+      <div class="data-cell hd">State</div>
+    </div>
+    <div id="dataTable" style="max-height:80px;overflow-y:auto;"></div>
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Biology</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent"></div></div>
+  </div>
+</div>
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">ENZYME</span><span class="fv" id="ftEnz">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">TEMPERATURE</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">RATE</span><span class="fv" id="ftRate">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">STATE</span><span class="fv" id="ftState">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">OPT.</span><span class="fv" id="ftOpt">—</span></div>
+</div>
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ ENZYME ANALYSIS</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-pink" style="margin-top:14px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+<script>
+// ═══════════════════════════
+//  ENZYME DATABASE
+// ═══════════════════════════
+const ENZYMES = [
+  { id:'catalase', name:'Catalase', substrate:'H₂O₂', product:'O₂+H₂O',
+    optTemp:37, optPH:7.0, Km:10, denatureT:55, col:[232,121,249],
+    source:'Liver / potato', reaction:'2H₂O₂ → 2H₂O + O₂',
+    desc:'Decomposes hydrogen peroxide. Tested by oxygen bubble production.' },
+  { id:'amylase', name:'Amylase', substrate:'Starch', product:'Maltose',
+    optTemp:37, optPH:7.0, Km:12, denatureT:65, col:[0,212,255],
+    source:'Saliva / pancreas', reaction:'Starch + H₂O → Maltose',
+    desc:'Breaks down starch. Tested by iodine — blue/black = starch present.' },
+  { id:'pepsin', name:'Pepsin', substrate:'Protein', product:'Peptides',
+    optTemp:37, optPH:2.0, Km:8, denatureT:58, col:[255,107,53],
+    source:'Stomach', reaction:'Protein → Peptides + Amino acids',
+    desc:'Stomach protease. Optimum pH 2 (gastric acid environment).' },
+  { id:'lipase', name:'Lipase', substrate:'Lipid', product:'FA+Glycerol',
+    optTemp:37, optPH:7.5, Km:15, denatureT:60, col:[57,255,20],
+    source:'Pancreas', reaction:'Lipid + H₂O → Fatty acids + Glycerol',
+    desc:'Breaks down fats. pH drop as fatty acids released.' },
+];
+
+const MODES = [
+  { name:'TEMPERATURE',    color:'act-pink',   xLabel:'Temperature (°C)', unit:'°C' },
+  { name:'pH EFFECT',      color:'act-cyan',   xLabel:'pH', unit:'pH' },
+  { name:'SUBSTRATE CONC.',color:'act-orange', xLabel:'[Substrate] (mM)', unit:'mM' },
+  { name:'ENZYME CONC.',   color:'act-green',  xLabel:'[Enzyme] (%)', unit:'%' },
+  { name:'INHIBITORS',     color:'act-yellow', xLabel:'Inhibitor type', unit:'' },
+];
+
+const VAR_SETS = [
+  [5,10,15,20,25,30,35,37,40,45,50,55,60,65,70],
+  [1,2,3,4,5,6,7,7.5,8,9,10,11,12,13,14],
+  [1,2,5,10,20,40,60,80,100,150,200],
+  [5,10,20,30,40,50,60,70,80,90,100],
+  [0,1,2,3,4],  // 0=none,1=competitive,2=non-comp,3=mixed,4=irreversible
+];
+
+const INHIBITOR_NAMES=['No Inhibitor','Competitive','Non-Competitive','Mixed','Irreversible'];
+
+// ═══════════════════════════
+//  RATE MODEL
+// ═══════════════════════════
+function noise(s){const u=1-Math.random(),v=Math.random();return s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+function calcRate(mode,varVal,enzIdx){
+  const e=ENZYMES[enzIdx];
+  let rate=100,state='ACTIVE';
+
+  const T=mode===0?varVal:S.fixTemp;
+  const pH=mode===1?varVal:S.fixPH;
+  const sub=mode===2?varVal:S.fixSub;
+  const enzConc=mode===3?varVal:50;
+  const inhibType=mode===4?varVal:0;
+
+  // Temperature factor
+  const dT=Math.abs(T-e.optTemp);
+  let tFactor;
+  if(T>e.denatureT){ tFactor=Math.max(0,1-(T-e.denatureT)*0.12); state='DENATURED'; }
+  else if(T>e.denatureT-5){ tFactor=Math.max(0.1,1-(T-(e.denatureT-5))*0.06); state='DENATURING'; }
+  else{ tFactor=Math.exp(-0.003*dT*dT); }
+  if(T<10&&state==='ACTIVE') state='INHIBITED (COLD)';
+
+  // pH factor — Gaussian around optimum
+  const pHWidth=mode===1&&enzIdx===2?1.2:1.8;
+  const pHFactor=Math.exp(-Math.pow(pH-e.optPH,2)/(2*pHWidth*pHWidth));
+  if(pHFactor<0.1&&state==='ACTIVE') state='DENATURED (pH)';
+
+  // Michaelis-Menten substrate saturation
+  const subFactor=sub/(sub+e.Km);
+
+  // Enzyme concentration (linear up to 100)
+  const enzFactor=Math.min(1,enzConc/60);
+
+  // Inhibitor
+  let inhibFactor=1,inhibLabel='None';
+  if(inhibType===1){ inhibFactor=e.Km/(e.Km+sub)*0.6+0.4; inhibLabel='Competitive (reversible, +[S] overcomes)'; }
+  else if(inhibType===2){ inhibFactor=0.45; inhibLabel='Non-Competitive (Vmax reduced, [S] no help)'; }
+  else if(inhibType===3){ inhibFactor=0.55; inhibLabel='Mixed (both Km & Vmax affected)'; }
+  else if(inhibType===4){ inhibFactor=0.1; state='IRREVERSIBLY INHIBITED'; inhibLabel='Irreversible (permanent)'; }
+
+  rate=100*tFactor*pHFactor*subFactor*enzFactor*inhibFactor;
+  rate=Math.max(0,rate+noise(2));
+  const ttc=rate>2?(120/rate*100).toFixed(1):'> 500';
+  return {rate,state,inhibLabel,ttc,tFactor,pHFactor,subFactor,enzFactor};
+}
+
+// ═══════════════════════════
+//  STATE
+// ═══════════════════════════
+let appMode=0;
+let S={enzIdx:0,varVal:null,fixTemp:37,fixPH:7.0,fixSub:10,dataPoints:[],result:null,
+  timerID:null,startTime:null,eduMode:false,sweeping:false,bubbles:[],productBubbles:[]};
+
+// ═══════════════════════════
+//  BUILD UI
+// ═══════════════════════════
+function buildEnzymeShelf(){
+  const shelf=document.getElementById('enzymeShelf');
+  shelf.innerHTML='';
+  ENZYMES.forEach((e,i)=>{
+    const el=document.createElement('div');
+    el.className='var-card'+(S.enzIdx===i?' sel':'');
+    el.onclick=()=>{S.enzIdx=i;S.dataPoints=[];document.getElementById('dataTable').innerHTML='';document.getElementById('rdPoints').textContent='0';buildEnzymeShelf();buildVarShelf();compute();updateEdu();toast(e.name+' — '+e.desc,'info');};
+    const c=e.col;
+    el.innerHTML=`<svg class="vc-icon" viewBox="0 0 34 28">
+      <ellipse cx="17" cy="14" rx="14" ry="9" fill="rgba(${c[0]},${c[1]},${c[2]},0.15)" stroke="rgba(${c[0]},${c[1]},${c[2]},0.6)" stroke-width="1.2"/>
+      <text x="17" y="17" text-anchor="middle" font-size="7" fill="rgba(${c[0]},${c[1]},${c[2]},0.9)" font-family="monospace">${e.id.slice(0,3).toUpperCase()}</text>
+    </svg>
+    <div class="vc-info">
+      <div class="vc-name">${e.name}</div>
+      <div class="vc-sub">${e.source} | opt ${e.optTemp}°C pH${e.optPH}</div>
+    </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function buildVarShelf(){
+  const shelf=document.getElementById('varShelf');
+  shelf.innerHTML='';
+  const vars=VAR_SETS[appMode];
+  document.getElementById('col0').textContent=MODES[appMode].unit||'Type';
+  vars.forEach(v=>{
+    const res=calcRate(appMode,v,S.enzIdx);
+    const el=document.createElement('div');
+    el.className='var-card'+(S.varVal===v?' sel':'');
+    el.id='vv-'+v;
+    el.onclick=()=>selectVar(v);
+    const stCls=res.state==='ACTIVE'?'b-g':res.state.includes('DENAT')||res.state.includes('IRREV')?'b-r':'b-p';
+    const label=appMode===4?INHIBITOR_NAMES[v]:appMode===1?'pH '+v.toFixed(1):v+(MODES[appMode].unit||'');
+    el.innerHTML=`<div style="width:34px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+      <div style="width:${6+res.rate/14}px;height:${6+res.rate/14}px;border-radius:50%;background:rgba(232,121,249,${0.2+res.rate/150});border:1px solid rgba(232,121,249,0.5);"></div>
+    </div>
+    <div class="vc-info">
+      <div class="vc-name">${label}</div>
+      <div class="vc-sub">Rate ≈ ${res.rate.toFixed(0)} <span class="badge ${stCls}">${res.state.split(' ')[0]}</span></div>
+    </div>`;
+    shelf.appendChild(el);
+  });
+  // Fixed sliders visibility
+  document.getElementById('fixTempGroup').style.display=appMode===0?'none':'block';
+  document.getElementById('fixPHGroup').style.display=appMode===1?'none':'block';
+  document.getElementById('fixSubGroup').style.display=appMode===2?'none':'block';
+}
+
+function selectVar(v){
+  S.varVal=v;
+  document.querySelectorAll('[id^="vv-"]').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('vv-'+v);
+  if(el)el.classList.add('sel');
+  document.getElementById('btnRecord').disabled=false;
+  document.getElementById('btnSweep').disabled=false;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  compute();updateBadge();updateEdu();
+}
+
+function setMode(m){
+  appMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>t.className='mode-tab'+(i===m?' '+MODES[m].color:''));
+  document.getElementById('ftMode').textContent=MODES[m].name;
+  S.varVal=null;S.dataPoints=[];S.result=null;S.bubbles=[];S.productBubbles=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  ['btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildVarShelf();drawGraph();updateEdu();
+}
+
+// ═══════════════════════════
+//  COMPUTE
+// ═══════════════════════════
+function compute(){
+  if(S.varVal===null)return;
+  const res=calcRate(appMode,S.varVal,S.enzIdx);
+  S.result=res;
+  const e=ENZYMES[S.enzIdx];
+  const label=appMode===4?INHIBITOR_NAMES[S.varVal]:appMode===1?'pH '+S.varVal.toFixed(1):S.varVal+(MODES[appMode].unit||'');
+  const pct=res.rate.toFixed(1);
+  const stCls=res.rate>70?'rv opt':res.rate>30?'rv low':'rv dead';
+  document.getElementById('rdEnz').textContent=e.name;
+  document.getElementById('rdVar').textContent=label;
+  document.getElementById('rdRate').textContent=res.rate.toFixed(1)+' R.U.';
+  document.getElementById('rdRate').className='rv big'+( res.rate>70?' opt':res.rate>30?' low':' dead');
+  document.getElementById('rdPct').textContent=pct+'%';
+  document.getElementById('rdPct').className=stCls;
+  document.getElementById('rdOpt').textContent=appMode===0?e.optTemp+'°C':appMode===1?'pH '+e.optPH:appMode===2?e.Km+' mM (Km)':'—';
+  document.getElementById('rdState').textContent=res.state;
+  document.getElementById('rdState').className=stCls;
+  document.getElementById('rdTTC').textContent=res.ttc+' s';
+  document.getElementById('rdInhib').textContent=res.inhibLabel;
+  document.getElementById('ftEnz').textContent=e.name;
+  document.getElementById('ftRate').textContent=res.rate.toFixed(1);
+  document.getElementById('ftState').textContent=res.state.split(' ')[0];
+  document.getElementById('ftOpt').textContent=appMode===0?e.optTemp+'°C':appMode===1?'pH'+e.optPH:'—';
+  spawnBubbles(res.rate);
+  updateBadge();
+}
+
+function spawnBubbles(rate){
+  const n=Math.round(rate*0.25);
+  S.bubbles=S.bubbles.slice(0,n);
+  while(S.bubbles.length<n) S.bubbles.push({x:Math.random(),y:0.6+Math.random()*0.3,vy:-(0.003+Math.random()*0.004),r:1.5+Math.random()*2.5,alpha:0.4+Math.random()*0.4});
+}
+
+// ═══════════════════════════
+//  RECORD & SWEEP
+// ═══════════════════════════
+function recordPoint(){
+  if(S.varVal===null)return;
+  const res=calcRate(appMode,S.varVal,S.enzIdx);
+  const label=appMode===4?INHIBITOR_NAMES[S.varVal]:S.varVal;
+  S.dataPoints.push({var:S.varVal,label,rate:res.rate,state:res.state});
+  S.dataPoints.sort((a,b)=>a.var-b.var);
+  const row=document.createElement('div');
+  row.className='data-row';
+  const cls=res.rate>70?'data-cell opt':res.rate>30?'data-cell low':'data-cell';
+  row.innerHTML=`<div class="data-cell" style="font-size:8px;">${appMode===4?INHIBITOR_NAMES[S.varVal].slice(0,6):appMode===1?S.varVal.toFixed(1):S.varVal}</div>
+    <div class="${cls}">${res.rate.toFixed(1)}</div>
+    <div class="${cls}">${res.rate.toFixed(0)}%</div>
+    <div class="data-cell" style="font-size:8px;">${res.state.split(' ')[0]}</div>`;
+  document.getElementById('dataTable').appendChild(row);
+  document.getElementById('dataTable').scrollTop=9999;
+  document.getElementById('rdPoints').textContent=S.dataPoints.length;
+  if(S.dataPoints.length>=3)document.getElementById('btnVerify').disabled=false;
+  drawGraph();updateEdu();
+  toast('✓ Recorded: '+label+' → rate '+res.rate.toFixed(1),'good');
+}
+
+function autoSweep(){
+  if(S.sweeping)return;
+  S.sweeping=true;S.dataPoints=[];
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('rdPoints').textContent='0';
+  const vars=VAR_SETS[appMode];
+  let i=0;
+  toast('Auto-sweeping...','info');
+  const iv=setInterval(()=>{
+    if(i>=vars.length){clearInterval(iv);S.sweeping=false;document.getElementById('btnVerify').disabled=false;drawGraph();toast('✓ Sweep complete — '+S.dataPoints.length+' points','good');return;}
+    selectVar(vars[i]);recordPoint();i++;
+  },280);
+}
+
+// ═══════════════════════════
+//  VERIFY
+// ═══════════════════════════
+function verifyEnzyme(){
+  if(S.dataPoints.length<3)return;
+  const e=ENZYMES[S.enzIdx];
+  const best=S.dataPoints.reduce((a,b)=>b.rate>a.rate?b:a);
+  const elapsed=S.startTime?Math.floor((Date.now()-S.startTime)/1000):0;
+  let analysis='';
+  if(appMode===0) analysis=`Optimum temperature: ~${e.optTemp}°C (your max: ${best.label})\nRate increases with temp (Q10≈2) then drops\nAbove ${e.denatureT}°C: denaturation of active site`;
+  if(appMode===1) analysis=`Optimum pH: ${e.optPH} (your max: pH ${best.label})\nAway from optimum → ionic bonds disrupted\n→ active site shape changes → denaturation`;
+  if(appMode===2) analysis=`Km ≈ ${e.Km} mM (half-max rate)\nAt high [S]: rate plateaus (Vmax)\nMichaelis-Menten kinetics confirmed`;
+  if(appMode===3) analysis=`Rate ∝ [enzyme] (more active sites)\nLinear relationship until substrate limiting\nDoubling enzyme → roughly doubles rate`;
+  if(appMode===4) analysis=`Competitive: blocks active site, reversed by ↑[S]\nNon-competitive: binds allosteric site, not reversed\nIrreversible: permanent active site damage`;
+  document.getElementById('resTitle').textContent='✓ '+e.name.toUpperCase()+' — '+MODES[appMode].name;
+  document.getElementById('resBody').innerHTML=`
+    <p>Enzyme: <b>${e.name}</b> | Source: <b>${e.source}</b></p>
+    <p>Reaction: <b>${e.reaction}</b></p>
+    <div class="res-big">Lock &amp; Key / Induced Fit Model</div>
+    <div class="res-formula">${analysis}\n\nMax rate: ${best.rate.toFixed(1)} R.U. at ${best.label}\nData points: ${S.dataPoints.length} | Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s</div>
+    <p style="color:var(--enzyme)">✓ Enzyme specificity confirmed — active site complementary to substrate</p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ═══════════════════════════
+//  CANVAS
+// ═══════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+let raf=null;
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();});
+resizeCvs();
+
+function drawScene(){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(W/2,H*0.4,20,W/2,H*0.4,W*0.8);
+  bg.addColorStop(0,'#0e0818');bg.addColorStop(1,'#060a0d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(50,20,60,0.18)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  ctx.save();drawTestTube(ctx,W,H);ctx.restore();
+  ctx.save();drawEnzymeModel(ctx,W,H);ctx.restore();
+  ctx.save();drawRateMeter(ctx,W,H);ctx.restore();
+  ctx.save();animateBubbles(ctx,W,H);ctx.restore();
+  if(appMode===0){ctx.save();drawThermo(ctx,W,H);ctx.restore();}
+  if(appMode===1){ctx.save();drawpHStrip(ctx,W,H);ctx.restore();}
+  ctx.fillStyle='rgba(232,121,249,0.2)';ctx.font="10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('Enzyme: biological catalyst — lowers activation energy  //  '+MODES[appMode].name,W/2,H*0.97);
+  raf=requestAnimationFrame(drawScene);
+}
+
+function drawTestTube(ctx,W,H){
+  const tx=W*0.22,ty=H*0.15,tw=W*0.14,th=H*0.70;
+  const rate=S.result?S.result.rate:0;
+  const e=ENZYMES[S.enzIdx];
+  const c=e.col;
+  // Solution fill
+  const fillH=th*0.75;
+  const solGrad=ctx.createLinearGradient(tx,ty+th-fillH,tx+tw,ty+th-fillH);
+  const alpha=0.15+rate/200;
+  solGrad.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},${alpha})`);
+  solGrad.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},${alpha*0.6})`);
+  ctx.fillStyle=solGrad;
+  roundedBottom(ctx,tx+2,ty+th-fillH,tw-4,fillH,tw/2-2);
+  // Glass
+  ctx.strokeStyle='rgba(180,200,220,0.4)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(tx,ty+th-tw/2);
+  ctx.quadraticCurveTo(tx,ty+th,tx+tw/2,ty+th);
+  ctx.quadraticCurveTo(tx+tw,ty+th,tx+tw,ty+th-tw/2);
+  ctx.lineTo(tx+tw,ty);ctx.stroke();
+  // Rim
+  ctx.beginPath();ctx.moveTo(tx-6,ty);ctx.lineTo(tx+tw+6,ty);
+  ctx.strokeStyle='rgba(180,200,220,0.5)';ctx.lineWidth=2;ctx.stroke();
+  // Foam at top if high rate
+  if(rate>20){
+    const foamY=ty+th-fillH-10;
+    for(let i=0;i<Math.round(rate/12);i++){
+      ctx.beginPath();ctx.arc(tx+8+Math.cos(i*1.2)*15,foamY+Math.sin(i*0.9)*8,3+Math.random(),0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${0.2+rate/300})`;ctx.fill();
+    }
+  }
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(e.substrate,tx+tw/2,ty+th+14);
+  ctx.fillText('+ '+e.name,tx+tw/2,ty+th+25);
+}
+
+function roundedBottom(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x,y);ctx.lineTo(x,y+h-r);
+  ctx.quadraticCurveTo(x,y+h,x+r,y+h);
+  ctx.lineTo(x+w-r,y+h);
+  ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-r);
+  ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+}
+
+function drawEnzymeModel(ctx,W,H){
+  const cx=W*0.55,cy=H*0.42;
+  const rate=S.result?S.result.rate:0;
+  const e=ENZYMES[S.enzIdx];
+  const c=e.col;
+  const active=rate>10;
+  const denatured=S.result&&(S.result.state.includes('DENAT')||S.result.state.includes('IRREV'));
+
+  // Enzyme body — U-shaped (active site = cleft)
+  ctx.save();
+  if(active&&!denatured){ctx.shadowBlur=20;ctx.shadowColor=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;}
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${denatured?0.15:0.25})`;
+  // Draw enzyme as a C-shape
+  const r=55;
+  const openAngle=denatured?Math.PI*0.25:Math.PI*0.45; // denatured = wider/broken
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,openAngle,Math.PI*2-openAngle);
+  ctx.arc(cx,cy,r*0.55,Math.PI*2-openAngle,openAngle,true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${denatured?0.2:0.55})`;
+  ctx.lineWidth=2;ctx.stroke();
+  ctx.restore();
+
+  // Active site label
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.6)`;ctx.font="8px 'Share Tech Mono'";ctx.textAlign='left';
+  ctx.fillText('Active site',cx+r+5,cy-10);
+  ctx.fillText(denatured?'(DENATURED)':'(complementary)',cx+r+5,cy+3);
+
+  // Substrate molecule — only visible if active
+  if(active&&!denatured&&S.varVal!==null){
+    const phase=(Date.now()%2000)/2000;
+    const inActive=phase<0.4;
+    const subX=inActive?cx+Math.cos(-0.1)*r*0.75:cx+Math.cos(openAngle-0.2)*r*1.6;
+    const subY=inActive?cy+Math.sin(-0.1)*r*0.15:cy+Math.sin(openAngle-0.2)*r*1.1;
+    ctx.save();
+    ctx.shadowBlur=10;ctx.shadowColor='rgba(255,220,100,0.6)';
+    ctx.beginPath();ctx.ellipse(subX,subY,16,11,0.3,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,220,80,0.55)';ctx.fill();
+    ctx.strokeStyle='rgba(255,200,60,0.7)';ctx.lineWidth=1;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='rgba(255,220,80,0.7)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('S',subX,subY+3);
+  }
+
+  // Product molecules scatter if reaction fast
+  if(rate>30&&!denatured){
+    for(let i=0;i<3;i++){
+      const angle=((Date.now()*0.001+i*2.1)%6.28);
+      const pr=r*1.5+i*15;
+      ctx.beginPath();ctx.arc(cx+Math.cos(angle)*pr,cy+Math.sin(angle)*pr,5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(57,255,20,${0.3+i*0.1})`;ctx.fill();
+      ctx.fillStyle='rgba(57,255,20,0.5)';ctx.font="6px 'Share Tech Mono'";ctx.textAlign='center';
+      ctx.fillText('P',cx+Math.cos(angle)*pr,cy+Math.sin(angle)*pr+2);
+    }
+  }
+
+  // Inhibitor visual
+  if(appMode===4&&S.varVal>0&&S.result){
+    const iType=S.varVal;
+    const iX=iType===1?cx+Math.cos(-0.1)*r*0.75:cx-r*0.5;
+    const iY=iType===1?cy:cy-r*0.8;
+    ctx.save();ctx.shadowBlur=8;ctx.shadowColor='rgba(255,51,85,0.6)';
+    ctx.beginPath();ctx.arc(iX,iY,12,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,51,85,0.35)';ctx.fill();
+    ctx.strokeStyle='rgba(255,51,85,0.8)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle='rgba(255,51,85,0.7)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('I',iX,iY+3);
+    ctx.fillText(iType===1?'Competitive':iType===2?'Allosteric':'Inhibitor',iX,iY+22);
+  }
+
+  ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.4)`;ctx.font="9px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(e.name,cx,cy+r+22);
+  if(denatured){
+    ctx.fillStyle='rgba(255,51,85,0.6)';ctx.font="bold 9px 'Share Tech Mono'";
+    ctx.fillText('⚠ DENATURED — active site destroyed',cx,cy+r+35);
+  }
+}
+
+function animateBubbles(ctx,W,H){
+  const tx=W*0.22,tw=W*0.14;
+  S.bubbles.forEach((b,i)=>{
+    b.y+=b.vy;
+    if(b.y<0.1) S.bubbles[i]={x:0.05+Math.random()*0.9,y:0.75+Math.random()*0.1,vy:-(0.003+Math.random()*0.004),r:1.5+Math.random()*2.5,alpha:0.4+Math.random()*0.4};
+    const px=tx+b.x*tw,py=b.y*H;
+    ctx.beginPath();ctx.arc(px,py,b.r,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(200,240,255,${b.alpha})`;ctx.lineWidth=0.8;ctx.stroke();
+  });
+}
+
+function drawThermo(ctx,W,H){
+  const T=S.varVal!==null?S.varVal:S.fixTemp;
+  const tx=W*0.80,ty=H*0.22;
+  const mH=120;
+  const col=T>55?'rgba(255,60,30,0.85)':T<15?'rgba(100,180,255,0.85)':'rgba(232,121,249,0.8)';
+  const fillH=Math.min(mH,T/75*mH);
+  ctx.fillStyle='rgba(10,20,30,0.7)';rrect(ctx,tx-4,ty,8,mH,4,true,false);
+  ctx.strokeStyle='rgba(150,190,220,0.3)';ctx.lineWidth=1;rrect(ctx,tx-4,ty,8,mH,4,false,true);
+  ctx.fillStyle=col;rrect(ctx,tx-3,ty+(mH-fillH),6,fillH,3,true,false);
+  ctx.beginPath();ctx.arc(tx,ty+mH+10,10,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+  ctx.fillStyle=col;ctx.font="bold 10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(T+'°C',tx,ty-6);
+  const e=ENZYMES[S.enzIdx];
+  if(T>=e.optTemp-3&&T<=e.optTemp+3){ctx.fillStyle='rgba(57,255,20,0.6)';ctx.font="8px 'Share Tech Mono'";ctx.fillText('OPTIMUM',tx,ty-17);}
+  if(T>e.denatureT){ctx.fillStyle='rgba(255,51,85,0.7)';ctx.font="8px 'Share Tech Mono'";ctx.fillText('DENATURE',tx,ty-17);}
+}
+
+function drawpHStrip(ctx,W,H){
+  if(S.varVal===null) return;
+  const pH=S.varVal;
+  const pHcols=['#ff0000','#ff4400','#ff8800','#ffcc00','#aacc00','#44bb00','#00aa44','#0066aa','#0033cc','#5500dd','#8800cc','#aa00aa','#cc0088','#ff0066'];
+  const stripW=14;
+  const sx=W*0.83,sy=H*0.30;
+  pHcols.forEach((col,i)=>{
+    ctx.fillStyle=i===Math.round(pH-1)?col:col+'44';
+    ctx.fillRect(sx,sy+i*14,stripW,13);
+  });
+  ctx.strokeStyle='rgba(180,200,220,0.3)';ctx.lineWidth=0.5;
+  ctx.strokeRect(sx,sy,stripW,pHcols.length*14);
+  ctx.fillStyle='rgba(200,200,200,0.6)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='left';
+  for(let i=0;i<14;i++) ctx.fillText(i+1,sx+stripW+3,sy+i*14+10);
+  // Arrow to current
+  const arrowY=sy+(pH-1)*14+7;
+  ctx.strokeStyle='rgba(232,121,249,0.7)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(sx-12,arrowY);ctx.lineTo(sx,arrowY);ctx.stroke();
+  ctx.fillStyle='rgba(232,121,249,0.7)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='right';
+  ctx.fillText('pH '+pH.toFixed(1),sx-14,arrowY+3);
+}
+
+function drawRateMeter(ctx,W,H){
+  const rate=S.result?S.result.rate:0;
+  const mx=W*0.37,my=H*0.82,mw=W*0.26,mh=12;
+  ctx.fillStyle='rgba(10,6,18,0.8)';rrect(ctx,mx,my,mw,mh,4,true,false);
+  ctx.strokeStyle='rgba(232,121,249,0.3)';ctx.lineWidth=1;rrect(ctx,mx,my,mw,mh,4,false,true);
+  const frac=rate/100;
+  if(frac>0){
+    const col=frac>0.7?'rgba(57,255,20,0.85)':frac>0.35?'rgba(255,187,0,0.8)':'rgba(255,51,85,0.7)';
+    ctx.save();ctx.shadowBlur=8;ctx.shadowColor=col;
+    ctx.fillStyle=col;rrect(ctx,mx+1,my+1,Math.max(4,(mw-2)*frac),mh-2,3,true,false);ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle='rgba(232,121,249,0.55)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='left';
+  ctx.fillText('REACTION RATE:',mx,my-4);
+  ctx.textAlign='right';ctx.fillText(rate>0?rate.toFixed(1)+'%':'—',mx+mw,my-4);
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════
+//  GRAPH
+// ═══════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width,H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,4,14,0.95)';gx.fillRect(0,0,W,H);
+  const PAD={l:36,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r,gH=H-PAD.t-PAD.b;
+  gx.strokeStyle='rgba(232,121,249,0.3)';gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+  gx.fillStyle='rgba(232,121,249,0.45)';gx.font="8px 'Share Tech Mono'";gx.textAlign='center';
+  gx.fillText(MODES[appMode].xLabel,PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText('Rate (%)',0,0);gx.restore();
+  if(!S.dataPoints.length){gx.fillStyle='rgba(232,121,249,0.15)';gx.font="9px 'Share Tech Mono'";gx.textAlign='center';gx.fillText('Record points to plot',W/2,H/2);return;}
+  const vars=VAR_SETS[appMode];
+  const xMin=vars[0],xMax=vars[vars.length-1];
+  const toX=v=>PAD.l+(v-xMin)/(xMax-xMin)*gW;
+  const toY=v=>PAD.t+gH-(v/100)*gH;
+  // Grid
+  gx.strokeStyle='rgba(50,20,60,0.4)';gx.lineWidth=0.5;
+  [0,25,50,75,100].forEach(v=>{
+    const y=toY(v);gx.beginPath();gx.moveTo(PAD.l,y);gx.lineTo(PAD.l+gW,y);gx.stroke();
+    gx.fillStyle='rgba(232,121,249,0.3)';gx.font="7px 'Share Tech Mono'";gx.textAlign='right';
+    gx.fillText(v+'%',PAD.l-2,y+3);
+  });
+  // Theoretical
+  gx.strokeStyle='rgba(255,107,53,0.2)';gx.lineWidth=1;gx.setLineDash([3,5]);
+  gx.beginPath();
+  for(let i=0;i<=60;i++){
+    const xv=xMin+(xMax-xMin)*i/60;
+    const r=calcRate(appMode,xv,S.enzIdx);
+    i===0?gx.moveTo(toX(xv),toY(r.rate)):gx.lineTo(toX(xv),toY(r.rate));
+  }
+  gx.stroke();gx.setLineDash([]);
+  // Data
+  gx.strokeStyle='rgba(232,121,249,0.55)';gx.lineWidth=1.8;
+  gx.beginPath();
+  S.dataPoints.forEach((p,i)=>{i===0?gx.moveTo(toX(p.var),toY(p.rate)):gx.lineTo(toX(p.var),toY(p.rate));});
+  gx.stroke();
+  S.dataPoints.forEach(p=>{
+    const col=p.rate>70?'rgba(57,255,20,0.9)':p.rate>30?'rgba(255,187,0,0.9)':'rgba(255,51,85,0.9)';
+    gx.save();gx.shadowBlur=6;gx.shadowColor=col;
+    gx.beginPath();gx.arc(toX(p.var),toY(p.rate),4,0,Math.PI*2);
+    gx.fillStyle=col;gx.fill();gx.restore();
+  });
+  // Optimum marker
+  const e=ENZYMES[S.enzIdx];
+  if(appMode===0||appMode===1){
+    const optV=appMode===0?e.optTemp:e.optPH;
+    if(optV>=xMin&&optV<=xMax){
+      gx.strokeStyle='rgba(232,121,249,0.35)';gx.lineWidth=1;gx.setLineDash([3,4]);
+      gx.beginPath();gx.moveTo(toX(optV),PAD.t);gx.lineTo(toX(optV),PAD.t+gH);gx.stroke();
+      gx.setLineDash([]);
+      gx.fillStyle='rgba(232,121,249,0.55)';gx.font="7px 'Share Tech Mono'";gx.textAlign='center';
+      gx.fillText('Opt',toX(optV),PAD.t+8);
+    }
+  }
+}
+function exportGraph(){const a=document.createElement('a');a.download='enzyme-graph.png';a.href=document.getElementById('graphCanvas').toDataURL();a.click();}
+
+// ═══════════════════════════
+//  EDUCATION
+// ═══════════════════════════
+function toggleEdu(){S.eduMode=!S.eduMode;document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';updateEdu();}
+function updateEdu(){
+  if(!S.eduMode) return;
+  const e=ENZYMES[S.enzIdx];
+  let h=`<b>${e.name}:</b><span class="eq">${e.reaction}</span><span class="eq">Source: ${e.source}</span><br><b>Active Site Model:</b><span class="eq">Lock & Key: rigid complementary shape</span><span class="eq">Induced Fit: active site molds to substrate</span>`;
+  if(appMode===0) h+=`<br><b>Temperature:</b><span class="eq">Q10≈2: rate doubles per 10°C</span><span class="eq">Optimum: ${e.optTemp}°C</span><span class="eq">Denaturation above ${e.denatureT}°C</span><span class="eq">→ H-bonds broken, 3D shape lost</span>`;
+  if(appMode===1) h+=`<br><b>pH Effect:</b><span class="eq">Optimum pH ${e.optPH}</span><span class="eq">H⁺/OH⁻ alter ionic bonds in active site</span><span class="eq">Extremes → denaturation</span>`;
+  if(appMode===2) h+=`<br><b>Michaelis-Menten:</b><span class="eq">Rate = Vmax·[S] / (Km + [S])</span><span class="eq">Km (${e.Km}mM) = [S] at half-Vmax</span><span class="eq">Low Km → high affinity for substrate</span>`;
+  if(appMode===3) h+=`<br><b>Enzyme Conc.:</b><span class="eq">More enzyme → more active sites</span><span class="eq">Rate ∝ [enzyme] while substrate sufficient</span>`;
+  if(appMode===4) h+=`<br><b>Inhibitors:</b><span class="eq">Competitive: binds active site, reversed by ↑[S]</span><span class="eq">Non-competitive: binds elsewhere, lowers Vmax</span><span class="eq">Irreversible: permanent damage (e.g. nerve agents)</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════
+//  BADGE / RESET / TIMER
+// ═══════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  const r=S.result;
+  let msg,col;
+  if(!r){msg='SELECT ENZYME & VARIABLE';col='var(--text-dim)';}
+  else if(r.state.includes('DENAT')||r.state.includes('IRREV')){msg='⚠ ENZYME DENATURED';col='var(--danger)';}
+  else if(r.rate>75){msg='HIGH ACTIVITY — NEAR OPTIMUM';col='var(--enzyme)';}
+  else if(r.rate>40){msg='MODERATE ACTIVITY';col='var(--warning)';}
+  else{msg='LOW ACTIVITY';col='var(--accent3)';}
+  sb.textContent=msg;sb.style.borderColor=col;sb.style.color=col;
+}
+function resetAll(){
+  clearInterval(S.timerID);if(raf)cancelAnimationFrame(raf);
+  S={enzIdx:S.enzIdx,varVal:null,fixTemp:37,fixPH:7.0,fixSub:10,dataPoints:[],result:null,timerID:null,startTime:null,eduMode:S.eduMode,sweeping:false,bubbles:[],productBubbles:[]};
+  document.getElementById('slFT').value=37;document.getElementById('vFT').textContent=37;
+  document.getElementById('slFP').value=7;document.getElementById('vFP').textContent='7.0';
+  document.getElementById('slFS').value=10;document.getElementById('vFS').textContent=10;
+  document.getElementById('clockEl').textContent='00:00';document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';document.getElementById('rdPoints').textContent='0';
+  document.getElementById('statusBadge').textContent='SELECT ENZYME & VARIABLE';document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['rdEnz','rdVar','rdRate','rdPct','rdOpt','rdState','rdTTC','rdInhib'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}});
+  ['ftEnz','ftRate','ftState','ftOpt'].forEach(id=>document.getElementById(id).textContent='—');
+  ['btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildVarShelf();drawGraph();updateEdu();raf=requestAnimationFrame(drawScene);
+}
+function startTimer(){S.timerID=setInterval(()=>{if(!S.startTime)return;const sec=Math.floor((Date.now()-S.startTime)/1000);document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;},1000);}
+function toast(msg,type='warn'){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);}
+
+// INIT
+buildEnzymeShelf();buildVarShelf();drawGraph();raf=requestAnimationFrame(drawScene);
+</script>
+</body>
+</html>

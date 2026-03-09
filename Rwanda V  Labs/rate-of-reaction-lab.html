@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rate of Reaction Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  /* MODE TABS */
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+
+  /* LAYOUT */
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  /* REAGENT CARDS */
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:8px 0 5px;}
+  .rxn-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .rxn-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .rxn-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .rxn-card.sel{border-color:var(--accent2);}
+  .rxn-card.sel::before{background:var(--accent2);}
+  .rc-icon{width:26px;height:36px;flex-shrink:0;}
+  .rc-info{flex:1;min-width:0;}
+  .rc-name{font-family:'Share Tech Mono',monospace;font-size:10px;color:#fff;font-weight:bold;}
+  .rc-eq{font-size:9px;color:var(--text-dim);margin-top:2px;font-family:'Share Tech Mono',monospace;}
+  .rc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-fast{background:rgba(255,51,85,0.15);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-med{background:rgba(255,187,0,0.15);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+  .b-slow{background:rgba(57,255,20,0.12);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .b-info{background:rgba(0,212,255,0.1);color:#00d4ff;border:1px solid rgba(0,212,255,0.25);}
+  .b-purple{background:rgba(168,85,247,0.12);color:#a855f7;border:1px solid rgba(168,85,247,0.3);}
+
+  /* CONTROLS */
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  /* BUTTONS */
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);box-shadow:0 0 14px rgba(57,255,20,0.2);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  /* CENTER */
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 25%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  /* RIGHT */
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:9px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:9px;padding:7px;}
+  #graphCanvas{width:100%;height:150px;display:block;}
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+  .proc-step{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px;font-size:11px;color:var(--text-dim);}
+  .proc-step.active{color:var(--accent2);}
+  .proc-step.done{color:#2a4a2a;text-decoration:line-through;}
+  .snum{font-family:'Share Tech Mono',monospace;font-size:9px;min-width:20px;padding:1px 4px;border-radius:3px;text-align:center;border:1px solid var(--border);color:var(--text-dim);flex-shrink:0;}
+  .snum.active{border-color:var(--accent2);color:var(--accent2);background:rgba(57,255,20,0.08);}
+  .snum.done{border-color:#2a4a2a;color:#2a4a2a;}
+  .step-log{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);line-height:2.0;max-height:90px;overflow-y:auto;}
+
+  /* FOOTER */
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.95);border:1px solid var(--warning);color:var(--warning);padding:9px 18px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:460px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.82);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:34px 42px;text-align:center;max-width:500px;width:90%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.7;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:11px;margin:8px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:7px 10px;text-align:left;}
+  .res-big{font-size:22px;font-family:'Share Tech Mono',monospace;font-weight:bold;margin:10px 0;color:var(--accent2);}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚗ RATE OF REACTION LAB // KINETICS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan" id="tab0" onclick="setMode(0)">🌡 TEMPERATURE</div>
+  <div class="mode-tab" id="tab1" onclick="setMode(1)">⚗ CONCENTRATION</div>
+  <div class="mode-tab" id="tab2" onclick="setMode(2)">🧱 SURFACE AREA</div>
+  <div class="mode-tab" id="tab3" onclick="setMode(3)">⚡ CATALYST</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// reaction system</div>
+    <div class="shelf-label">SELECT REACTION</div>
+    <div id="rxnShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// variable controls</div>
+    <div id="varControls"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// fixed conditions</div>
+    <div id="fixedControls"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// procedure</div>
+    <div id="procSteps"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// actions</div>
+    <button class="btn btn-cyan"   id="btnSetup"  onclick="doStep(1)" disabled>🧪 PREPARE REAGENTS</button>
+    <button class="btn btn-orange" id="btnMix"    onclick="doStep(2)" disabled>⚗ MIX &amp; START REACTION</button>
+    <button class="btn btn-green"  id="btnRecord" onclick="doStep(3)" disabled>📊 RECORD DATA POINT</button>
+    <button class="btn btn-purple" id="btnRepeat" onclick="doRepeat()"  disabled>🔁 VARY &amp; REPEAT</button>
+    <button class="btn btn-green"  id="btnFinish" onclick="doFinish()" disabled>✓ ANALYSE RESULTS</button>
+    <button class="btn btn-red"    onclick="resetAll()">↺ RESET</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// kinetics data</div>
+    <div class="readout"><span class="rk">REACTION</span><span class="rv" id="rdRxn">—</span></div>
+    <div class="readout"><span class="rk">MODE / VARIABLE</span><span class="rv" id="rdMode">—</span></div>
+    <div class="readout"><span class="rk">CURRENT RATE (mol/L·s)</span><span class="rv big" id="rdRate" style="color:var(--accent3)">—</span></div>
+    <div class="readout"><span class="rk">RATE CONSTANT k</span><span class="rv" id="rdK">—</span></div>
+    <div class="readout"><span class="rk">ACTIVATION ENERGY Ea</span><span class="rv" id="rdEa">—</span></div>
+    <div class="readout"><span class="rk">HALF-LIFE t½ (s)</span><span class="rv" id="rdHalf">—</span></div>
+    <div class="readout"><span class="rk">TEMPERATURE (°C)</span><span class="rv" id="rdTemp">—</span></div>
+    <div class="readout"><span class="rk">CONCENTRATION (M)</span><span class="rv" id="rdConc">—</span></div>
+    <div class="readout"><span class="rk">ELAPSED TIME (s)</span><span class="rv" id="rdTime">—</span></div>
+    <div class="readout"><span class="rk">GAS PRODUCED (mL)</span><span class="rv" id="rdGas">0</span></div>
+    <div class="readout"><span class="rk">REACTANT REMAINING %</span><span class="rv" id="rdRemain">100%</span></div>
+    <div class="readout"><span class="rk">Q10 FACTOR</span><span class="rv" id="rdQ10">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">AWAITING SETUP</div>
+
+    <div class="ptitle">// rate vs variable graph</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="150"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:9px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Chemistry</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a reaction to begin.</div></div>
+
+    <div class="ptitle" style="margin-top:9px;">// experiment log</div>
+    <div class="step-log" id="stepLog"></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">REACTION</span><span class="fv" id="ftRxn">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">VARIABLE</span><span class="fv" id="ftVar">TEMPERATURE</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">TEMP</span><span class="fv" id="ftTemp">25°C</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">PHASE</span><span class="fv" id="ftPhase">IDLE</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">RATE</span><span class="fv" id="ftRate">— mol/L·s</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2>✓ EXPERIMENT COMPLETE</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:18px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  REACTION DATABASE
+// ═══════════════════════════════════════════════
+const REACTIONS = {
+  thiosulfate: {
+    name:"Na₂S₂O₃ + HCl",
+    equation:"Na₂S₂O₃ + 2HCl → 2NaCl + SO₂ + S + H₂O",
+    short:"Thiosulfate + HCl",
+    type:"precipitation",
+    method:"cross_disappear",
+    ea:50,          // kJ/mol activation energy
+    k25:0.018,      // base rate constant at 25°C
+    order:2,
+    gasProduct:false,
+    precipitate:true,
+    precipColor:[240,230,60],
+    flaskColor:[220,235,250],
+    speed:"medium",
+    desc:"Cross disappears as sulfur precipitates",
+  },
+  marble_acid: {
+    name:"CaCO₃ + HCl",
+    equation:"CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂",
+    short:"Marble + HCl",
+    type:"acid-solid",
+    method:"gas_syringe",
+    ea:45,
+    k25:0.025,
+    order:1,
+    gasProduct:true,
+    precipitate:false,
+    flaskColor:[200,220,255],
+    speed:"medium",
+    desc:"CO₂ gas collected in gas syringe",
+  },
+  hydrogen_peroxide: {
+    name:"H₂O₂ decomposition",
+    equation:"2H₂O₂ → 2H₂O + O₂  (cat. MnO₂)",
+    short:"H₂O₂ decomp.",
+    type:"decomposition",
+    method:"gas_syringe",
+    ea:75,
+    k25:0.004,
+    order:1,
+    gasProduct:true,
+    precipitate:false,
+    flaskColor:[210,235,255],
+    speed:"slow",
+    desc:"O₂ gas released, catalysed by MnO₂",
+  },
+  iodine_clock: {
+    name:"Iodine Clock",
+    equation:"H₂O₂ + 2KI + H₂SO₄ → I₂ + ... (sudden blue)",
+    short:"Iodine clock",
+    type:"clock",
+    method:"colour_change",
+    ea:55,
+    k25:0.030,
+    order:2,
+    gasProduct:false,
+    precipitate:false,
+    flaskColor:[220,235,255],
+    finalColor:[20,20,80],
+    speed:"fast",
+    desc:"Sudden blue-black colour change",
+  },
+  magnesium_acid: {
+    name:"Mg + H₂SO₄",
+    equation:"Mg + H₂SO₄ → MgSO₄ + H₂",
+    short:"Mg + H₂SO₄",
+    type:"metal-acid",
+    method:"gas_syringe",
+    ea:40,
+    k25:0.040,
+    order:1,
+    gasProduct:true,
+    precipitate:false,
+    flaskColor:[200,230,255],
+    speed:"fast",
+    desc:"H₂ gas produced — measured by syringe",
+  },
+};
+
+// MODES: 0=temperature, 1=concentration, 2=surface area, 3=catalyst
+const MODE_NAMES = ['TEMPERATURE','CONCENTRATION','SURFACE AREA','CATALYST'];
+const MODE_VARS  = ['Temperature (°C)','Concentration (M)','Surface Area','Catalyst'];
+const MODE_COLORS= ['act-cyan','act-green','act-orange','act-purple'];
+const TAB_ICONS  = ['🌡','⚗','🧱','⚡'];
+
+const PROC_STEPS = [
+  "Select reaction & set conditions",
+  "Measure & prepare reagents",
+  "Mix reagents — start timer",
+  "Record rate data point",
+  "Vary independent variable",
+  "Analyse & plot results",
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let mode = 0;
+let S = {
+  rxn: null,
+  step: 0,
+  temperature: 25,
+  concentration: 0.5,
+  surfaceArea: 1,   // 0=powder,1=chips,2=marble
+  catalyst: false,
+  catalystAmount: 0,
+  running: false,
+  elapsed: 0,
+  gasVol: 0,
+  reactantPct: 100,
+  currentRate: 0,
+  dataPoints: [],   // [{x, rate}]
+  particles: [],
+  bubbles: [],
+  colourProgress: 0,
+  crossVisible: true,
+  timerID: null, rxnTimerID: null, startTime: null,
+  rafID: null,
+  eduMode: false,
+  runCount: 0,
+};
+
+// ═══════════════════════════════════════════════
+//  RATE CALCULATIONS  (Arrhenius model)
+// ═══════════════════════════════════════════════
+const R_GAS = 8.314;
+
+function calcRate(rxn) {
+  if(!rxn) return 0;
+  const T_K = S.temperature + 273.15;
+  const T_ref = 298.15;
+  const Ea = rxn.ea * 1000; // J/mol
+  // Arrhenius: k = k_ref * exp(-Ea/R * (1/T - 1/T_ref))
+  let k = rxn.k25 * Math.exp(-Ea / R_GAS * (1/T_K - 1/T_ref));
+
+  // Concentration effect (rate ∝ [A]^order)
+  let concFactor = Math.pow(S.concentration, rxn.order);
+
+  // Surface area effect
+  const saFactors = [3.5, 1.0, 0.4]; // powder, chips, marble
+  let saFactor = mode === 2 ? saFactors[S.surfaceArea] : 1.0;
+  if(rxn.type !== 'acid-solid' && rxn.type !== 'metal-acid') saFactor = 1.0;
+
+  // Catalyst effect
+  let catFactor = 1.0;
+  if(S.catalyst) {
+    catFactor = 1 + S.catalystAmount * 8; // up to ~9x faster
+  }
+
+  return k * concFactor * saFactor * catFactor;
+}
+
+function calcHalfLife(rate) {
+  if(rate <= 0) return Infinity;
+  return Math.log(2) / rate;
+}
+
+function calcQ10() {
+  if(!S.rxn) return 0;
+  const rate_T = calcRateAt(S.rxn, S.temperature, S.concentration);
+  const rate_T10 = calcRateAt(S.rxn, S.temperature + 10, S.concentration);
+  return (rate_T10 / rate_T).toFixed(2);
+}
+
+function calcRateAt(rxn, T, C) {
+  const T_K = T + 273.15;
+  const T_ref = 298.15;
+  const Ea = rxn.ea * 1000;
+  const k = rxn.k25 * Math.exp(-Ea / R_GAS * (1/T_K - 1/T_ref));
+  return k * Math.pow(C, rxn.order);
+}
+
+// ═══════════════════════════════════════════════
+//  BUILD UI
+// ═══════════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('rxnShelf');
+  shelf.innerHTML = '';
+  Object.entries(REACTIONS).forEach(([k,r]) => {
+    const el = document.createElement('div');
+    el.className = 'rxn-card'; el.id = 'rx-'+k;
+    el.onclick = () => selectRxn(k);
+    const spd = r.speed === 'fast' ? 'b-fast' : r.speed === 'slow' ? 'b-slow' : 'b-med';
+    el.innerHTML = `${reactionJarSVG(r)}
+      <div class="rc-info">
+        <div class="rc-name">${r.name}</div>
+        <div class="rc-eq">${r.desc}</div>
+        <div class="rc-meta">
+          <span class="badge ${spd}">${r.speed.toUpperCase()}</span>
+          <span class="badge b-info">${r.method.replace('_',' ')}</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+}
+
+function reactionJarSVG(r) {
+  const c = r.flaskColor || [200,220,255];
+  return `<svg class="rc-icon" viewBox="0 0 26 36">
+    <path d="M10,2 L10,14 L3,28 Q2,34 13,34 Q24,34 23,28 L16,14 L16,2 Z"
+      fill="rgba(${c[0]},${c[1]},${c[2]},0.4)" stroke="rgba(${c[0]},${c[1]},${c[2]},0.8)" stroke-width="1.5"/>
+    <rect x="9" y="0" width="8" height="4" rx="2" fill="rgba(${c[0]},${c[1]},${c[2]},0.6)"/>
+    <ellipse cx="13" cy="26" rx="7" ry="4" fill="rgba(${c[0]},${c[1]},${c[2]},0.5)"/>
+  </svg>`;
+}
+
+function buildVarControls() {
+  const vc = document.getElementById('varControls');
+  const fc = document.getElementById('fixedControls');
+  vc.innerHTML = ''; fc.innerHTML = '';
+
+  if(mode === 0) { // Temperature
+    vc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vTemp">${S.temperature}</span></div>
+        <input type="range" id="slTemp" min="5" max="80" step="5" value="${S.temperature}" oninput="S.temperature=+this.value;document.getElementById('vTemp').textContent=this.value;document.getElementById('ftTemp').textContent=this.value+'°C';recalcLive();">
+      </div>`;
+    fc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">CONCENTRATION (M) <span class="ctrl-val" id="vConc2">${S.concentration.toFixed(2)}</span></div>
+        <input type="range" id="slConc2" min="1" max="20" step="1" value="${Math.round(S.concentration*10)}" oninput="S.concentration=+this.value/10;document.getElementById('vConc2').textContent=S.concentration.toFixed(2);recalcLive();">
+      </div>`;
+  } else if(mode === 1) { // Concentration
+    vc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">CONCENTRATION (M) <span class="ctrl-val" id="vConc">${S.concentration.toFixed(2)}</span></div>
+        <input type="range" id="slConc" min="1" max="20" step="1" value="${Math.round(S.concentration*10)}" oninput="S.concentration=+this.value/10;document.getElementById('vConc').textContent=S.concentration.toFixed(2);recalcLive();">
+      </div>`;
+    fc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vTemp2">${S.temperature}</span></div>
+        <input type="range" id="slTemp2" min="5" max="80" step="5" value="${S.temperature}" oninput="S.temperature=+this.value;document.getElementById('vTemp2').textContent=this.value;document.getElementById('ftTemp').textContent=this.value+'°C';recalcLive();">
+      </div>`;
+  } else if(mode === 2) { // Surface area
+    const saLabels = ['Powder (max)','Chips (medium)','Marble (low)'];
+    vc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">SOLID FORM <span class="ctrl-val" id="vSA">${saLabels[S.surfaceArea]}</span></div>
+        <input type="range" id="slSA" min="0" max="2" step="1" value="${S.surfaceArea}" oninput="S.surfaceArea=+this.value;document.getElementById('vSA').textContent=['Powder','Chips','Marble'][+this.value];recalcLive();">
+      </div>`;
+    fc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vTemp3">${S.temperature}</span></div>
+        <input type="range" id="slTemp3" min="5" max="80" step="5" value="${S.temperature}" oninput="S.temperature=+this.value;document.getElementById('vTemp3').textContent=this.value;document.getElementById('ftTemp').textContent=this.value+'°C';recalcLive();">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">CONCENTRATION (M) <span class="ctrl-val" id="vConc3">${S.concentration.toFixed(2)}</span></div>
+        <input type="range" id="slConc3" min="1" max="20" step="1" value="${Math.round(S.concentration*10)}" oninput="S.concentration=+this.value/10;document.getElementById('vConc3').textContent=S.concentration.toFixed(2);recalcLive();">
+      </div>`;
+  } else { // Catalyst
+    vc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">CATALYST AMOUNT (g) <span class="ctrl-val" id="vCat">${S.catalystAmount.toFixed(1)}</span></div>
+        <input type="range" id="slCat" min="0" max="10" step="1" value="${Math.round(S.catalystAmount*10)}" oninput="S.catalystAmount=+this.value/10;S.catalyst=S.catalystAmount>0;document.getElementById('vCat').textContent=S.catalystAmount.toFixed(1);recalcLive();">
+      </div>`;
+    fc.innerHTML = `
+      <div class="ctrl-group">
+        <div class="ctrl-label">TEMPERATURE (°C) <span class="ctrl-val" id="vTemp4">${S.temperature}</span></div>
+        <input type="range" id="slTemp4" min="5" max="80" step="5" value="${S.temperature}" oninput="S.temperature=+this.value;document.getElementById('vTemp4').textContent=this.value;document.getElementById('ftTemp').textContent=this.value+'°C';recalcLive();">
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-label">CONCENTRATION (M) <span class="ctrl-val" id="vConc4">${S.concentration.toFixed(2)}</span></div>
+        <input type="range" id="slConc4" min="1" max="20" step="1" value="${Math.round(S.concentration*10)}" oninput="S.concentration=+this.value/10;document.getElementById('vConc4').textContent=S.concentration.toFixed(2);recalcLive();">
+      </div>`;
+  }
+}
+
+function buildProcSteps() {
+  const el = document.getElementById('procSteps');
+  el.innerHTML = '';
+  PROC_STEPS.forEach((t,i) => {
+    const d = document.createElement('div');
+    d.className = 'proc-step' + (i===0?' active':'');
+    d.id = 'ps-'+i;
+    d.innerHTML = `<span class="snum${i===0?' active':''}" id="psn-${i}">${i+1}</span>${t}`;
+    el.appendChild(d);
+  });
+}
+
+function updateProcSteps() {
+  PROC_STEPS.forEach((_,i) => {
+    const d = document.getElementById('ps-'+i);
+    const n = document.getElementById('psn-'+i);
+    if(!d||!n) return;
+    if(i < S.step){d.className='proc-step done';n.className='snum done';}
+    else if(i === S.step){d.className='proc-step active';n.className='snum active';}
+    else{d.className='proc-step';n.className='snum';}
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  MODE + SELECTION
+// ═══════════════════════════════════════════════
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.className = 'mode-tab' + (i===m ? ' '+MODE_COLORS[m] : '');
+  });
+  document.getElementById('ftVar').textContent = MODE_NAMES[m];
+  document.getElementById('rdMode').textContent = MODE_NAMES[m];
+  buildVarControls();
+  recalcLive();
+  drawLab();
+  drawGraph();
+  toast('Variable: '+MODE_NAMES[m]+' — select a reaction and adjust the slider','info');
+}
+
+function selectRxn(k) {
+  S.rxn = REACTIONS[k];
+  document.querySelectorAll('.rxn-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('rx-'+k).classList.add('sel');
+  document.getElementById('ftRxn').textContent = S.rxn.short;
+  document.getElementById('rdRxn').textContent = S.rxn.name;
+  document.getElementById('rdEa').textContent = S.rxn.ea+' kJ/mol';
+  document.getElementById('btnSetup').disabled = false;
+  S.step = 0; S.dataPoints = []; S.runCount = 0;
+  updateProcSteps(); recalcLive(); updateEdu(); drawLab(); drawGraph();
+  toast('Reaction selected: '+S.rxn.short,'info');
+}
+
+function recalcLive() {
+  if(!S.rxn) return;
+  const rate = calcRate(S.rxn);
+  S.currentRate = rate;
+  document.getElementById('rdRate').textContent = rate.toExponential(3);
+  document.getElementById('rdRate').className = 'rv big' + (rate>0.02?' bad':rate>0.005?' warn':' good');
+  document.getElementById('rdTemp').textContent = S.temperature+'°C';
+  document.getElementById('rdConc').textContent = S.concentration.toFixed(2)+' M';
+  const hl = calcHalfLife(rate);
+  document.getElementById('rdHalf').textContent = hl > 9999 ? '>9999' : hl.toFixed(1);
+  document.getElementById('rdK').textContent = (S.rxn.k25 * Math.exp(-S.rxn.ea*1000/R_GAS*(1/(S.temperature+273.15)-1/298.15))).toExponential(3);
+  document.getElementById('rdQ10').textContent = calcQ10();
+  document.getElementById('ftRate').textContent = rate.toExponential(2)+' mol/L·s';
+  drawLab();
+}
+
+// ═══════════════════════════════════════════════
+//  PROCEDURE STEPS
+// ═══════════════════════════════════════════════
+function doStep(n) {
+  if(!S.rxn) { toast('Select a reaction first!'); return; }
+
+  if(n === 1) {
+    S.step = 1;
+    document.getElementById('btnSetup').disabled = true;
+    document.getElementById('btnMix').disabled = false;
+    logS('🧪 Reagents measured: '+S.rxn.short+' at '+S.temperature+'°C, ['+S.concentration.toFixed(2)+'M]');
+    toast('✓ Reagents prepared','good');
+    document.getElementById('ftPhase').textContent = 'PREPARED';
+    if(!S.startTime){S.startTime=Date.now();startTimer();}
+  }
+  else if(n === 2) {
+    S.step = 2; S.running = true;
+    S.elapsed = 0; S.gasVol = 0; S.reactantPct = 100;
+    S.colourProgress = 0; S.crossVisible = true;
+    S.bubbles = []; S.particles = [];
+    document.getElementById('btnMix').disabled = true;
+    document.getElementById('btnRecord').disabled = false;
+    document.getElementById('ftPhase').textContent = 'REACTING';
+    logS('⚗ Reaction started! T='+S.temperature+'°C, C='+S.concentration.toFixed(2)+'M');
+    toast('🔥 Reaction running — observe the rate!','info');
+    startRxnTimer();
+    spawnParticles();
+  }
+  else if(n === 3) {
+    const rate = calcRate(S.rxn);
+    const xVal = getXValue();
+    S.dataPoints.push({x: xVal, rate: rate, T: S.temperature, C: S.concentration, time: S.elapsed});
+    S.running = false; S.step = 3; S.runCount++;
+    document.getElementById('btnRecord').disabled = true;
+    document.getElementById('btnRepeat').disabled = false;
+    document.getElementById('btnFinish').disabled = false;
+    logS('📊 Data point #'+S.runCount+': '+MODE_VARS[mode]+'='+xVal.toFixed(2)+' → rate='+rate.toExponential(3));
+    toast('✓ Data recorded! Vary the '+MODE_VARS[mode].toLowerCase()+' and repeat.','good');
+    document.getElementById('ftPhase').textContent = 'RECORDED';
+    drawGraph();
+  }
+  updateProcSteps();
+  updateBadge();
+  drawLab();
+}
+
+function doRepeat() {
+  S.step = 1; S.running = false;
+  clearInterval(S.rxnTimerID);
+  document.getElementById('btnSetup').disabled = true;
+  document.getElementById('btnMix').disabled = false;
+  document.getElementById('btnRecord').disabled = true;
+  document.getElementById('btnRepeat').disabled = true;
+  updateProcSteps();
+  toast('Adjust the '+MODE_VARS[mode]+' slider and mix again','info');
+  document.getElementById('ftPhase').textContent = 'REPEAT';
+  drawLab();
+}
+
+function doFinish() {
+  if(S.dataPoints.length < 2) { toast('Record at least 2 data points before analysing!'); return; }
+  S.running = false; S.step = 5;
+  clearInterval(S.rxnTimerID); clearInterval(S.timerID);
+  updateProcSteps(); updateBadge();
+  showResult();
+}
+
+function getXValue() {
+  if(mode===0) return S.temperature;
+  if(mode===1) return S.concentration;
+  if(mode===2) return [3.5,1.0,0.4][S.surfaceArea]; // relative SA
+  return S.catalystAmount;
+}
+
+function startRxnTimer() {
+  clearInterval(S.rxnTimerID);
+  S.rxnTimerID = setInterval(() => {
+    if(!S.running) return;
+    S.elapsed += 0.1;
+    const rate = calcRate(S.rxn);
+    S.reactantPct = Math.max(0, S.reactantPct - rate * 2);
+    if(S.rxn.gasProduct) S.gasVol = Math.min(200, S.gasVol + rate * 10);
+    if(S.rxn.method === 'colour_change') S.colourProgress = Math.min(1, S.colourProgress + rate * 0.5);
+    if(S.rxn.method === 'cross_disappear') S.colourProgress = Math.min(1, S.colourProgress + rate * 0.3);
+    document.getElementById('rdTime').textContent = S.elapsed.toFixed(1)+'s';
+    document.getElementById('rdGas').textContent = S.gasVol.toFixed(1)+' mL';
+    document.getElementById('rdRemain').textContent = S.reactantPct.toFixed(1)+'%';
+    document.getElementById('rdRemain').className = 'rv' + (S.reactantPct>60?' good':S.reactantPct>30?' warn':' bad');
+    if(S.rxn.method === 'cross_disappear' && S.colourProgress > 0.95 && S.crossVisible) {
+      S.crossVisible = false;
+      logS('✓ Cross no longer visible — reaction endpoint reached at '+S.elapsed.toFixed(1)+'s');
+    }
+    spawnBubbles();
+    drawLab();
+  }, 100);
+}
+
+function spawnParticles() {
+  S.particles = [];
+  for(let i=0;i<25;i++){
+    S.particles.push({x:Math.random(),y:Math.random()*0.4+0.3,vx:(Math.random()-0.5)*0.002,vy:(Math.random()-0.5)*0.002,size:3+Math.random()*4,born:Date.now()-Math.random()*2000});
+  }
+}
+
+function spawnBubbles() {
+  if(!S.rxn.gasProduct) return;
+  const rate = calcRate(S.rxn);
+  if(Math.random() < rate * 80) {
+    S.bubbles.push({x:0.45+Math.random()*0.1, y:0.78, vy:-(0.003+Math.random()*0.004)*rate*30, size:2+Math.random()*4, born:Date.now()});
+  }
+  const now = Date.now();
+  S.bubbles = S.bubbles.filter(b => now-b.born < 3000);
+}
+
+// ═══════════════════════════════════════════════
+//  CANVAS RENDERER
+// ═══════════════════════════════════════════════
+const cvs = document.getElementById('labCanvas');
+const ctx = cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function drawLab() {
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createRadialGradient(W/2,H*0.3,30,W/2,H*0.3,W*0.8);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench
+  const benchY = H*0.8;
+  const bg2 = ctx.createLinearGradient(0,benchY,0,H);
+  bg2.addColorStop(0,'#18263a'); bg2.addColorStop(0.07,'#0d1828'); bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,benchY,W,H-benchY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,benchY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.18)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,benchY);ctx.lineTo(W,benchY);ctx.stroke();
+
+  // Reagent shelf (top)
+  drawReagentShelf(ctx, W, H);
+
+  // Main reaction vessel in center
+  const cx = W * 0.5;
+  drawMainScene(ctx, cx, benchY, W, H);
+
+  // Equipment on bench
+  if(S.rxn && S.rxn.gasProduct) drawGasSyringe(ctx, cx+170, benchY-4, H);
+  drawThermometer(ctx, cx+100, H*0.3, benchY, H);
+  drawStopwatch(ctx, W*0.12, benchY-4, H);
+
+  // Catalyst bowl
+  if(mode === 3) drawCatalystBowl(ctx, cx-170, benchY-4, H);
+
+  // Hot plate / ice bath for temperature mode
+  if(mode === 0) drawHeatSource(ctx, cx, benchY, H);
+
+  // Step instruction at bottom
+  if(S.step < PROC_STEPS.length) {
+    ctx.fillStyle='rgba(0,212,255,0.28)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('STEP '+(S.step+1)+': '+PROC_STEPS[S.step].toUpperCase(), W/2, H*0.97);
+  }
+}
+
+function drawReagentShelf(ctx, W, H) {
+  const rxnKeys = Object.keys(REACTIONS);
+  const bW=28, bH=44, gap=30;
+  const total = rxnKeys.length;
+  const sx = W*0.5 - (total*gap)/2 + 4;
+  const sy = H*0.06;
+
+  ctx.fillStyle='rgba(12,20,34,0.82)';
+  rrect(ctx,sx-6,sy-14,total*gap+10,bH+24,4,true,false);
+  ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+  rrect(ctx,sx-6,sy-14,total*gap+10,bH+24,4,false,true);
+  ctx.fillStyle='rgba(30,50,80,0.7)';
+  ctx.fillRect(sx-9,sy+bH+3,total*gap+18,4);
+
+  rxnKeys.forEach((k,i) => {
+    const r = REACTIONS[k];
+    const bx = sx+i*gap, by = sy;
+    const isSel = S.rxn && S.rxn.name === r.name;
+    const c = r.flaskColor || [180,200,255];
+    if(isSel){ctx.shadowBlur=14;ctx.shadowColor='#39ff14';}
+
+    ctx.beginPath();
+    ctx.moveTo(bx+8,by+4); ctx.lineTo(bx+bW-8,by+4);
+    ctx.lineTo(bx+bW-2,by+bH); ctx.lineTo(bx+2,by+bH); ctx.closePath();
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${isSel?0.5:0.25})`; ctx.fill();
+    ctx.strokeStyle=isSel?'#39ff14':'rgba(150,210,255,0.3)';
+    ctx.lineWidth=isSel?1.5:0.8; ctx.stroke();
+    ctx.shadowBlur=0;
+
+    // Liquid
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(bx+8,by+4); ctx.lineTo(bx+bW-8,by+4);
+    ctx.lineTo(bx+bW-2,by+bH); ctx.lineTo(bx+2,by+bH); ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.5)`;
+    ctx.fillRect(bx,by+bH*0.55,bW,bH*0.5);
+    ctx.restore();
+
+    // Neck
+    ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},0.4)`;
+    ctx.fillRect(bx+7,by,bW-14,7);
+    ctx.strokeStyle=isSel?'#39ff14':'rgba(150,210,255,0.25)'; ctx.lineWidth=0.8; ctx.stroke();
+
+    if(isSel){ctx.beginPath();ctx.arc(bx+bW/2,by+2,3,0,Math.PI*2);ctx.fillStyle='#39ff14';ctx.fill();}
+  });
+
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('// REACTION SHELF',W/2,sy-17);
+}
+
+function drawMainScene(ctx, cx, benchY, W, H) {
+  if(!S.rxn) {
+    // Empty bench hint
+    ctx.fillStyle='rgba(0,212,255,0.15)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT A REACTION FROM THE SHELF ABOVE', W/2, H*0.5);
+    ctx.font="10px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.08)';
+    ctx.fillText('THEN ADJUST THE VARIABLE SLIDER AND START', W/2, H*0.5+22);
+    return;
+  }
+
+  // Conical flask (main reaction vessel)
+  drawConicalFlask(ctx, cx, benchY-4, W, H);
+
+  // Cross under flask (thiosulfate)
+  if(S.rxn.method === 'cross_disappear') {
+    drawCross(ctx, cx, benchY+8, H);
+  }
+
+  // Solid reagent depiction (marble / Mg)
+  if(S.rxn.type === 'acid-solid' || S.rxn.type === 'metal-acid') {
+    drawSolidInFlask(ctx, cx, benchY-4, H);
+  }
+}
+
+function drawConicalFlask(ctx, cx, by, W, H) {
+  const nW=32, nH=60, bR=72;
+
+  function path() {
+    ctx.beginPath();
+    ctx.moveTo(cx-nW/2, by-bR*2-nH);
+    ctx.lineTo(cx-nW/2, by-bR*2);
+    ctx.lineTo(cx-bR,   by-18);
+    ctx.quadraticCurveTo(cx-bR-10, by, cx, by);
+    ctx.quadraticCurveTo(cx+bR+10, by, cx+bR, by-18);
+    ctx.lineTo(cx+nW/2, by-bR*2);
+    ctx.lineTo(cx+nW/2, by-bR*2-nH);
+    ctx.closePath();
+  }
+
+  // Determine liquid colour based on reaction state
+  let liqColor = S.rxn.flaskColor || [190,220,255];
+  if(S.rxn.method === 'colour_change' && S.colourProgress > 0) {
+    const fc = S.rxn.finalColor || [20,20,80];
+    liqColor = blendC(S.rxn.flaskColor, fc, S.colourProgress);
+  }
+  if(S.rxn.precipitate && S.colourProgress > 0) {
+    const pc = S.rxn.precipColor || [240,230,60];
+    liqColor = blendC(S.rxn.flaskColor, pc, S.colourProgress*0.7);
+  }
+
+  const fillFrac = Math.max(0.1, S.reactantPct/100*0.7 + 0.1);
+  const fillH = (bR*2+nH)*fillFrac*0.55;
+  const fillY = by - fillH;
+
+  // Liquid fill
+  ctx.save(); path(); ctx.clip();
+  const lg = ctx.createLinearGradient(cx-bR, fillY, cx+bR, fillY);
+  lg.addColorStop(0, `rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.32)`);
+  lg.addColorStop(0.5, `rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.65)`);
+  lg.addColorStop(1, `rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.32)`);
+  ctx.fillStyle=lg;
+  ctx.fillRect(cx-bR-12, fillY, (bR+12)*2, by-fillY);
+  ctx.restore();
+
+  // Liquid glow
+  ctx.shadowBlur=20; ctx.shadowColor=`rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.4)`;
+  ctx.beginPath(); ctx.ellipse(cx,fillY+3,bR*0.4,5,0,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(${liqColor[0]},${liqColor[1]},${liqColor[2]},0.5)`; ctx.lineWidth=1; ctx.stroke();
+  ctx.shadowBlur=0;
+
+  // Bubbles in liquid
+  const now = Date.now();
+  S.bubbles.forEach(b => {
+    const t = (now-b.born)/3000;
+    const bx = cx + (b.x-0.5)*bR*1.5;
+    const by2 = by - (b.y - b.vy*(now-b.born)/1000)*H*0.4 - fillH*0.3;
+    if(by2 < fillY) return;
+    ctx.beginPath(); ctx.arc(bx, by2, b.size*(1-t*0.5),0,Math.PI*2);
+    ctx.strokeStyle=`rgba(200,235,255,${0.7*(1-t)})`; ctx.lineWidth=1; ctx.stroke();
+  });
+
+  // Reaction particles (dissolved ions)
+  if(S.running) {
+    const rate = calcRate(S.rxn);
+    S.particles.forEach(p => {
+      const t = (now-p.born)/5000;
+      const px = cx + (p.x-0.5)*bR*1.2;
+      const py = by - (p.y*fillH*0.85);
+      const speed = rate * 200;
+      const nx = px + Math.sin(t*speed)*8;
+      const ny = py + Math.cos(t*speed*1.3)*6;
+      if(ny > fillY && ny < by-4) {
+        ctx.beginPath(); ctx.arc(nx,ny,p.size*0.7,0,Math.PI*2);
+        ctx.fillStyle=`rgba(${liqColor[0]},${liqColor[1]+50},${liqColor[2]+20},${0.6*(1-t*0.3)})`; ctx.fill();
+      }
+    });
+  }
+
+  // Flask outline
+  ctx.save(); path();
+  ctx.strokeStyle='rgba(150,215,255,0.55)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.restore();
+
+  // Rim
+  ctx.beginPath(); ctx.ellipse(cx,by-bR*2-nH,nW/2,5,0,0,Math.PI*2);
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5; ctx.stroke();
+
+  // Shine
+  ctx.beginPath();
+  ctx.moveTo(cx-bR*0.48, by-bR*2-nH*0.2);
+  ctx.quadraticCurveTo(cx-bR*0.58,by-bR*1.5,cx-bR*0.64,by-bR*0.85);
+  ctx.strokeStyle='rgba(255,255,255,0.1)'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
+
+  // Equation label
+  ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,212,255,0.55)';
+  ctx.fillText(S.rxn.short, cx, by-bR*2-nH-12);
+
+  // Precipitate/colour state label
+  if(S.running || S.step>=3) {
+    ctx.font="9px 'Share Tech Mono'"; ctx.fillStyle='rgba(255,187,0,0.7)';
+    const rateStr = calcRate(S.rxn).toExponential(2)+' mol/L·s';
+    ctx.fillText('rate: '+rateStr, cx, by-bR*2-nH-22);
+  }
+
+  // Stopper (when running)
+  if(S.step>=2){
+    rrect(ctx,cx-nW/2-2,by-bR*2-nH-10,nW+4,12,3,true,true);
+    ctx.fillStyle='rgba(140,50,50,0.8)'; ctx.fill();
+    ctx.strokeStyle='rgba(180,70,70,0.6)'; ctx.lineWidth=1; ctx.stroke();
+  }
+}
+
+function drawCross(ctx, cx, by, H) {
+  const alpha = S.colourProgress > 0.95 ? 0 : (1 - S.colourProgress);
+  if(alpha < 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle='rgba(220,220,200,0.9)'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx-15,by+5); ctx.lineTo(cx+15,by+5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx,by-10); ctx.lineTo(cx,by+20); ctx.stroke();
+  ctx.fillStyle='rgba(220,220,200,0.4)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('MARK',cx,by+30);
+  ctx.restore();
+  if(S.colourProgress > 0.95) {
+    ctx.fillStyle='rgba(57,255,20,0.5)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('CROSS OBSCURED ✓',cx,by+30);
+  }
+}
+
+function drawSolidInFlask(ctx, cx, by, H) {
+  const bR=72;
+  if(S.reactantPct < 5) return;
+  const solidH = (S.reactantPct/100)*20;
+  const saFactors=[0.4,1.0,3.5]; // powder=small flat, chips=lumps, marble=big
+  const sa = S.surfaceArea !== undefined ? S.surfaceArea : 1;
+
+  if(sa === 0) { // Powder
+    ctx.fillStyle='rgba(180,175,165,0.7)';
+    ctx.fillRect(cx-25, by-8-solidH*0.4, 50, solidH*0.4);
+  } else { // Chips / marble
+    const numPieces = sa===2?3:6;
+    for(let i=0;i<numPieces;i++){
+      const px=cx-30+i*(60/numPieces), py=by-10-i%2*8;
+      const ps=sa===2?10:6;
+      ctx.beginPath();
+      ctx.moveTo(px,py); ctx.lineTo(px+ps,py-ps*0.6); ctx.lineTo(px+ps*1.8,py);
+      ctx.lineTo(px+ps*1.4,py+ps*0.6); ctx.closePath();
+      ctx.fillStyle='rgba(180,175,165,0.7)'; ctx.fill();
+      ctx.strokeStyle='rgba(200,195,185,0.5)'; ctx.lineWidth=0.8; ctx.stroke();
+    }
+  }
+}
+
+function drawGasSyringe(ctx, x, y, H) {
+  // Body
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1.5;
+  rrect(ctx,x-10,y-70,20,70,3,false,true);
+  // Plunger (moves based on gas volume)
+  const plungerY = y - 5 - (S.gasVol/200)*60;
+  ctx.fillStyle='rgba(100,140,180,0.5)';
+  ctx.fillRect(x-8,plungerY,16,8);
+  ctx.strokeStyle='rgba(150,215,255,0.4)'; ctx.lineWidth=1;
+  ctx.strokeRect(x-8,plungerY,16,8);
+  // Gas inside (blue tint)
+  if(S.gasVol > 0) {
+    ctx.fillStyle='rgba(180,230,255,0.2)';
+    ctx.fillRect(x-8,plungerY+8,16,y-plungerY-13);
+    ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=0.5;
+    ctx.strokeRect(x-8,plungerY+8,16,y-plungerY-13);
+  }
+  // Handle
+  ctx.fillStyle='rgba(80,100,130,0.7)';
+  ctx.fillRect(x-14,plungerY-5,28,5);
+  // Connector tube
+  ctx.strokeStyle='rgba(150,215,255,0.35)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(x,y+1); ctx.lineTo(x-50,y-3); ctx.stroke();
+  // Scale marks
+  for(let i=0;i<=4;i++) {
+    const my=y-5-(i/4)*60;
+    ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.moveTo(x+10,my); ctx.lineTo(x+14,my); ctx.stroke();
+    ctx.fillStyle='rgba(0,212,255,0.35)'; ctx.font="6px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText(i*50+'mL',x+15,my+2);
+  }
+  // Gas volume display
+  ctx.fillStyle='rgba(0,212,255,0.6)'; ctx.font="bold 8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(S.gasVol.toFixed(0)+'mL',x,y+14);
+  ctx.fillText('GAS SYRINGE',x,y+24);
+}
+
+function drawThermometer(ctx, x, topY, benchY, H) {
+  const tH = benchY-topY-30;
+  // Tube
+  ctx.strokeStyle='rgba(150,215,255,0.38)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(x,topY); ctx.lineTo(x,topY+tH); ctx.stroke();
+  // Bulb
+  ctx.beginPath(); ctx.arc(x,topY+tH+6,6,0,Math.PI*2);
+  ctx.fillStyle='rgba(220,40,40,0.75)'; ctx.fill();
+  ctx.strokeStyle='rgba(150,215,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+  // Mercury
+  const frac = Math.min(1,(S.temperature-5)/75);
+  ctx.beginPath(); ctx.moveTo(x,topY+tH+4); ctx.lineTo(x,topY+tH-tH*frac);
+  ctx.strokeStyle='rgba(220,50,50,0.65)'; ctx.lineWidth=2; ctx.stroke();
+  // Ticks
+  for(let i=0;i<=7;i++){
+    const my=topY+tH-tH*i/7;
+    ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.moveTo(x-5,my); ctx.lineTo(x+5,my); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(220,50,50,0.7)'; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText(S.temperature+'°C', x+9, topY+tH-tH*frac-3);
+}
+
+function drawStopwatch(ctx, x, y, H) {
+  // Case
+  ctx.beginPath(); ctx.arc(x,y-28,24,0,Math.PI*2);
+  ctx.fillStyle='rgba(20,30,50,0.85)'; ctx.fill();
+  ctx.strokeStyle='rgba(0,212,255,0.35)'; ctx.lineWidth=1.5; ctx.stroke();
+  // Crown
+  ctx.fillStyle='rgba(100,120,150,0.6)';
+  ctx.fillRect(x-5,y-54,10,7); ctx.strokeRect(x-5,y-54,10,7);
+  // Display
+  ctx.fillStyle='rgba(57,255,20,0.8)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(S.elapsed.toFixed(1)+'s', x, y-24);
+  // Tick marks
+  for(let i=0;i<12;i++){
+    const a=i/12*Math.PI*2-Math.PI/2;
+    ctx.strokeStyle='rgba(0,212,255,0.25)'; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(x+Math.cos(a)*16,y-28+Math.sin(a)*16);
+    ctx.lineTo(x+Math.cos(a)*20,y-28+Math.sin(a)*20);ctx.stroke();
+  }
+  // Second hand
+  if(S.running){
+    const a = (S.elapsed%60/60)*Math.PI*2-Math.PI/2;
+    ctx.strokeStyle='rgba(255,51,85,0.8)'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x,y-28);ctx.lineTo(x+Math.cos(a)*18,y-28+Math.sin(a)*18);ctx.stroke();
+  }
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('STOPWATCH',x,y+12);
+}
+
+function drawCatalystBowl(ctx, x, y, H) {
+  // Watch glass / dish
+  ctx.beginPath(); ctx.ellipse(x,y-6,28,8,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(20,30,50,0.8)'; ctx.fill();
+  ctx.strokeStyle='rgba(150,215,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+  // Catalyst powder
+  if(S.catalystAmount > 0) {
+    const amount = S.catalystAmount/1.0;
+    ctx.beginPath(); ctx.ellipse(x,y-8,Math.min(22,10+amount*8),Math.min(6,2+amount*2),0,0,Math.PI*2);
+    ctx.fillStyle='rgba(60,60,60,0.8)'; ctx.fill();
+    // Glint
+    ctx.beginPath(); ctx.ellipse(x-6,y-9,4,1.5,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(120,120,120,0.4)'; ctx.fill();
+  }
+  ctx.fillStyle='rgba(168,85,247,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(S.catalystAmount.toFixed(1)+'g MnO₂',x,y+10);
+  ctx.fillText('CATALYST',x,y+20);
+}
+
+function drawHeatSource(ctx, cx, benchY, H) {
+  if(S.temperature <= 25) {
+    // Ice bath
+    ctx.fillStyle='rgba(150,200,255,0.1)';
+    rrect(ctx,cx-80,benchY-3,160,8,3,true,false);
+    ctx.strokeStyle='rgba(150,200,255,0.25)'; ctx.lineWidth=1;
+    rrect(ctx,cx-80,benchY-3,160,8,3,false,true);
+    ctx.fillStyle='rgba(150,200,255,0.35)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('ICE BATH',cx,benchY+18);
+    // Ice cubes
+    for(let i=-3;i<=3;i++){
+      ctx.strokeStyle='rgba(180,220,255,0.3)'; ctx.lineWidth=0.8;
+      rrect(ctx,cx+i*22-6,benchY-8,12,8,2,false,true);
+    }
+  } else {
+    // Hot plate
+    const glow = Math.min(0.4,(S.temperature-25)/100);
+    const hg=ctx.createRadialGradient(cx,benchY,5,cx,benchY,90);
+    hg.addColorStop(0,`rgba(255,80,0,${glow})`);
+    hg.addColorStop(1,'rgba(255,80,0,0)');
+    ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(cx,benchY,90,0,Math.PI*2); ctx.fill();
+
+    ctx.fillStyle=`rgba(180,60,0,0.5)`;
+    rrect(ctx,cx-80,benchY-3,160,8,3,true,false);
+    ctx.strokeStyle=`rgba(255,${Math.min(255,100+S.temperature*2)},0,0.4)`; ctx.lineWidth=1.5;
+    rrect(ctx,cx-80,benchY-3,160,8,3,false,true);
+    // Coils
+    ctx.strokeStyle=`rgba(255,80,0,${glow*2})`; ctx.lineWidth=2;
+    for(let i=-2;i<=2;i++){
+      ctx.beginPath(); ctx.arc(cx+i*22,benchY,9,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.fillStyle='rgba(255,150,50,0.55)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('HOT PLATE — '+S.temperature+'°C',cx,benchY+18);
+  }
+}
+
+function blendC(a,b,t){return[Math.round(a[0]+(b[0]-a[0])*t),Math.round(a[1]+(b[1]-a[1])*t),Math.round(a[2]+(b[2]-a[2])*t)];}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════════
+//  GRAPH — Rate vs Variable
+// ═══════════════════════════════════════════════
+function drawGraph() {
+  const gc = document.getElementById('graphCanvas');
+  const gx = gc.getContext('2d');
+  const W=gc.width, H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.9)'; gx.fillRect(0,0,W,H);
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.5)'; gx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=H-H*i/4;
+    gx.beginPath();gx.moveTo(28,y);gx.lineTo(W-4,y);gx.stroke();
+  }
+
+  // Theoretical curve (preview)
+  if(S.rxn) {
+    const pts = getTheoreticalCurve();
+    if(pts.length > 1) {
+      const xMin=pts[0].x, xMax=pts[pts.length-1].x;
+      const rateMax=Math.max(...pts.map(p=>p.rate))*1.1;
+      const toX = v => 30 + (v-xMin)/(xMax-xMin)*(W-34);
+      const toY = r => H-5 - (r/rateMax)*(H-20);
+
+      // Shaded area
+      gx.beginPath();
+      pts.forEach((p,i)=>{i===0?gx.moveTo(toX(p.x),toY(p.rate)):gx.lineTo(toX(p.x),toY(p.rate));});
+      gx.lineTo(toX(pts[pts.length-1].x),H-5); gx.lineTo(toX(pts[0].x),H-5); gx.closePath();
+      gx.fillStyle='rgba(0,212,255,0.06)'; gx.fill();
+
+      // Curve
+      const cg=gx.createLinearGradient(30,0,W-4,0);
+      cg.addColorStop(0,'#4488ff'); cg.addColorStop(0.5,'#39ff14'); cg.addColorStop(1,'#ff3355');
+      gx.beginPath();
+      pts.forEach((p,i)=>{i===0?gx.moveTo(toX(p.x),toY(p.rate)):gx.lineTo(toX(p.x),toY(p.rate));});
+      gx.strokeStyle=cg; gx.lineWidth=2; gx.stroke();
+
+      // Current value marker
+      const curX = getXValue();
+      const curRate = calcRate(S.rxn);
+      if(curX >= xMin && curX <= xMax) {
+        const mx=toX(curX), my=toY(curRate);
+        gx.beginPath(); gx.arc(mx,my,5,0,Math.PI*2);
+        gx.fillStyle='#fff'; gx.shadowBlur=8; gx.shadowColor='#fff'; gx.fill(); gx.shadowBlur=0;
+      }
+
+      // Recorded data points
+      S.dataPoints.forEach((p,i) => {
+        if(p.x<xMin||p.x>xMax) return;
+        const dx=toX(p.x), dy=toY(p.rate);
+        gx.beginPath(); gx.arc(dx,dy,5,0,Math.PI*2);
+        gx.fillStyle='#ffbb00'; gx.shadowBlur=8; gx.shadowColor='#ffbb00'; gx.fill(); gx.shadowBlur=0;
+        gx.fillStyle='#ffbb00'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='center';
+        gx.fillText('#'+(i+1), dx, dy-8);
+      });
+
+      // Axis labels
+      gx.fillStyle='rgba(0,212,255,0.4)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+      gx.fillText(MODE_VARS[mode], W/2, H-1);
+      gx.save(); gx.translate(8,H/2); gx.rotate(-Math.PI/2);
+      gx.fillText('RATE (mol/L·s)',0,0); gx.restore();
+
+      // X ticks
+      [xMin, (xMin+xMax)/2, xMax].forEach(v=>{
+        gx.fillStyle='rgba(0,212,255,0.35)'; gx.textAlign='center'; gx.font="7px 'Share Tech Mono'";
+        gx.fillText(v.toFixed(mode===1?2:0), toX(v), H-8);
+      });
+    }
+  } else {
+    gx.fillStyle='rgba(0,212,255,0.2)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Select a reaction to preview curve',W/2,H/2);
+  }
+}
+
+function getTheoreticalCurve() {
+  if(!S.rxn) return [];
+  const pts = [];
+  if(mode === 0) { // Temperature
+    for(let T=5;T<=80;T+=5) pts.push({x:T, rate:calcRateAt(S.rxn,T,S.concentration)});
+  } else if(mode === 1) { // Concentration
+    for(let c=0.1;c<=2.0;c+=0.1) {
+      const r=calcRateAt(S.rxn,S.temperature,c);
+      pts.push({x:c, rate:r});
+    }
+  } else if(mode === 2) { // Surface area
+    const saFactors=[3.5,1.0,0.4];
+    [0,1,2].forEach(sa=>{
+      const saF = (S.rxn.type==='acid-solid'||S.rxn.type==='metal-acid')?saFactors[sa]:1.0;
+      pts.push({x:saFactors[sa], rate:calcRateAt(S.rxn,S.temperature,S.concentration)*saF});
+    });
+  } else { // Catalyst
+    for(let cat=0;cat<=1.0;cat+=0.1) {
+      const catF = 1+cat*8;
+      pts.push({x:cat, rate:calcRateAt(S.rxn,S.temperature,S.concentration)*catF});
+    }
+  }
+  return pts;
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='rate-vs-'+MODE_NAMES[mode].toLowerCase().replace(' ','-')+'.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ═══════════════════════════════════════════════
+//  EDUCATION
+// ═══════════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(!S.rxn){h='Select a reaction to see chemistry.'; document.getElementById('eduContent').innerHTML=h; return;}
+  const r=S.rxn;
+  h+=`<b>${r.name}</b><br>`;
+  h+=`<span class="eq">${r.equation}</span>`;
+  h+=`<br><b>Arrhenius Equation:</b>`;
+  h+=`<span class="eq">k = A·e^(-Ea/RT)</span>`;
+  h+=`<span class="eq">Ea = ${r.ea} kJ/mol</span>`;
+  h+=`<span class="eq">k₂₅ = ${r.k25}</span>`;
+  h+=`<br><b>Rate Law (order ${r.order}):</b>`;
+  h+=`<span class="eq">Rate = k[A]${r.order===2?'[B]':r.order===1?'':''}</span>`;
+  if(mode===0){
+    h+=`<br><b>Temperature effect:</b>`;
+    h+=`<span class="eq">Q₁₀ = ${calcQ10()} (rate factor per 10°C)</span>`;
+    h+=`<span class="eq">↑10°C → rate ×${calcQ10()}</span>`;
+    h+=`<span class="eq">More molecules exceed Ea at higher T</span>`;
+  } else if(mode===1){
+    h+=`<br><b>Concentration effect:</b>`;
+    h+=`<span class="eq">Rate = k × [A]^${r.order}</span>`;
+    h+=`<span class="eq">Double [A] → rate ×${Math.pow(2,r.order)}</span>`;
+    h+=`<span class="eq">More frequent successful collisions</span>`;
+  } else if(mode===2){
+    h+=`<br><b>Surface area effect:</b>`;
+    h+=`<span class="eq">Powder: SA ~3.5× chips</span>`;
+    h+=`<span class="eq">More exposed active sites → faster</span>`;
+    h+=`<span class="eq">Rate ∝ exposed surface area</span>`;
+  } else {
+    h+=`<br><b>Catalyst effect:</b>`;
+    h+=`<span class="eq">Provides alternative reaction pathway</span>`;
+    h+=`<span class="eq">Lowers Ea → faster rate</span>`;
+    h+=`<span class="eq">Not consumed in reaction</span>`;
+    const catF=1+S.catalystAmount*8;
+    h+=`<span class="eq">Current rate factor: ×${catF.toFixed(1)}</span>`;
+  }
+  const hl=calcHalfLife(calcRate(r));
+  h+=`<br><b>Half-life:</b>`;
+  h+=`<span class="eq">t½ = ln2/k = ${hl>9999?'>9999':hl.toFixed(2)} s</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════════════════════════
+//  RESULT OVERLAY
+// ═══════════════════════════════════════════════
+function showResult(){
+  const elapsed = S.startTime ? Math.floor((Date.now()-S.startTime)/1000):0;
+  const maxRate = Math.max(...S.dataPoints.map(p=>p.rate));
+  const minRate = Math.min(...S.dataPoints.map(p=>p.rate));
+  const rateRange = (maxRate/minRate).toFixed(2);
+
+  let table = '<div class="res-formula">';
+  table += `${MODE_VARS[mode].padEnd(18)} | RATE (mol/L·s)\n`;
+  table += `${'—'.repeat(36)}\n`;
+  S.dataPoints.forEach(p => {
+    table += `${p.x.toFixed(2).padEnd(18)} | ${p.rate.toExponential(3)}\n`;
+  });
+  table += '</div>';
+
+  document.getElementById('resBody').innerHTML=`
+    <p>Reaction: <b>${S.rxn.name}</b></p>
+    <p>${S.dataPoints.length} data points collected — Variable: <b>${MODE_VARS[mode]}</b></p>
+    ${table}
+    <div class="res-big">${rateRange}× rate change</div>
+    <p>Max rate: <b>${maxRate.toExponential(3)} mol/L·s</b></p>
+    <p>Min rate: <b>${minRate.toExponential(3)} mol/L·s</b></p>
+    <p>Activation energy: <b>${S.rxn.ea} kJ/mol</b></p>
+    <p>Q₁₀ factor: <b>${calcQ10()}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+}
+function closeResult(){ document.getElementById('resultOverlay').classList.remove('show'); resetAll(); }
+
+// ═══════════════════════════════════════════════
+//  BADGE + STATUS
+// ═══════════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  const phases=['AWAITING SETUP','REAGENTS READY','REACTION RUNNING','DATA RECORDED','REPEATING','ANALYSIS COMPLETE'];
+  const colors=['var(--text-dim)','var(--accent)','var(--danger)','var(--accent2)','var(--warning)','var(--accent2)'];
+  sb.textContent=phases[S.step]||'—';
+  sb.style.borderColor=colors[S.step]||'var(--text-dim)';
+  sb.style.color=colors[S.step]||'var(--text-dim)';
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID); clearInterval(S.rxnTimerID);
+  S={rxn:null,step:0,temperature:25,concentration:0.5,surfaceArea:1,catalyst:false,
+    catalystAmount:0,running:false,elapsed:0,gasVol:0,reactantPct:100,currentRate:0,
+    dataPoints:[],particles:[],bubbles:[],colourProgress:0,crossVisible:true,
+    timerID:null,rxnTimerID:null,startTime:null,rafID:null,eduMode:S.eduMode,runCount:0};
+  document.querySelectorAll('.rxn-card').forEach(c=>c.classList.remove('sel'));
+  ['rdRxn','rdMode','rdRate','rdK','rdEa','rdHalf','rdTemp','rdConc','rdTime'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdGas').textContent='0';
+  document.getElementById('rdRemain').textContent='100%';
+  document.getElementById('rdQ10').textContent='—';
+  document.getElementById('ftRxn').textContent='—';
+  document.getElementById('ftPhase').textContent='IDLE';
+  document.getElementById('ftRate').textContent='— mol/L·s';
+  document.getElementById('ftTemp').textContent='25°C';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('stepLog').innerHTML='';
+  document.getElementById('statusBadge').textContent='AWAITING SETUP';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnSetup','btnMix','btnRecord','btnRepeat','btnFinish'].forEach(id=>document.getElementById(id).disabled=true);
+  buildProcSteps(); buildVarControls(); updateEdu(); drawLab(); drawGraph();
+}
+
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+function logS(msg){
+  const el=document.getElementById('stepLog');
+  const d=new Date(); const ts=`${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+  el.innerHTML+=`<span style="color:var(--text-dim);font-size:8px">${ts}</span> ${msg}<br>`;
+  el.scrollTop=el.scrollHeight;
+  document.getElementById('sysStatus').textContent=msg.slice(2,24).toUpperCase();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════════
+function renderLoop(){
+  if(S.running || S.bubbles.length>0 || S.particles.length>0) drawLab();
+  requestAnimationFrame(renderLoop);
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+buildShelf();
+buildVarControls();
+buildProcSteps();
+drawLab();
+drawGraph();
+renderLoop();
+</script>
+</body>
+</html>

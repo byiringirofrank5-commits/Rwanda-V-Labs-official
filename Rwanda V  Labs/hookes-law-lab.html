@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hooke's Law Verification Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .spring-card{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .spring-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .spring-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .spring-card.sel{border-color:var(--accent2);box-shadow:0 0 10px rgba(57,255,20,0.15);}
+  .spring-card.sel::before{background:var(--accent2);}
+  .sc-icon{width:36px;height:36px;flex-shrink:0;}
+  .sc-info{flex:1;min-width:0;}
+  .sc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .sc-desc{font-size:10px;color:var(--text-dim);margin-top:1px;}
+  .sc-meta{display:flex;gap:4px;margin-top:3px;flex-wrap:wrap;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-stiff{background:rgba(255,107,53,0.12);color:#ff6b35;border:1px solid rgba(255,107,53,0.3);}
+  .b-soft{background:rgba(57,255,20,0.1);color:#39ff14;border:1px solid rgba(57,255,20,0.3);}
+  .b-med{background:rgba(255,187,0,0.1);color:#ffbb00;border:1px solid rgba(255,187,0,0.3);}
+  .b-elastic{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-plastic{background:rgba(255,51,85,0.1);color:#ff3355;border:1px solid rgba(255,51,85,0.3);}
+  .b-info{background:rgba(168,85,247,0.08);color:#a855f7;border:1px solid rgba(168,85,247,0.2);}
+
+  .ctrl-group{margin-bottom:12px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 20%,#0d1f38 0%,#070c14 65%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:16px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .data-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;margin-bottom:3px;}
+  .data-row.hdr{margin-bottom:5px;}
+  .data-cell{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 5px;background:var(--panel2);border-radius:3px;text-align:right;}
+  .data-cell.hd{color:var(--text-dim);font-size:8px;background:transparent;}
+  .data-cell.good{color:var(--accent2);}
+  .data-cell.warn{color:var(--warning);}
+  .data-cell.bad{color:var(--danger);}
+
+  .graph-wrap{background:var(--panel2);border:1px solid var(--border);border-radius:6px;margin-bottom:8px;padding:6px;}
+  #graphCanvas{width:100%;height:145px;display:block;}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;margin-bottom:7px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  #resultOverlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:50;align-items:center;justify-content:center;}
+  #resultOverlay.show{display:flex;}
+  #resultBox{background:rgba(6,10,18,0.98);border:2px solid var(--accent2);border-radius:12px;padding:30px 38px;text-align:center;max-width:520px;width:92%;}
+  #resultBox h2{font-family:'Share Tech Mono',monospace;font-size:14px;letter-spacing:3px;color:var(--accent2);margin-bottom:14px;}
+  #resultBox p{font-size:12px;color:#8ab4d4;line-height:1.8;margin-bottom:5px;}
+  .res-formula{font-family:'Share Tech Mono',monospace;color:var(--accent);font-size:10px;margin:7px 0;background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.15);border-radius:5px;padding:8px 10px;text-align:left;white-space:pre;}
+  .res-big{font-size:22px;font-family:'Share Tech Mono',monospace;font-weight:bold;color:var(--accent2);margin:10px 0;}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌀 HOOKE'S LAW VERIFICATION LAB // SPRING MECHANICS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"  id="tab0" onclick="setMode(0)">🌀 SINGLE SPRING</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">🔗 SERIES SPRINGS</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">⚡ PARALLEL SPRINGS</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">📏 ELASTIC LIMIT</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🔄 LOADING/UNLOADING</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// spring selection</div>
+    <div class="shelf-label" id="shelfLabel">SELECT SPRING</div>
+    <div id="springShelf"></div>
+
+    <div class="ptitle" style="margin-top:12px;">// experiment controls</div>
+    <div id="expControls"></div>
+
+    <div class="ptitle" style="margin-top:10px;">// actions</div>
+    <button class="btn btn-cyan"   id="btnAdd"     onclick="addMass()"       disabled>➕ ADD MASS (100g)</button>
+    <button class="btn btn-orange" id="btnRemove"  onclick="removeMass()"    disabled>➖ REMOVE MASS (100g)</button>
+    <button class="btn btn-green"  id="btnRecord"  onclick="recordPoint()"   disabled>📊 RECORD DATA POINT</button>
+    <button class="btn btn-cyan"   id="btnSweep"   onclick="autoSweep()"     disabled>⚡ AUTO ADD ALL MASSES</button>
+    <button class="btn btn-purple" id="btnVerify"  onclick="verifyHooke()"   disabled>✓ VERIFY HOOKE'S LAW</button>
+    <button class="btn btn-red"                    onclick="resetAll()">↺ RESET EXPERIMENT</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// live measurements</div>
+    <div class="readout"><span class="rk">SPRING</span><span class="rv" id="rdSpring">—</span></div>
+    <div class="readout"><span class="rk">MODE</span><span class="rv" id="rdMode">SINGLE SPRING</span></div>
+    <div class="readout"><span class="rk">FORCE F (N)</span><span class="rv big" id="rdF" style="color:var(--accent3)">0.00 N</span></div>
+    <div class="readout"><span class="rk">EXTENSION x (mm)</span><span class="rv big" id="rdX" style="color:var(--accent2)">0.0 mm</span></div>
+    <div class="readout"><span class="rk">SPRING CONST k (N/m)</span><span class="rv big" id="rdK" style="color:var(--accent)">—</span></div>
+    <div class="readout"><span class="rk">NATURAL LENGTH L₀</span><span class="rv" id="rdL0">—</span></div>
+    <div class="readout"><span class="rk">CURRENT LENGTH L</span><span class="rv" id="rdL">—</span></div>
+    <div class="readout"><span class="rk">TOTAL MASS (g)</span><span class="rv" id="rdMass">0 g</span></div>
+    <div class="readout"><span class="rk">DATA POINTS</span><span class="rv" id="rdPoints">0</span></div>
+    <div class="readout"><span class="rk">R² (linearity)</span><span class="rv" id="rdR2">—</span></div>
+    <div class="readout"><span class="rk">ELASTIC LIMIT</span><span class="rv" id="rdLimit">—</span></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">SELECT A SPRING</div>
+
+    <div class="ptitle">// F vs x characteristic</div>
+    <div class="graph-wrap"><canvas id="graphCanvas" width="262" height="145"></canvas></div>
+    <button class="btn btn-cyan" style="font-size:9px;padding:5px;" onclick="exportGraph()">⬇ EXPORT GRAPH</button>
+
+    <div class="ptitle" style="margin-top:8px;">// data table</div>
+    <div class="data-row hdr">
+      <div class="data-cell hd">Mass (g)</div>
+      <div class="data-cell hd">F (N)</div>
+      <div class="data-cell hd">x (mm)</div>
+      <div class="data-cell hd">k (N/m)</div>
+    </div>
+    <div id="dataTable" style="max-height:90px;overflow-y:auto;"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Physics</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent">Select a spring to begin.</div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">SPRING</span><span class="fv" id="ftSpring">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">SINGLE</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">FORCE</span><span class="fv" id="ftF">0.00 N</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">EXTENSION</span><span class="fv" id="ftX">0.0 mm</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">k</span><span class="fv" id="ftK">— N/m</span></div>
+</div>
+
+<div id="toast"></div>
+<div id="resultOverlay">
+  <div id="resultBox">
+    <h2 id="resTitle">✓ HOOKE'S LAW VERIFIED</h2>
+    <div id="resBody"></div>
+    <button class="btn btn-green" style="margin-top:16px;" onclick="closeResult()">↺ NEW EXPERIMENT</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  SPRING DATABASE
+// ═══════════════════════════════════════════
+const SPRINGS = {
+  spring_A: {
+    label:'Spring A', name:'Steel Coil Spring (Light)',
+    k: 20,           // N/m
+    L0: 120,         // mm natural length
+    elasticLimit: 35, // N — beyond this, permanent deformation
+    maxExtension: 60, // mm before coil closure / damage
+    coilColor:[0,180,255], wireD:1.5, coilN:14,
+    stiff:'soft', noiseLevel:0.4,
+    info:'Light steel spring, k = 20 N/m. Elastic limit ~35 N. Good for low-load experiments.',
+  },
+  spring_B: {
+    label:'Spring B', name:'Steel Coil Spring (Medium)',
+    k: 50, L0: 100,
+    elasticLimit: 60, maxExtension: 50,
+    coilColor:[255,165,0], wireD:2.0, coilN:12,
+    stiff:'medium', noiseLevel:0.5,
+    info:'Medium stiffness, k = 50 N/m. Standard classroom spring for Hooke\'s Law verification.',
+  },
+  spring_C: {
+    label:'Spring C', name:'Steel Coil Spring (Heavy)',
+    k: 120, L0: 80,
+    elasticLimit: 100, maxExtension: 40,
+    coilColor:[255,80,80], wireD:2.8, coilN:10,
+    stiff:'stiff', noiseLevel:0.6,
+    info:'Heavy-duty spring, k = 120 N/m. Higher elastic limit — requires larger forces.',
+  },
+  rubber_band: {
+    label:'Rubber Band', name:'Natural Rubber Band',
+    k: null, L0: 60,
+    elasticLimit: 8, maxExtension: 100,
+    coilColor:[80,200,80], wireD:3, coilN:0,
+    stiff:'nonlinear', noiseLevel:1.2,
+    info:'Non-linear elastic material. Does NOT obey Hooke\'s Law — demonstrates contrast.',
+  },
+  bungee: {
+    label:'Bungee Cord', name:'Elastic Bungee Cord',
+    k: 8, L0: 200,
+    elasticLimit: 20, maxExtension: 180,
+    coilColor:[255,100,200], wireD:4, coilN:0,
+    stiff:'soft', noiseLevel:0.8,
+    info:'Very soft elastic cord, k ≈ 8 N/m. Elastic up to large extensions.',
+  },
+};
+
+const MASSES_G = [100,200,300,400,500,600,700,800,900,1000]; // grams
+const g = 9.81; // m/s²
+
+// MODES
+const MODES=[
+  {name:'SINGLE SPRING',     color:'act-cyan',   desc:'Load one spring — plot F vs extension'},
+  {name:'SERIES SPRINGS',    color:'act-green',  desc:'2 springs end-to-end — k_eff = k₁k₂/(k₁+k₂)'},
+  {name:'PARALLEL SPRINGS',  color:'act-orange', desc:'2 springs side-by-side — k_eff = k₁+k₂'},
+  {name:'ELASTIC LIMIT',     color:'act-purple', desc:'Overload spring — observe permanent deformation'},
+  {name:'LOADING/UNLOADING', color:'act-yellow', desc:'Load then unload — hysteresis and recovery'},
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let appMode = 0;
+let S = {
+  spring: null,
+  spring2: null,
+  totalMass: 0,       // grams
+  dataPoints: [],     // {mass,F,x,k_calc}
+  unloadPoints: [],   // for loading/unloading mode
+  unloading: false,
+  currentF: 0,
+  currentX: 0,
+  beyondElastic: false,
+  permanentSet: 0,    // mm permanent deformation after elastic limit
+  oscAnim: 0,         // spring oscillation animation
+  oscVel: 0,
+  oscTarget: 0,
+  lastOscTime: 0,
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  rSquared: null,
+  slopeK: null,
+  sweeping: false,
+};
+
+// ═══════════════════════════════════════════
+//  PHYSICS
+// ═══════════════════════════════════════════
+function getEffectiveK() {
+  if(!S.spring) return 0;
+  const k1 = S.spring.k || 20;
+  if(appMode === 1) { // Series: 1/k_eff = 1/k1 + 1/k2
+    const k2 = S.spring2 ? S.spring2.k||50 : 50;
+    return (k1 * k2) / (k1 + k2);
+  }
+  if(appMode === 2) { // Parallel: k_eff = k1 + k2
+    const k2 = S.spring2 ? S.spring2.k||50 : 50;
+    return k1 + k2;
+  }
+  return k1;
+}
+
+function calcExtension(massG, spring) {
+  if(!spring) return 0;
+  const F = (massG / 1000) * g;
+  const noise = () => (Math.random() - 0.5) * 2 * spring.noiseLevel;
+
+  if(spring.stiff === 'nonlinear') {
+    // Rubber band: roughly x ∝ F^0.6 (softening at low F, stiffening at high)
+    const xNominal = Math.pow(F, 0.65) * 15 * (1 + noise() * 0.04);
+    return Math.min(xNominal, spring.maxExtension);
+  }
+  const k = getEffectiveK();
+  const xNominal = (F / k) * 1000; // mm
+  const xWithNoise = xNominal * (1 + noise() * 0.008);
+  return Math.min(xWithNoise, spring.maxExtension);
+}
+
+function isBeyondElastic(massG) {
+  if(!S.spring) return false;
+  const F = (massG / 1000) * g;
+  return F > S.spring.elasticLimit;
+}
+
+// ═══════════════════════════════════════════
+//  BUILD UI
+// ═══════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('springShelf');
+  shelf.innerHTML = '';
+  Object.entries(SPRINGS).forEach(([k,s]) => {
+    const el = document.createElement('div');
+    el.className = 'spring-card'; el.id = 'sp-'+k;
+    el.onclick = () => selectSpring(k);
+    const stiffClass = s.stiff==='stiff'?'b-stiff':s.stiff==='medium'?'b-med':s.stiff==='nonlinear'?'b-plastic':'b-soft';
+    el.innerHTML = `${springIconSVG(s)}
+      <div class="sc-info">
+        <div class="sc-name">${s.label}</div>
+        <div class="sc-desc">${s.name}</div>
+        <div class="sc-meta">
+          <span class="badge ${stiffClass}">${s.stiff==='nonlinear'?'NON-LINEAR':s.stiff.toUpperCase()}</span>
+          <span class="badge b-info">${s.k?'k='+s.k+'N/m':'Variable k'}</span>
+        </div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+
+  // Second spring for series/parallel
+  if(appMode === 1 || appMode === 2) {
+    const lbl = document.createElement('div');
+    lbl.className = 'shelf-label'; lbl.style.marginTop='10px';
+    lbl.textContent = '2ND SPRING';
+    shelf.appendChild(lbl);
+    ['spring_A','spring_B','spring_C'].forEach(k => {
+      const s = SPRINGS[k];
+      const el = document.createElement('div');
+      el.className = 'spring-card'; el.id = 'sp2-'+k;
+      el.onclick = () => selectSpring2(k);
+      el.innerHTML = `${springIconSVG(s)}
+        <div class="sc-info">
+          <div class="sc-name">${s.label}</div>
+          <div class="sc-desc">k = ${s.k} N/m</div>
+          <div class="sc-meta"><span class="badge b-info">SPRING 2</span></div>
+        </div>`;
+      shelf.appendChild(el);
+    });
+  }
+}
+
+function springIconSVG(s) {
+  const c = s.coilColor;
+  if(s.coilN === 0) {
+    // Rubber/bungee — wavy line
+    return `<svg class="sc-icon" viewBox="0 0 36 36">
+      <path d="M18,2 Q22,9 18,14 Q14,19 18,24 Q22,29 18,34"
+        fill="none" stroke="rgba(${c[0]},${c[1]},${c[2]},0.85)" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+  // Coil spring
+  const coils = Math.min(s.coilN, 8);
+  let path = `M18,2 `;
+  for(let i=0;i<coils;i++){
+    const y1=2+i*(32/coils), y2=2+(i+0.5)*(32/coils);
+    path += `Q4,${y1} 18,${y2} Q32,${y2+32/coils/2} 18,${y2+32/coils} `;
+  }
+  return `<svg class="sc-icon" viewBox="0 0 36 36">
+    <path d="${path}" fill="none" stroke="rgba(${c[0]},${c[1]},${c[2]},0.85)" stroke-width="${s.wireD}" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function buildControls() {
+  const el = document.getElementById('expControls');
+  el.innerHTML = '';
+
+  // Mass display
+  const maxMass = S.spring ? Math.min(1000, Math.floor(S.spring.elasticLimit/g*1000/100)*100) : 500;
+  el.innerHTML += `<div class="ctrl-group">
+    <div class="ctrl-label">MASS ON HANGER <span class="ctrl-val" id="vMass">${S.totalMass} g</span></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);padding:3px 0;">
+      Use ➕/➖ buttons to add 100g masses. Max safe: ${maxMass}g
+    </div>
+  </div>`;
+
+  if(appMode === 1 || appMode === 2) {
+    const k1 = S.spring ? S.spring.k||0 : '—';
+    const k2 = S.spring2 ? S.spring2.k||0 : '—';
+    const kEff = (S.spring && S.spring2)
+      ? appMode===1 ? ((k1*k2)/(k1+k2)).toFixed(1) : (k1+k2)
+      : '—';
+    el.innerHTML += `<div class="ctrl-group">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent);padding:5px 8px;background:var(--panel2);border:1px solid var(--border);border-radius:4px;line-height:1.8;">
+        ${appMode===1
+          ? `SERIES: k_eff = k₁k₂/(k₁+k₂)<br>${k1}×${k2}/(${k1}+${k2}) = <b>${kEff}</b> N/m`
+          : `PARALLEL: k_eff = k₁+k₂<br>${k1}+${k2} = <b>${kEff}</b> N/m`}
+      </div>
+    </div>`;
+  }
+
+  if(appMode === 4) {
+    el.innerHTML += `<div class="ctrl-group">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);padding:4px 0;line-height:1.7;">
+        Load to 500g, then unload. Compare loading vs unloading extensions to see hysteresis.
+      </div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--accent3);padding:3px 0;">
+        Phase: <span id="loadPhase">${S.unloading?'UNLOADING':'LOADING'}</span>
+      </div>
+    </div>`;
+  }
+
+  el.innerHTML += `<div class="ctrl-group">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);padding:3px 0;">
+      F = mg = ${((S.totalMass/1000)*g).toFixed(2)} N &nbsp;|&nbsp;
+      x = ${S.currentX.toFixed(1)} mm
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  SELECTION
+// ═══════════════════════════════════════════
+function selectSpring(k) {
+  S.spring = SPRINGS[k];
+  S.totalMass = 0; S.dataPoints = []; S.unloadPoints = [];
+  S.beyondElastic = false; S.permanentSet = 0;
+  S.currentF = 0; S.currentX = 0;
+  S.oscTarget = 0; S.oscAnim = 0;
+  document.querySelectorAll('.spring-card').forEach(c=>{ if(!c.id.startsWith('sp2-')) c.classList.remove('sel'); });
+  document.getElementById('sp-'+k).classList.add('sel');
+  document.getElementById('ftSpring').textContent = S.spring.label;
+  document.getElementById('rdSpring').textContent = S.spring.label+' ('+S.spring.name+')';
+  document.getElementById('rdL0').textContent = S.spring.L0+' mm';
+  document.getElementById('rdLimit').textContent = S.spring.elasticLimit.toFixed(0)+' N';
+  ['btnAdd','btnRemove','btnRecord','btnSweep'].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById('btnRemove').disabled = true;
+  if(!S.startTime){S.startTime=Date.now();startTimer();}
+  buildControls(); liveUpdate(); drawLab(); updateEdu();
+  toast('Spring loaded: '+S.spring.label+' — add masses to extend','info');
+}
+
+function selectSpring2(k) {
+  S.spring2 = SPRINGS[k];
+  S.dataPoints = []; S.totalMass = 0;
+  document.querySelectorAll('[id^="sp2-"]').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('sp2-'+k).classList.add('sel');
+  buildControls(); liveUpdate(); drawLab();
+  toast('Spring 2 = '+S.spring2.label,'info');
+}
+
+function setMode(m) {
+  appMode = m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className = 'mode-tab'+(i===m?' '+MODES[m].color:'');
+  });
+  document.getElementById('ftMode').textContent = MODES[m].name;
+  document.getElementById('rdMode').textContent = MODES[m].name;
+  S.spring = null; S.spring2 = null; S.totalMass = 0;
+  S.dataPoints = []; S.unloadPoints = []; S.unloading = false;
+  S.beyondElastic = false; S.permanentSet = 0;
+  S.currentF = 0; S.currentX = 0;
+  buildShelf(); buildControls(); liveUpdate(); drawLab(); drawGraph();
+  toast(MODES[m].desc,'info');
+}
+
+// ═══════════════════════════════════════════
+//  MASS CONTROLS
+// ═══════════════════════════════════════════
+function addMass() {
+  if(!S.spring) return;
+  const maxSafe = Math.floor(S.spring.elasticLimit / g * 1000 / 100) * 100;
+  const limit = appMode === 3 ? 1200 : maxSafe; // elastic limit mode allows overload
+  if(S.totalMass >= 1000){ toast('Maximum mass reached (1000g)!'); return; }
+  if(S.unloading){ toast('Currently unloading — use Remove Mass'); return; }
+
+  S.totalMass = Math.min(1000, S.totalMass + 100);
+  document.getElementById('btnRemove').disabled = false;
+  if(S.totalMass >= 1000) document.getElementById('btnAdd').disabled = true;
+
+  // Check elastic limit
+  if(appMode === 3 && isBeyondElastic(S.totalMass) && !S.beyondElastic) {
+    S.beyondElastic = true;
+    toast('⚠ ELASTIC LIMIT EXCEEDED — permanent deformation occurring!','');
+  }
+  if(S.beyondElastic) {
+    S.permanentSet += (Math.random() * 1.5 + 0.5);
+  }
+
+  // Check if should switch to unloading in mode 4
+  if(appMode === 4 && S.totalMass >= 500 && !S.unloading) {
+    document.getElementById('btnAdd').disabled = true;
+    toast('Maximum loading reached — now REMOVE masses to record unloading curve','info');
+  }
+
+  liveUpdate(); buildControls(); drawLab();
+  document.getElementById('vMass').textContent = S.totalMass+' g';
+}
+
+function removeMass() {
+  if(!S.spring || S.totalMass === 0) return;
+
+  if(appMode === 4 && !S.unloading && S.totalMass === 500) {
+    S.unloading = true;
+    document.getElementById('btnAdd').disabled = true;
+    toast('UNLOADING phase — record extension at each step','info');
+  }
+
+  S.totalMass = Math.max(0, S.totalMass - 100);
+  document.getElementById('btnAdd').disabled = (appMode===4&&!S.unloading)?false:S.totalMass>=1000;
+  if(S.totalMass === 0){
+    document.getElementById('btnRemove').disabled = true;
+    if(appMode === 4) S.unloading = false;
+  }
+
+  liveUpdate(); buildControls(); drawLab();
+  document.getElementById('vMass').textContent = S.totalMass+' g';
+}
+
+function liveUpdate() {
+  if(!S.spring){ S.currentF=0; S.currentX=0; updateReadouts(); return; }
+  const x = calcExtension(S.totalMass, S.spring) + S.permanentSet;
+  S.currentF = (S.totalMass / 1000) * g;
+  S.currentX = Math.max(0, x);
+  S.oscTarget = S.currentX;
+  updateReadouts();
+}
+
+function updateReadouts() {
+  const F = S.currentF, x = S.currentX;
+  const k = x > 0.5 ? (F / (x/1000)) : null;
+  document.getElementById('rdF').textContent = F.toFixed(2)+' N';
+  document.getElementById('rdX').textContent = x.toFixed(1)+' mm';
+  document.getElementById('rdK').textContent = k ? k.toFixed(1)+' N/m' : '—';
+  document.getElementById('rdMass').textContent = S.totalMass+' g';
+  document.getElementById('rdL').textContent = S.spring ? (S.spring.L0+x).toFixed(1)+' mm' : '—';
+  document.getElementById('ftF').textContent = F.toFixed(2)+' N';
+  document.getElementById('ftX').textContent = x.toFixed(1)+' mm';
+  document.getElementById('ftK').textContent = k ? k.toFixed(0)+' N/m' : '—';
+  if(k && S.spring && S.spring.k){
+    const errPct = Math.abs(k - getEffectiveK()) / getEffectiveK() * 100;
+    document.getElementById('rdK').className = 'rv big'+(errPct<5?' good':errPct<15?' warn':' bad');
+  }
+  updateBadge();
+}
+
+function recordPoint() {
+  if(!S.spring){ toast('Select a spring first!'); return; }
+  if(S.totalMass === 0){ toast('Add at least one mass!'); return; }
+  const x = calcExtension(S.totalMass, S.spring) + S.permanentSet;
+  const F = (S.totalMass / 1000) * g;
+  const k_calc = x > 0.1 ? F / (x/1000) : null;
+
+  const point = { mass:S.totalMass, F, x, k_calc };
+
+  if(appMode === 4 && S.unloading) {
+    S.unloadPoints.push(point);
+    toast('✓ Unloading point: '+F.toFixed(2)+'N → x='+x.toFixed(1)+'mm','good');
+  } else {
+    S.dataPoints.push({ ...point, loading:true });
+    if(S.dataPoints.length >= 3) document.getElementById('btnVerify').disabled = false;
+    toast('✓ Recorded: F='+F.toFixed(2)+'N, x='+x.toFixed(1)+'mm'+( k_calc?', k='+k_calc.toFixed(1)+'N/m':''),'good');
+  }
+
+  S.dataPoints.sort((a,b)=>a.F-b.F);
+  document.getElementById('rdPoints').textContent = S.dataPoints.length + (S.unloadPoints.length?'+'+S.unloadPoints.length:'');
+  addDataRow(point, S.unloading);
+  calcRegression();
+  drawGraph(); drawLab();
+}
+
+function addDataRow(d, unloading) {
+  const el = document.getElementById('dataTable');
+  const row = document.createElement('div');
+  row.className = 'data-row';
+  const kc = d.k_calc ? d.k_calc.toFixed(0) : '—';
+  const kcls = d.k_calc && S.spring && S.spring.k
+    ? Math.abs(d.k_calc-getEffectiveK())/getEffectiveK()<0.06?'data-cell good':'data-cell warn'
+    : 'data-cell';
+  row.innerHTML=`<div class="data-cell${unloading?' warn':''}">${d.mass}</div>
+    <div class="data-cell">${d.F.toFixed(2)}</div>
+    <div class="data-cell">${d.x.toFixed(1)}</div>
+    <div class="${kcls}">${kc}</div>`;
+  el.appendChild(row);
+  el.scrollTop = el.scrollHeight;
+}
+
+function autoSweep() {
+  if(!S.spring || S.sweeping) return;
+  S.sweeping = true; S.totalMass = 0; S.dataPoints = []; S.unloadPoints = [];
+  document.getElementById('dataTable').innerHTML = '';
+  document.getElementById('rdPoints').textContent = '0';
+  const maxSafe = Math.floor(S.spring.elasticLimit / g * 1000 / 100) * 100;
+  const steps = Math.min(8, maxSafe / 100);
+  let i = 0;
+  toast('Auto-adding masses 0 → '+steps*100+'g...','info');
+  const iv = setInterval(()=>{
+    if(i > 0) addMass();
+    if(S.totalMass > 0) recordPoint();
+    i++;
+    if(i > steps){ clearInterval(iv); S.sweeping=false;
+      toast('✓ Sweep complete — '+S.dataPoints.length+' points collected','good'); }
+  }, 350);
+}
+
+function calcRegression() {
+  const pts = S.dataPoints.filter(p=>p.x>0.5);
+  if(pts.length < 2) return;
+  const n=pts.length;
+  // Hooke's law: F = k*x → regress F vs x (in metres)
+  const sumX=pts.reduce((s,p)=>s+p.x/1000,0);
+  const sumY=pts.reduce((s,p)=>s+p.F,0);
+  const sumXY=pts.reduce((s,p)=>s+(p.x/1000)*p.F,0);
+  const sumX2=pts.reduce((s,p)=>s+(p.x/1000)**2,0);
+  const slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX**2);
+  const inter=(sumY-slope*sumX)/n;
+  const yMean=sumY/n;
+  const SStot=pts.reduce((s,p)=>s+(p.F-yMean)**2,0);
+  const SSres=pts.reduce((s,p)=>s+(p.F-(slope*(p.x/1000)+inter))**2,0);
+  const r2=Math.max(0,1-SSres/SStot);
+  S.rSquared=r2; S.slopeK=slope;
+  document.getElementById('rdR2').textContent=r2.toFixed(4);
+  document.getElementById('rdR2').className='rv'+(r2>0.998?' good':r2>0.99?' warn':' bad');
+}
+
+// ═══════════════════════════════════════════
+//  VERIFY
+// ═══════════════════════════════════════════
+function verifyHooke() {
+  if(S.dataPoints.length < 3){ toast('Need at least 3 data points!'); return; }
+  calcRegression();
+  const kEff = getEffectiveK();
+  const kMeas = S.slopeK;
+  const errPct = (S.spring.stiff!=='nonlinear') ? Math.abs(kMeas-kEff)/kEff*100 : null;
+  const isOhmic = S.spring.stiff !== 'nonlinear';
+  const verified = S.rSquared > 0.99 && (!errPct||errPct<10);
+  const elapsed = S.startTime ? Math.floor((Date.now()-S.startTime)/1000):0;
+
+  let tableStr='';
+  S.dataPoints.forEach(p=>{tableStr+=`  ${p.mass}g   ${p.F.toFixed(2)}N   ${p.x.toFixed(1)}mm   ${p.k_calc?p.k_calc.toFixed(0):' — '}N/m\n`;});
+
+  document.getElementById('resTitle').textContent = verified?'✓ HOOKE\'S LAW VERIFIED':'⚠ ANALYSIS COMPLETE';
+  document.getElementById('resTitle').style.color = verified?'var(--accent2)':'var(--warning)';
+  document.getElementById('resultBox').style.borderColor = verified?'var(--accent2)':'var(--warning)';
+
+  document.getElementById('resBody').innerHTML=`
+    <p>Spring: <b>${S.spring.label}</b> — ${S.spring.name}</p>
+    <p>Mode: <b>${MODES[appMode].name}</b></p>
+    <div class="res-big">F = k × x</div>
+    <div class="res-formula">  Mass   F(N)   x(mm)  k(N/m)\n${tableStr}</div>
+    <p>Slope (k from graph): <b>${kMeas?kMeas.toFixed(1)+' N/m':'—'}</b></p>
+    ${kEff?`<p>Nominal k: <b>${kEff} N/m</b> &nbsp;|&nbsp; Error: <b>${errPct?errPct.toFixed(1)+'%':'—'}</b></p>`:''}
+    <p>R² (linearity): <b>${S.rSquared?S.rSquared.toFixed(4):'—'}</b></p>
+    <p>Data points: <b>${S.dataPoints.length}</b> &nbsp;|&nbsp; Time: <b>${Math.floor(elapsed/60)}m ${elapsed%60}s</b></p>
+    <p style="margin-top:8px;color:${verified?'var(--accent2)':'var(--warning)'}">
+      ${verified
+        ? '✓ F-x graph is linear through origin — Hooke\'s Law confirmed.'
+        : isOhmic
+          ? '⚠ Linearity below threshold — check setup or add more points.'
+          : '⚠ Non-linear as expected — rubber/bungee does NOT obey Hooke\'s Law precisely.'}
+    </p>`;
+  document.getElementById('resultOverlay').classList.add('show');
+  clearInterval(S.timerID);
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');resetAll();}
+
+// ═══════════════════════════════════════════
+//  CANVAS — SPRING APPARATUS
+// ═══════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+// Oscillation physics
+function updateOsc(){
+  if(!S.spring) return;
+  const dt=0.016;
+  const target=S.oscTarget;
+  const k_osc=1.0; // spring constant for animation damping
+  const damp=0.18;
+  const err=target-S.oscAnim;
+  S.oscVel+=err*k_osc*dt;
+  S.oscVel*=(1-damp);
+  S.oscAnim+=S.oscVel;
+}
+
+function drawLab(){
+  const W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+
+  // BG
+  const bg=ctx.createRadialGradient(W/2,H*0.25,30,W/2,H*0.25,W*0.85);
+  bg.addColorStop(0,'#0d2040'); bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(30,58,95,0.2)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Bench / floor
+  const floorY=H*0.87;
+  const bg2=ctx.createLinearGradient(0,floorY,0,H);
+  bg2.addColorStop(0,'#18263a');bg2.addColorStop(0.07,'#0d1828');bg2.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg2; ctx.fillRect(0,floorY,W,H-floorY);
+  const eg=ctx.createLinearGradient(0,0,W,0);
+  eg.addColorStop(0,'rgba(0,212,255,0)');eg.addColorStop(0.5,'rgba(0,212,255,0.18)');eg.addColorStop(1,'rgba(0,212,255,0)');
+  ctx.fillStyle=eg; ctx.fillRect(0,floorY-1,W,3);
+  ctx.strokeStyle='rgba(0,212,255,0.2)'; ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,floorY);ctx.lineTo(W,floorY);ctx.stroke();
+
+  // Ceiling bar
+  const ceilY=H*0.06;
+  ctx.fillStyle='rgba(40,65,100,0.85)';
+  ctx.fillRect(0,ceilY-6,W,12);
+  ctx.strokeStyle='rgba(0,212,255,0.3)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,ceilY+6);ctx.lineTo(W,ceilY+6);ctx.stroke();
+  ctx.fillStyle='rgba(0,212,255,0.3)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+  ctx.fillText('// RIGID SUPPORT BAR',14,ceilY+3);
+
+  if(!S.spring){
+    ctx.fillStyle='rgba(0,212,255,0.12)'; ctx.font="13px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('SELECT A SPRING FROM THE SHELF',W/2,H*0.5);
+    ctx.font="10px 'Share Tech Mono'"; ctx.fillStyle='rgba(0,212,255,0.07)';
+    ctx.fillText('THEN ADD MASSES AND RECORD EXTENSION',W/2,H*0.5+24);
+    // Draw empty stand
+    ctx.save(); drawRetortStand(ctx, W*0.5, ceilY, floorY, W, H); ctx.restore();
+    return;
+  }
+
+  updateOsc();
+
+  const cx = W * 0.5;
+  ctx.save(); drawRetortStand(ctx, cx, ceilY, floorY, W, H); ctx.restore();
+
+  const springTopY = ceilY+10;
+  const L0px = S.spring.L0 * 2.2; // natural length in pixels
+  const extPx = S.oscAnim * 2.2;
+  const springBotY = springTopY + L0px + extPx;
+
+  // Ruler / scale on the side
+  ctx.save(); drawRuler(ctx, cx+120, springTopY, springTopY+L0px+100, H); ctx.restore();
+
+  // Spring 1
+  ctx.save();
+  if(appMode===1){
+    // Series — two springs stacked vertically
+    const mid=(springTopY+springBotY)/2;
+    drawSpring(ctx, cx, springTopY, mid, S.spring, S.totalMass>0);
+    drawSpring(ctx, cx, mid, springBotY, S.spring2||SPRINGS['spring_B'], S.totalMass>0);
+    // Spring label
+    ctx.fillStyle='rgba(0,212,255,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText('k₁='+S.spring.k,cx+18,springTopY+10);
+    ctx.fillText('k₂='+(S.spring2?S.spring2.k:50),cx+18,mid+10);
+  } else if(appMode===2){
+    // Parallel — two springs side by side
+    drawSpring(ctx, cx-18, springTopY, springBotY, S.spring, S.totalMass>0);
+    drawSpring(ctx, cx+18, springTopY, springBotY, S.spring2||SPRINGS['spring_B'], S.totalMass>0);
+    // Connecting bar at bottom
+    ctx.strokeStyle='rgba(200,200,200,0.7)'; ctx.lineWidth=4; ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx-30,springBotY);ctx.lineTo(cx+30,springBotY);ctx.stroke();
+    ctx.fillStyle='rgba(0,212,255,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText('k₁',cx-30,springTopY+14);
+    ctx.fillText('k₂',cx+6,springTopY+14);
+  } else {
+    drawSpring(ctx, cx, springTopY, springBotY, S.spring, S.totalMass>0);
+  }
+  ctx.restore();
+
+  // Hook at spring bottom
+  ctx.save(); drawHook(ctx, cx, springBotY); ctx.restore();
+
+  // Mass hanger + slotted masses
+  if(S.totalMass > 0){
+    ctx.save(); drawMassHanger(ctx, cx, springBotY+8, S.totalMass, floorY); ctx.restore();
+  }
+
+  // Extension arrows
+  if(S.currentX > 0.5){
+    ctx.save(); drawExtensionArrow(ctx, cx-95, springTopY, springBotY, S.spring.L0, S.oscAnim, W, H); ctx.restore();
+  }
+
+  // Elastic limit warning
+  if(S.beyondElastic){
+    ctx.save();
+    ctx.fillStyle='rgba(255,51,85,0.25)';
+    ctx.fillRect(0,H*0.85,W,H*0.04);
+    ctx.fillStyle='rgba(255,51,85,0.8)'; ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('⚠ ELASTIC LIMIT EXCEEDED — PERMANENT DEFORMATION',W/2,H*0.87+8);
+    ctx.restore();
+  }
+
+  // Bottom formula label
+  ctx.fillStyle='rgba(0,212,255,0.28)'; ctx.font="10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('F = k × x  //  '+MODES[appMode].name, W/2, H*0.97);
+}
+
+function drawRetortStand(ctx,cx,ceilY,floorY,W,H){
+  const standX=cx-90;
+  // Vertical pole
+  ctx.strokeStyle='rgba(100,130,170,0.5)'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(standX,ceilY+8);ctx.lineTo(standX,floorY-4);ctx.stroke();
+  // Base
+  ctx.fillStyle='rgba(50,70,110,0.8)';
+  rrect(ctx,standX-50,floorY-8,100,8,3,true,false);
+  ctx.strokeStyle='rgba(80,120,180,0.4)'; ctx.lineWidth=1;
+  rrect(ctx,standX-50,floorY-8,100,8,3,false,true);
+  // Horizontal arm
+  ctx.strokeStyle='rgba(100,130,170,0.5)'; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(standX,ceilY+8);ctx.lineTo(cx,ceilY+8);ctx.stroke();
+  // Clamp
+  ctx.fillStyle='rgba(60,85,130,0.8)';
+  rrect(ctx,standX-6,ceilY+4,12,20,3,true,false);
+  ctx.strokeStyle='rgba(80,120,180,0.4)'; ctx.lineWidth=1;
+  rrect(ctx,standX-6,ceilY+4,12,20,3,false,true);
+  // Label
+  ctx.fillStyle='rgba(0,212,255,0.3)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('RETORT',standX,floorY+12); ctx.fillText('STAND',standX,floorY+22);
+}
+
+function drawSpring(ctx, x, topY, botY, spring, loaded){
+  const c = spring.coilColor;
+  const L = botY - topY;
+  const isRubber = spring.coilN === 0;
+  const col = `rgba(${c[0]},${c[1]},${c[2]},0.85)`;
+
+  if(isRubber){
+    // Wavy/stretched rubber
+    const seg=18;
+    ctx.strokeStyle=col; ctx.lineWidth=spring.wireD; ctx.lineCap='round';
+    ctx.beginPath();
+    for(let i=0;i<=seg;i++){
+      const yy=topY+L*i/seg;
+      const amp=loaded?8*Math.sin(i/seg*Math.PI)*0.5:5;
+      const xx=x+(i%2===0?-amp:amp);
+      i===0?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);
+    }
+    ctx.stroke();
+  } else {
+    // Coil spring
+    const coils = spring.coilN;
+    const segPerCoil = 16;
+    const total = coils * segPerCoil;
+    ctx.strokeStyle=col; ctx.lineWidth=spring.wireD; ctx.lineCap='round';
+    ctx.beginPath();
+    // Top straight
+    ctx.moveTo(x,topY); ctx.lineTo(x,topY+L*0.04);
+    // Coils
+    for(let i=0;i<=total;i++){
+      const t=i/total;
+      const yy=topY+L*0.04 + t*(L*0.92);
+      const angle=(i/segPerCoil)*Math.PI*2;
+      const r=8+spring.wireD;
+      const xx=x+Math.cos(angle)*r;
+      ctx.lineTo(xx,yy);
+    }
+    // Bottom straight
+    ctx.lineTo(x,botY);
+    ctx.stroke();
+    // Highlight coil depth
+    for(let i=0;i<coils;i++){
+      const yy=topY+L*0.04+((i+0.25)/coils)*(L*0.92);
+      ctx.beginPath();ctx.arc(x,yy,spring.wireD*0.4,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${Math.min(255,c[0]+60)},${Math.min(255,c[1]+60)},${Math.min(255,c[2]+60)},0.35)`;
+      ctx.fill();
+    }
+  }
+}
+
+function drawHook(ctx, x, y){
+  ctx.strokeStyle='rgba(200,200,200,0.7)'; ctx.lineWidth=2; ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+10);
+  ctx.arc(x+5,y+10,5,Math.PI,0,false);
+  ctx.stroke();
+}
+
+function drawMassHanger(ctx, x, topY, totalMass, floorY){
+  const numSlabs = totalMass / 100;
+  const hangerH = 28; const slabH = 14; const slabW = 60;
+  // Hanger rod
+  ctx.strokeStyle='rgba(180,180,180,0.6)'; ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(x,topY);ctx.lineTo(x,topY+hangerH);ctx.stroke();
+  // Hanger base bar
+  ctx.fillStyle='rgba(140,150,170,0.7)';
+  rrect(ctx,x-slabW/2,topY+hangerH,slabW,8,2,true,false);
+  ctx.strokeStyle='rgba(180,190,210,0.5)'; ctx.lineWidth=1;
+  rrect(ctx,x-slabW/2,topY+hangerH,slabW,8,2,false,true);
+  // Slotted masses
+  for(let i=0;i<Math.min(numSlabs,10);i++){
+    const my=topY+hangerH+8+i*slabH;
+    if(my+slabH > floorY-2) break;
+    const mColor = i%2===0 ? [80,110,160] : [70,95,145];
+    ctx.fillStyle=`rgba(${mColor[0]},${mColor[1]},${mColor[2]},0.85)`;
+    rrect(ctx,x-slabW/2+2,my,slabW-4,slabH-2,2,true,false);
+    ctx.strokeStyle=`rgba(${mColor[0]+40},${mColor[1]+40},${mColor[2]+40},0.5)`;
+    ctx.lineWidth=0.8; rrect(ctx,x-slabW/2+2,my,slabW-4,slabH-2,2,false,true);
+    // Slot hole
+    ctx.beginPath();ctx.ellipse(x,my+slabH/2-1,4,3,0,0,Math.PI*2);
+    ctx.fillStyle='rgba(20,30,50,0.7)'; ctx.fill();
+    // Mass label
+    ctx.fillStyle='rgba(200,220,255,0.6)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('100g',x,my+slabH-4);
+  }
+  // Total label
+  const totalY = topY+hangerH+8+Math.min(numSlabs,10)*slabH+4;
+  ctx.fillStyle='rgba(255,187,0,0.7)'; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText(totalMass+'g = '+(totalMass/1000*g).toFixed(2)+'N', x, Math.min(totalY, floorY-4));
+}
+
+function drawExtensionArrow(ctx, x, springTopY, springBotY, L0, extMm, W, H){
+  const L0px = L0 * 2.2;
+  const natBotY = springTopY + L0px;
+  const extPx = extMm * 2.2;
+
+  // Natural length bracket
+  ctx.strokeStyle='rgba(0,212,255,0.4)'; ctx.lineWidth=1; ctx.setLineDash([4,3]);
+  ctx.beginPath();ctx.moveTo(x-10,springTopY);ctx.lineTo(x+8,springTopY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-10,natBotY);ctx.lineTo(x+8,natBotY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(0,212,255,0.35)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x,springTopY);ctx.lineTo(x,natBotY);ctx.stroke();
+  ctx.fillStyle='rgba(0,212,255,0.5)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='right';
+  ctx.fillText('L₀='+L0+'mm',x-3,(springTopY+natBotY)/2+3);
+
+  if(extMm > 0.5){
+    // Extension bracket
+    ctx.strokeStyle='rgba(57,255,20,0.6)'; ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(x-10,natBotY);ctx.lineTo(x-10,springBotY);ctx.stroke();
+    // Arrow heads
+    ctx.beginPath();ctx.moveTo(x-15,natBotY+4);ctx.lineTo(x-10,natBotY);ctx.lineTo(x-5,natBotY+4);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-15,springBotY-4);ctx.lineTo(x-10,springBotY);ctx.lineTo(x-5,springBotY-4);ctx.stroke();
+    ctx.fillStyle='rgba(57,255,20,0.8)'; ctx.font="bold 9px 'Share Tech Mono'"; ctx.textAlign='right';
+    ctx.fillText('x='+extMm.toFixed(1)+'mm',x-3,(natBotY+springBotY)/2+3);
+    // Dashed natural length line across
+    ctx.strokeStyle='rgba(255,187,0,0.3)'; ctx.lineWidth=1; ctx.setLineDash([6,4]);
+    ctx.beginPath();ctx.moveTo(x+12,natBotY);ctx.lineTo(x+90,natBotY);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,187,0,0.4)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='left';
+    ctx.fillText('natural bottom',x+14,natBotY-3);
+  }
+}
+
+function drawRuler(ctx, x, topY, maxY, H){
+  const rulerH = maxY - topY;
+  if(rulerH < 20) return;
+  // Ruler body
+  ctx.fillStyle='rgba(240,230,200,0.06)';
+  ctx.fillRect(x,topY,18,rulerH);
+  ctx.strokeStyle='rgba(240,230,200,0.2)'; ctx.lineWidth=0.8;
+  ctx.strokeRect(x,topY,18,rulerH);
+  // Tick marks — every 10mm = 22px
+  const mmPerPx = 1/2.2;
+  const maxMM = rulerH * mmPerPx;
+  for(let mm=0;mm<=maxMM;mm+=10){
+    const ty = topY + mm * 2.2;
+    const isMajor = mm%50===0;
+    const tickW = isMajor ? 12 : mm%20===0 ? 9 : 5;
+    ctx.strokeStyle=isMajor?'rgba(200,190,150,0.5)':'rgba(200,190,150,0.25)'; ctx.lineWidth=0.8;
+    ctx.beginPath();ctx.moveTo(x,ty);ctx.lineTo(x+tickW,ty);ctx.stroke();
+    if(isMajor){
+      ctx.fillStyle='rgba(200,190,150,0.45)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='left';
+      ctx.fillText(mm,x+13,ty+3);
+    }
+  }
+  ctx.fillStyle='rgba(200,190,150,0.3)'; ctx.font="7px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.save();ctx.translate(x+9,topY+rulerH/2);ctx.rotate(-Math.PI/2);
+  ctx.fillText('mm',0,0);ctx.restore();
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+  if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  GRAPH — F vs x
+// ═══════════════════════════════════════════
+function drawGraph(){
+  const gc=document.getElementById('graphCanvas');
+  const gx=gc.getContext('2d');
+  const W=gc.width, H=gc.height;
+  gx.clearRect(0,0,W,H);
+  gx.fillStyle='rgba(8,12,20,0.95)'; gx.fillRect(0,0,W,H);
+  const PAD={l:36,r:12,t:14,b:24};
+  const gW=W-PAD.l-PAD.r, gH=H-PAD.t-PAD.b;
+
+  // Axes
+  gx.strokeStyle='rgba(0,212,255,0.3)'; gx.lineWidth=1;
+  gx.beginPath();gx.moveTo(PAD.l,PAD.t);gx.lineTo(PAD.l,PAD.t+gH);
+  gx.lineTo(PAD.l+gW,PAD.t+gH);gx.stroke();
+
+  // Labels
+  gx.fillStyle='rgba(0,212,255,0.45)'; gx.font="8px 'Share Tech Mono'"; gx.textAlign='center';
+  gx.fillText('EXTENSION x (mm)',PAD.l+gW/2,H-3);
+  gx.save();gx.translate(9,PAD.t+gH/2);gx.rotate(-Math.PI/2);gx.fillText('FORCE F (N)',0,0);gx.restore();
+
+  const allPts=[...S.dataPoints,...S.unloadPoints];
+  if(allPts.length===0){
+    gx.fillStyle='rgba(0,212,255,0.15)'; gx.font="9px 'Share Tech Mono'"; gx.textAlign='center';
+    gx.fillText('Add masses and record to plot F-x graph',W/2,H/2);
+    return;
+  }
+
+  const maxX=Math.max(5,...allPts.map(p=>p.x))*1.15;
+  const maxF=Math.max(0.5,...allPts.map(p=>p.F))*1.15;
+  const toX=x=>PAD.l+(x/maxX)*gW;
+  const toY=f=>PAD.t+gH-(f/maxF)*gH;
+
+  // Grid
+  gx.strokeStyle='rgba(30,58,95,0.4)'; gx.lineWidth=0.5;
+  for(let i=0;i<=4;i++){
+    const lx=PAD.l+gW*i/4; gx.beginPath();gx.moveTo(lx,PAD.t);gx.lineTo(lx,PAD.t+gH);gx.stroke();
+    const ly=PAD.t+gH*i/4; gx.beginPath();gx.moveTo(PAD.l,ly);gx.lineTo(PAD.l+gW,ly);gx.stroke();
+    gx.fillStyle='rgba(0,212,255,0.3)'; gx.font="7px 'Share Tech Mono'";
+    gx.textAlign='center'; gx.fillText((maxX*i/4).toFixed(0),lx,PAD.t+gH+12);
+    gx.textAlign='right'; gx.fillText((maxF*(4-i)/4).toFixed(1),PAD.l-3,ly+3);
+  }
+
+  // Best-fit / theoretical line
+  if(S.slopeK){
+    gx.strokeStyle='rgba(0,212,255,0.3)'; gx.lineWidth=1.5; gx.setLineDash([5,4]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));
+    gx.lineTo(toX(maxX),toY(S.slopeK*(maxX/1000)));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(0,212,255,0.5)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='left';
+    gx.fillText('k='+S.slopeK.toFixed(0)+'N/m',PAD.l+4,PAD.t+10);
+  }
+
+  // Theoretical Hooke's line
+  if(S.spring&&S.spring.k&&S.spring.stiff!=='nonlinear'){
+    const k=getEffectiveK();
+    gx.strokeStyle='rgba(255,107,53,0.2)'; gx.lineWidth=1; gx.setLineDash([3,5]);
+    gx.beginPath();gx.moveTo(toX(0),toY(0));gx.lineTo(toX(maxX),toY(k*maxX/1000));gx.stroke();
+    gx.setLineDash([]);
+    gx.fillStyle='rgba(255,107,53,0.4)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+    gx.fillText('Theoretical',PAD.l+gW-2,PAD.t+gH-4);
+  }
+
+  // Elastic limit line
+  if(S.spring){
+    const Felim=S.spring.elasticLimit;
+    if(Felim<maxF){
+      gx.strokeStyle='rgba(255,51,85,0.35)'; gx.lineWidth=1; gx.setLineDash([6,3]);
+      gx.beginPath();gx.moveTo(PAD.l,toY(Felim));gx.lineTo(PAD.l+gW,toY(Felim));gx.stroke();
+      gx.setLineDash([]);
+      gx.fillStyle='rgba(255,51,85,0.5)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='left';
+      gx.fillText('elastic limit',PAD.l+4,toY(Felim)-2);
+    }
+  }
+
+  // Loading curve (green)
+  if(S.dataPoints.length>0){
+    gx.strokeStyle='rgba(57,255,20,0.55)'; gx.lineWidth=1.5;
+    gx.beginPath();
+    S.dataPoints.forEach((p,i)=>i===0?gx.moveTo(toX(p.x),toY(p.F)):gx.lineTo(toX(p.x),toY(p.F)));
+    gx.stroke();
+    S.dataPoints.forEach(p=>{
+      gx.save();gx.shadowBlur=6;gx.shadowColor='rgba(57,255,20,0.5)';
+      gx.beginPath();gx.arc(toX(p.x),toY(p.F),4,0,Math.PI*2);
+      gx.fillStyle='#39ff14';gx.fill();gx.restore();
+    });
+  }
+
+  // Unloading curve (orange — hysteresis)
+  if(S.unloadPoints.length>0){
+    gx.strokeStyle='rgba(255,107,53,0.55)'; gx.lineWidth=1.5;
+    gx.beginPath();
+    S.unloadPoints.forEach((p,i)=>i===0?gx.moveTo(toX(p.x),toY(p.F)):gx.lineTo(toX(p.x),toY(p.F)));
+    gx.stroke();
+    S.unloadPoints.forEach(p=>{
+      gx.beginPath();gx.arc(toX(p.x),toY(p.F),3.5,0,Math.PI*2);
+      gx.fillStyle='#ff6b35';gx.fill();
+    });
+    gx.fillStyle='rgba(255,107,53,0.6)'; gx.font="7px 'Share Tech Mono'"; gx.textAlign='right';
+    gx.fillText('Unloading',PAD.l+gW-2,PAD.t+10);
+  }
+}
+
+function exportGraph(){
+  const a=document.createElement('a');
+  a.download='hookes-law-fx.png';
+  a.href=document.getElementById('graphCanvas').toDataURL();
+  a.click();
+}
+
+// ═══════════════════════════════════════════
+//  EDUCATION
+// ═══════════════════════════════════════════
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(!S.spring){h='Select a spring to see physics.';document.getElementById('eduContent').innerHTML=h;return;}
+  const s=S.spring;
+  h+=`<b>${s.label} — ${s.name}</b><br>`;
+  h+=`<span class="eq">${s.info}</span>`;
+  h+=`<br><b>Hooke's Law:</b>`;
+  h+=`<span class="eq">F = k × x</span>`;
+  h+=`<span class="eq">k = F / x  (spring constant, N/m)</span>`;
+  h+=`<span class="eq">x = F / k  (extension in metres)</span>`;
+  if(s.k){
+    h+=`<span class="eq">This spring: k = ${s.k} N/m</span>`;
+    h+=`<span class="eq">Elastic limit: ${s.elasticLimit} N = ${(s.elasticLimit/g*1000).toFixed(0)} g</span>`;
+  }
+  if(appMode===1){
+    const k2=S.spring2?S.spring2.k:50;
+    h+=`<br><b>Series combination:</b>`;
+    h+=`<span class="eq">1/k_eff = 1/k₁ + 1/k₂</span>`;
+    h+=`<span class="eq">k_eff = ${((s.k||20)*k2/((s.k||20)+k2)).toFixed(1)} N/m</span>`;
+    h+=`<span class="eq">Softer than either individual spring</span>`;
+  }
+  if(appMode===2){
+    const k2=S.spring2?S.spring2.k:50;
+    h+=`<br><b>Parallel combination:</b>`;
+    h+=`<span class="eq">k_eff = k₁ + k₂ = ${(s.k||20)+k2} N/m</span>`;
+    h+=`<span class="eq">Stiffer than either individual spring</span>`;
+  }
+  if(appMode===3){
+    h+=`<br><b>Elastic limit:</b>`;
+    h+=`<span class="eq">Beyond F=${s.elasticLimit}N → permanent set</span>`;
+    h+=`<span class="eq">Spring does not return to original length</span>`;
+    h+=`<span class="eq">Graph becomes non-linear past elastic limit</span>`;
+  }
+  if(appMode===4){
+    h+=`<br><b>Hysteresis:</b>`;
+    h+=`<span class="eq">Loading ≠ Unloading curves → energy loss</span>`;
+    h+=`<span class="eq">Area between curves = energy dissipated as heat</span>`;
+  }
+  h+=`<br><b>Elastic PE:</b>`;
+  h+=`<span class="eq">E_p = ½kx² = ½Fx</span>`;
+  if(S.currentX>0&&s.k){
+    const Ep=(0.5*getEffectiveK()*(S.currentX/1000)**2).toFixed(4);
+    h+=`<span class="eq">Current: E_p = ${Ep} J</span>`;
+  }
+  if(S.rSquared) h+=`<br><b>Your R² = ${S.rSquared.toFixed(4)}</b><span class="eq">${S.rSquared>0.999?'Excellent — Hooke\'s Law verified!':S.rSquared>0.99?'Good linearity':'Check for errors'}</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════════════════════
+//  BADGE & STATUS
+// ═══════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.spring){msg='SELECT A SPRING';color='var(--text-dim)';}
+  else if(S.totalMass===0){msg='ADD MASSES TO EXTEND';color='var(--warning)';}
+  else if(S.beyondElastic){msg='ELASTIC LIMIT EXCEEDED!';color='var(--danger)';}
+  else if(S.dataPoints.length===0){msg='RECORD FIRST DATA POINT';color='var(--accent)';}
+  else if(S.dataPoints.length<3){msg='ADD MORE MASSES — VARY F';color='var(--accent3)';}
+  else if(S.rSquared&&S.rSquared>0.999){msg='HOOKE\'S LAW VERIFIED ✓';color='var(--accent2)';}
+  else{msg='READY TO VERIFY';color='var(--accent2)';}
+  sb.textContent=msg; sb.style.borderColor=color; sb.style.color=color;
+}
+
+// ═══════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={spring:null,spring2:null,totalMass:0,dataPoints:[],unloadPoints:[],unloading:false,
+    currentF:0,currentX:0,beyondElastic:false,permanentSet:0,oscAnim:0,oscVel:0,oscTarget:0,
+    timerID:null,startTime:null,eduMode:S.eduMode,rSquared:null,slopeK:null,sweeping:false};
+  document.querySelectorAll('.spring-card').forEach(c=>c.classList.remove('sel'));
+  ['rdSpring','rdK','rdL0','rdL','rdR2','rdLimit'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.textContent='—';el.className='rv';}
+  });
+  document.getElementById('rdF').textContent='0.00 N';
+  document.getElementById('rdX').textContent='0.0 mm';
+  document.getElementById('rdMass').textContent='0 g';
+  document.getElementById('rdPoints').textContent='0';
+  document.getElementById('ftSpring').textContent='—';
+  document.getElementById('ftF').textContent='0.00 N';
+  document.getElementById('ftX').textContent='0.0 mm';
+  document.getElementById('ftK').textContent='— N/m';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataTable').innerHTML='';
+  document.getElementById('statusBadge').textContent='SELECT A SPRING';
+  document.getElementById('statusBadge').style.cssText='border-color:var(--text-dim);color:var(--text-dim)';
+  ['btnAdd','btnRemove','btnRecord','btnSweep','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf(); buildControls(); updateEdu(); drawLab(); drawGraph();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime)return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ═══════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════
+function renderLoop(){drawLab();requestAnimationFrame(renderLoop);}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+buildShelf();
+buildControls();
+drawLab();
+drawGraph();
+renderLoop();
+</script>
+</body>
+</html>

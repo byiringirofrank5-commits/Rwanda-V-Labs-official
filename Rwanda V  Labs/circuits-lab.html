@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Series & Parallel Circuits Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14;--panel:#0f1520;--panel2:#141d2b;
+    --border:#1e3a5f;--accent:#00d4ff;--accent2:#39ff14;
+    --accent3:#ff6b35;--text:#c8d8e8;--text-dim:#5a7a9a;
+    --danger:#ff3355;--warning:#ffbb00;--purple:#a855f7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:linear-gradient(90deg,#060a12,#0a1a2e,#060a12);border-bottom:1px solid var(--border);flex-shrink:0;}
+  header h1{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 20px rgba(0,212,255,0.5);}
+  .hdr-right{display:flex;gap:14px;align-items:center;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 8px var(--accent2);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  .status-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);}
+
+  .mode-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--panel);}
+  .mode-tab{flex:1;padding:8px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;cursor:pointer;color:var(--text-dim);border-bottom:2px solid transparent;transition:all 0.2s;}
+  .mode-tab:hover{color:var(--accent);background:rgba(0,212,255,0.04);}
+  .mode-tab.act-cyan{color:var(--accent);border-bottom-color:var(--accent);background:rgba(0,212,255,0.06);}
+  .mode-tab.act-green{color:var(--accent2);border-bottom-color:var(--accent2);background:rgba(57,255,20,0.05);}
+  .mode-tab.act-orange{color:var(--accent3);border-bottom-color:var(--accent3);background:rgba(255,107,53,0.06);}
+  .mode-tab.act-purple{color:var(--purple);border-bottom-color:var(--purple);background:rgba(168,85,247,0.06);}
+  .mode-tab.act-yellow{color:var(--warning);border-bottom-color:var(--warning);background:rgba(255,187,0,0.05);}
+
+  .main{display:grid;grid-template-columns:272px 1fr 288px;flex:1;overflow:hidden;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:11px;}
+  .panel:last-child{border-right:none;border-left:1px solid var(--border);}
+  .ptitle{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--accent);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid var(--border);}
+
+  .shelf-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);margin:6px 0 5px;}
+  .comp-card{display:flex;align-items:center;gap:8px;padding:7px 9px;margin-bottom:5px;border:1px solid var(--border);border-radius:6px;cursor:pointer;background:var(--panel2);transition:all 0.18s;position:relative;overflow:hidden;}
+  .comp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;}
+  .comp-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.04);}
+  .comp-card.active{border-color:var(--accent2);box-shadow:0 0 8px rgba(57,255,20,0.12);}
+  .comp-card.active::before{background:var(--accent2);}
+  .ci{width:44px;height:22px;flex-shrink:0;}
+  .cc-info{flex:1;}
+  .cc-name{font-family:'Share Tech Mono',monospace;font-size:11px;color:#fff;font-weight:bold;}
+  .cc-val{font-size:10px;color:var(--text-dim);margin-top:1px;}
+
+  .badge{display:inline-block;padding:1px 5px;border-radius:3px;font-size:8px;font-weight:700;letter-spacing:1px;}
+  .b-info{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.2);}
+  .b-good{background:rgba(57,255,20,0.08);color:#39ff14;border:1px solid rgba(57,255,20,0.25);}
+  .b-warn{background:rgba(255,187,0,0.08);color:#ffbb00;border:1px solid rgba(255,187,0,0.25);}
+
+  .ctrl-group{margin-bottom:11px;}
+  .ctrl-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-dim);letter-spacing:1px;display:flex;justify-content:space-between;margin-bottom:4px;}
+  .ctrl-val{color:var(--accent);}
+  input[type=range]{width:100%;-webkit-appearance:none;height:4px;background:linear-gradient(90deg,var(--accent),var(--border));border-radius:2px;outline:none;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent);cursor:pointer;}
+
+  .btn{width:100%;padding:9px;margin-bottom:7px;border:1px solid;border-radius:6px;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;transition:all 0.18s;text-transform:uppercase;background:transparent;}
+  .btn-cyan{border-color:var(--accent);color:var(--accent);}
+  .btn-cyan:hover{background:rgba(0,212,255,0.12);box-shadow:0 0 14px rgba(0,212,255,0.25);}
+  .btn-green{border-color:var(--accent2);color:var(--accent2);}
+  .btn-green:hover{background:rgba(57,255,20,0.1);}
+  .btn-orange{border-color:var(--accent3);color:var(--accent3);}
+  .btn-orange:hover{background:rgba(255,107,53,0.1);}
+  .btn-red{border-color:var(--danger);color:var(--danger);}
+  .btn-red:hover{background:rgba(255,51,85,0.1);}
+  .btn-purple{border-color:var(--purple);color:var(--purple);}
+  .btn-purple:hover{background:rgba(168,85,247,0.1);}
+  .btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .lab-vp{position:relative;background:radial-gradient(ellipse at 50% 40%,#0a1828 0%,#060a13 70%);overflow:hidden;}
+  #labCanvas{display:block;width:100%;height:100%;}
+
+  .readout{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:4px;background:var(--panel2);border:1px solid var(--border);border-radius:5px;}
+  .rk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);}
+  .rv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent);font-weight:bold;}
+  .rv.big{font-size:15px;}
+  .rv.good{color:var(--accent2)!important;}
+  .rv.warn{color:var(--warning)!important;}
+  .rv.bad{color:var(--danger)!important;}
+
+  .status-badge{text-align:center;padding:7px;margin-bottom:8px;border:1px solid;border-radius:5px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;transition:all 0.4s;}
+
+  .meter-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-bottom:8px;}
+  .meter-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:6px 8px;text-align:center;}
+  .meter-box.volt{border-color:rgba(255,187,0,0.35);}
+  .meter-box.amp{border-color:rgba(57,255,20,0.3);}
+  .meter-box.res{border-color:rgba(0,212,255,0.3);}
+  .mb-label{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);margin-bottom:3px;}
+  .mb-val{font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:bold;}
+  .mb-val.v{color:var(--warning);}
+  .mb-val.a{color:var(--accent2);}
+  .mb-val.r{color:var(--accent);}
+
+  .rules-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:8px 10px;margin-bottom:8px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .rules-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:2px 0;}
+  .rules-box b{color:var(--text);}
+  .rules-box .check{color:var(--accent2);}
+
+  .edu-toggle{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+  .tog{width:30px;height:15px;background:var(--border);border-radius:8px;position:relative;transition:background 0.2s;}
+  .tog.on{background:var(--accent2);}
+  .tog-k{width:11px;height:11px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.2s;}
+  .tog.on .tog-k{left:17px;}
+  .edu-box{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:9px;font-size:10px;color:var(--text-dim);line-height:1.8;}
+  .edu-box .eq{font-family:'Share Tech Mono',monospace;color:var(--accent);display:block;margin:3px 0;}
+  .edu-box b{color:var(--text);}
+
+  .footer{flex-shrink:0;background:var(--panel);border-top:1px solid var(--border);padding:5px 18px;display:flex;gap:18px;align-items:center;}
+  .fk{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);letter-spacing:1px;}
+  .fv{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent2);font-weight:bold;}
+
+  #toast{position:fixed;bottom:55px;left:50%;transform:translateX(-50%);background:rgba(6,10,18,0.96);border:1px solid var(--warning);color:var(--warning);padding:9px 20px;border-radius:7px;font-family:'Share Tech Mono',monospace;font-size:10px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;max-width:480px;text-align:center;line-height:1.5;}
+  #toast.show{opacity:1;}
+  #toast.good{border-color:var(--accent2);color:var(--accent2);}
+  #toast.info{border-color:var(--accent);color:var(--accent);}
+
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ SERIES &amp; PARALLEL CIRCUITS LAB // DC CIRCUIT ANALYSIS v1.0</h1>
+  <div class="hdr-right">
+    <div class="status-dot"></div>
+    <span class="status-lbl" id="sysStatus">READY</span>
+    <span class="status-lbl" style="color:var(--border)">|</span>
+    <span class="status-lbl" id="clockEl">00:00</span>
+  </div>
+</header>
+
+<div class="mode-tabs">
+  <div class="mode-tab act-cyan"  id="tab0" onclick="setMode(0)">🔗 SERIES CIRCUIT</div>
+  <div class="mode-tab"           id="tab1" onclick="setMode(1)">⚙ PARALLEL CIRCUIT</div>
+  <div class="mode-tab"           id="tab2" onclick="setMode(2)">🔀 MIXED CIRCUIT</div>
+  <div class="mode-tab"           id="tab3" onclick="setMode(3)">💡 BULB BRIGHTNESS</div>
+  <div class="mode-tab"           id="tab4" onclick="setMode(4)">🔋 INTERNAL RESISTANCE</div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// power supply</div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">EMF / VOLTAGE (V) <span class="ctrl-val" id="vEMF">6.0</span></div>
+      <input type="range" id="slEMF" min="1" max="12" step="0.5" value="6"
+        oninput="S.emf=+this.value;document.getElementById('vEMF').textContent=S.emf.toFixed(1);compute();">
+    </div>
+    <div class="ctrl-group" id="intResGroup">
+      <div class="ctrl-label">INTERNAL RESISTANCE r (Ω) <span class="ctrl-val" id="vIntr">0.5</span></div>
+      <input type="range" id="slIntr" min="0" max="5" step="0.1" value="0.5"
+        oninput="S.internalR=+this.value;document.getElementById('vIntr').textContent=S.internalR.toFixed(1);compute();">
+    </div>
+
+    <div class="ptitle" style="margin-top:4px;">// resistors</div>
+    <div class="shelf-label">CLICK TO TOGGLE COMPONENTS</div>
+    <div id="compShelf"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// switch</div>
+    <button class="btn btn-cyan" id="btnSwitch" onclick="toggleSwitch()">⭕ SWITCH — OPEN</button>
+
+    <div class="ptitle" style="margin-top:4px;">// ammeter position</div>
+    <div id="ammeterBtns"></div>
+
+    <div class="ptitle" style="margin-top:4px;">// actions</div>
+    <button class="btn btn-green"  id="btnRecord" onclick="recordReading()" disabled>📊 RECORD READING</button>
+    <button class="btn btn-purple" id="btnVerify" onclick="verifyLaws()"    disabled>✓ VERIFY CIRCUIT LAWS</button>
+    <button class="btn btn-red"                   onclick="resetAll()">↺ RESET</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="lab-vp"><canvas id="labCanvas"></canvas></div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel">
+    <div class="ptitle">// circuit meters</div>
+    <div class="meter-row">
+      <div class="meter-box volt"><div class="mb-label">V_total</div><div class="mb-val v" id="mVtot">—</div></div>
+      <div class="meter-box amp"><div class="mb-label">I_total</div><div class="mb-val a" id="mItot">—</div></div>
+      <div class="meter-box res"><div class="mb-label">R_eff</div><div class="mb-val r" id="mReff">—</div></div>
+    </div>
+
+    <div class="ptitle">// component readings</div>
+    <div id="compReadouts"></div>
+
+    <div class="status-badge" id="statusBadge" style="border-color:var(--text-dim);color:var(--text-dim)">CLOSE SWITCH TO ENERGISE</div>
+
+    <div class="ptitle">// circuit rules verification</div>
+    <div class="rules-box" id="rulesBox">
+      <b>Close the switch to see live calculations.</b>
+    </div>
+
+    <div class="ptitle">// recorded data</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--text-dim);margin-bottom:4px;">
+      <span style="color:var(--accent)">V(V)</span> &nbsp;
+      <span style="color:var(--accent2)">I(mA)</span> &nbsp;
+      <span style="color:var(--accent3)">R_eff(Ω)</span> &nbsp;
+      <span style="color:var(--purple)">Mode</span>
+    </div>
+    <div id="dataLog" style="max-height:70px;overflow-y:auto;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim);"></div>
+
+    <div class="ptitle" style="margin-top:8px;">// education mode</div>
+    <div class="edu-toggle" onclick="toggleEdu()">
+      <div class="tog" id="eduTog"><div class="tog-k"></div></div>
+      <span style="font-size:11px;color:var(--text-dim);">Show Physics</span>
+    </div>
+    <div id="eduPanel" style="display:none"><div class="edu-box" id="eduContent"></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">MODE</span><span class="fv" id="ftMode">SERIES</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">V_supply</span><span class="fv" id="ftV">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">I_total</span><span class="fv" id="ftI">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><span class="fk">R_eff</span><span class="fv" id="ftR">—</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:auto"><span class="fk">SWITCH</span><span class="fv" id="ftSw">OPEN</span></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  COMPONENT DEFINITIONS
+// ═══════════════════════════════════════════
+const RESISTORS = [
+  { id:'R1', label:'R₁', value:100,  color:'#ff6b35', bands:['brown','black','brown','gold'] },
+  { id:'R2', label:'R₂', value:220,  color:'#ffbb00', bands:['red','red','brown','gold'] },
+  { id:'R3', label:'R₃', value:470,  color:'#a855f7', bands:['yellow','violet','brown','gold'] },
+  { id:'R4', label:'R₄', value:1000, color:'#00d4ff', bands:['brown','black','red','gold'] },
+];
+
+const BULBS = [
+  { id:'B1', label:'L₁', value:60,  color:'#ffe066', type:'bulb' },
+  { id:'B2', label:'L₂', value:120, color:'#ffcc44', type:'bulb' },
+];
+
+const MODES = [
+  { name:'SERIES',           color:'act-cyan',   desc:'R_total = R₁+R₂+... | Same I everywhere | V splits' },
+  { name:'PARALLEL',         color:'act-green',  desc:'1/R_t = 1/R₁+1/R₂+... | Same V | I splits' },
+  { name:'MIXED',            color:'act-orange', desc:'Series + parallel combination circuits' },
+  { name:'BULB BRIGHTNESS',  color:'act-purple', desc:'Compare bulb brightness in series vs parallel' },
+  { name:'INTERNAL RESIST.', color:'act-yellow', desc:'Terminal voltage = EMF − Ir | Lost volts' },
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let appMode = 0;
+let S = {
+  emf: 6.0,
+  internalR: 0.5,
+  switchOn: false,
+  activeComps: ['R1','R2'],  // which components are in circuit
+  ammeterAt: 'main',         // 'main', 'R1', 'R2', 'R3' etc
+  dataLog: [],
+  timerID: null,
+  startTime: null,
+  eduMode: false,
+  electrons: [],
+};
+
+// ═══════════════════════════════════════════
+//  PHYSICS ENGINE
+// ═══════════════════════════════════════════
+function getActiveResistors() {
+  return RESISTORS.filter(r => S.activeComps.includes(r.id));
+}
+function getActiveBulbs() {
+  return BULBS.filter(b => S.activeComps.includes(b.id));
+}
+
+function computeCircuit() {
+  const Rs = getActiveResistors();
+  const Bs = getActiveBulbs();
+  const allComps = [...Rs, ...Bs];
+  if(allComps.length === 0) return null;
+
+  let Reff, branchCurrents = {}, branchVoltages = {};
+
+  if(appMode === 0 || appMode === 4) {
+    // SERIES
+    Reff = allComps.reduce((s,c) => s + c.value, 0) + (appMode===4 ? S.internalR : 0);
+    const Rtotal_noInt = allComps.reduce((s,c)=>s+c.value,0);
+    const Itot = S.emf / Reff;
+    const Vterminal = S.emf - Itot * S.internalR;
+    allComps.forEach(c => {
+      branchCurrents[c.id] = Itot;
+      branchVoltages[c.id] = Itot * c.value;
+    });
+    return { type:'series', Reff:Rtotal_noInt, Rtotal:Reff, Itot, Vterminal,
+      Vlost: appMode===4 ? Itot*S.internalR : 0, branchCurrents, branchVoltages,
+      Vsupply: S.emf };
+  }
+
+  if(appMode === 1) {
+    // PARALLEL
+    const invR = allComps.reduce((s,c) => s + 1/c.value, 0);
+    Reff = 1 / invR;
+    const Vtot = S.emf;
+    const Itot = Vtot / Reff;
+    allComps.forEach(c => {
+      branchVoltages[c.id] = Vtot;
+      branchCurrents[c.id] = Vtot / c.value;
+    });
+    return { type:'parallel', Reff, Rtotal:Reff, Itot, Vterminal:Vtot,
+      Vlost:0, branchCurrents, branchVoltages, Vsupply:S.emf };
+  }
+
+  if(appMode === 2) {
+    // MIXED: R1+R2 in series, then parallel with R3
+    const ser = Rs.filter(r=>['R1','R2'].includes(r.id));
+    const par = Rs.filter(r=>r.id==='R3');
+    const Rser = ser.reduce((s,c)=>s+c.value,0) || 1;
+    const Rpar = par[0] ? par[0].value : null;
+    let Reff_mixed;
+    if(Rpar){
+      Reff_mixed = (Rser * Rpar)/(Rser + Rpar);
+    } else {
+      Reff_mixed = Rser;
+    }
+    const Itot = S.emf / Reff_mixed;
+    const VserBlock = Rpar ? Itot * Reff_mixed : S.emf;
+    const Iser = VserBlock / Rser;
+    ser.forEach(c => {
+      branchCurrents[c.id] = Iser;
+      branchVoltages[c.id] = Iser * c.value;
+    });
+    if(Rpar && par[0]) {
+      branchVoltages[par[0].id] = VserBlock;
+      branchCurrents[par[0].id] = VserBlock / Rpar;
+    }
+    return { type:'mixed', Reff:Reff_mixed, Rtotal:Reff_mixed, Itot, Vterminal:S.emf,
+      Vlost:0, branchCurrents, branchVoltages, Vsupply:S.emf };
+  }
+
+  if(appMode === 3) {
+    // BULBS — compare series vs parallel
+    if(Bs.length === 0) return null;
+    // Default: parallel
+    const invR = Bs.reduce((s,b) => s + 1/b.value, 0);
+    Reff = 1 / invR;
+    const Vtot = S.emf;
+    Bs.forEach(b => {
+      branchVoltages[b.id] = Vtot;
+      branchCurrents[b.id] = Vtot / b.value;
+    });
+    return { type:'parallel_bulb', Reff, Rtotal:Reff, Itot: Vtot/Reff, Vterminal:Vtot,
+      Vlost:0, branchCurrents, branchVoltages, Vsupply:S.emf };
+  }
+
+  return null;
+}
+
+function compute() {
+  if(!S.switchOn) { updateReadoutsOff(); drawLab(); return; }
+  const res = computeCircuit();
+  if(!res) { updateReadoutsOff(); drawLab(); return; }
+  S.result = res;
+  updateReadouts(res);
+  updateRulesBox(res);
+  updateEdu();
+  drawLab();
+}
+
+function updateReadoutsOff() {
+  S.result = null;
+  document.getElementById('mVtot').textContent='—';
+  document.getElementById('mItot').textContent='—';
+  document.getElementById('mReff').textContent='—';
+  document.getElementById('compReadouts').innerHTML='<div style="font-family:\'Share Tech Mono\',monospace;font-size:9px;color:var(--text-dim);padding:4px;">Close switch to take readings.</div>';
+  document.getElementById('rulesBox').innerHTML='<b>Close the switch to see live calculations.</b>';
+  updateBadge();
+  document.getElementById('ftV').textContent='—';
+  document.getElementById('ftI').textContent='—';
+  document.getElementById('ftR').textContent='—';
+}
+
+function updateReadouts(res) {
+  const noise = () => (Math.random()-0.5)*0.002;
+  const Itot_mA = (res.Itot*(1+noise())*1000).toFixed(2);
+  document.getElementById('mVtot').textContent = res.Vterminal.toFixed(3)+' V';
+  document.getElementById('mItot').textContent = Itot_mA+' mA';
+  document.getElementById('mReff').textContent = res.Reff.toFixed(1)+' Ω';
+  document.getElementById('ftV').textContent = res.Vsupply.toFixed(1)+' V';
+  document.getElementById('ftI').textContent = (res.Itot*1000).toFixed(1)+' mA';
+  document.getElementById('ftR').textContent = res.Reff.toFixed(1)+' Ω';
+
+  // Per-component readouts
+  const allC = [...getActiveResistors(), ...getActiveBulbs()];
+  let html='';
+  allC.forEach(c => {
+    const V = (res.branchVoltages[c.id]||0).toFixed(3);
+    const I = ((res.branchCurrents[c.id]||0)*1000).toFixed(2);
+    const P = ((res.branchVoltages[c.id]||0)*(res.branchCurrents[c.id]||0)*1000).toFixed(2);
+    html+=`<div class="readout">
+      <span class="rk">${c.label} (${c.value}Ω)</span>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:9px;">
+        <span style="color:var(--warning)">${V}V</span>
+        <span style="color:var(--text-dim)"> | </span>
+        <span style="color:var(--accent2)">${I}mA</span>
+        <span style="color:var(--text-dim)"> | </span>
+        <span style="color:var(--accent3)">${P}mW</span>
+      </span>
+    </div>`;
+  });
+  document.getElementById('compReadouts').innerHTML=html;
+  document.getElementById('btnRecord').disabled=false;
+  document.getElementById('btnVerify').disabled=false;
+  updateBadge();
+}
+
+function updateRulesBox(res) {
+  const allC = [...getActiveResistors(), ...getActiveBulbs()];
+  if(allC.length===0) return;
+  const Vsum = allC.reduce((s,c)=>s+(res.branchVoltages[c.id]||0),0);
+  const Isum = allC.reduce((s,c)=>s+(res.branchCurrents[c.id]||0),0);
+  const tol = 0.001;
+  let html='';
+
+  if(res.type==='series') {
+    const Rtot = allC.reduce((s,c)=>s+c.value,0);
+    const verR = Math.abs(res.Reff - Rtot) < 1;
+    const verV = Math.abs(Vsum - res.Vterminal) < tol;
+    const allSameI = allC.every(c=>Math.abs((res.branchCurrents[c.id]||0)-res.Itot)<0.0001);
+    html+=`<b>Series Rules:</b>
+      <span class="eq">R_total = R₁+R₂+... = ${Rtot} Ω ${verR?'<span class="check">✓</span>':''}</span>
+      <span class="eq">I same everywhere = ${(res.Itot*1000).toFixed(2)} mA ${allSameI?'<span class="check">✓</span>':''}</span>
+      <span class="eq">ΣV = ${Vsum.toFixed(3)} V ≈ ${res.Vterminal.toFixed(3)} V ${verV?'<span class="check">✓</span>':''}</span>`;
+    allC.forEach(c=>{ html+=`<span class="eq">&nbsp; V(${c.label}) = ${(res.branchVoltages[c.id]||0).toFixed(3)} V</span>`; });
+    if(appMode===4){
+      html+=`<br><b>Internal Resistance:</b>
+        <span class="eq">V_terminal = ε − Ir = ${res.Vterminal.toFixed(3)} V</span>
+        <span class="eq">Lost volts = Ir = ${res.Vlost.toFixed(3)} V</span>`;
+    }
+  }
+  if(res.type==='parallel') {
+    const invSum = allC.reduce((s,c)=>s+1/c.value,0);
+    const Rp = (1/invSum).toFixed(2);
+    const verI = Math.abs(Isum - res.Itot) < 0.001;
+    const allSameV = allC.every(c=>Math.abs((res.branchVoltages[c.id]||0)-res.Vterminal)<tol);
+    html+=`<b>Parallel Rules:</b>
+      <span class="eq">1/R_t = 1/R₁+1/R₂+... → R_t = ${Rp} Ω <span class="check">✓</span></span>
+      <span class="eq">V same across all = ${res.Vterminal.toFixed(2)} V ${allSameV?'<span class="check">✓</span>':''}</span>
+      <span class="eq">I_total = ΣI = ${(Isum*1000).toFixed(2)} mA ${verI?'<span class="check">✓</span>':''}</span>`;
+    allC.forEach(c=>{ html+=`<span class="eq">&nbsp; I(${c.label}) = ${((res.branchCurrents[c.id]||0)*1000).toFixed(2)} mA</span>`; });
+  }
+  if(res.type==='mixed') {
+    html+=`<b>Mixed Circuit:</b>
+      <span class="eq">R₁+R₂ in series = ${(RESISTORS.find(r=>r.id==='R1')?.value||0)+(RESISTORS.find(r=>r.id==='R2')?.value||0)} Ω</span>
+      <span class="eq">Then parallel with R₃</span>
+      <span class="eq">R_eff = ${res.Reff.toFixed(1)} Ω</span>
+      <span class="eq">I_total = ${(res.Itot*1000).toFixed(2)} mA</span>`;
+    allC.forEach(c=>{
+      html+=`<span class="eq">&nbsp; ${c.label}: V=${(res.branchVoltages[c.id]||0).toFixed(2)}V I=${((res.branchCurrents[c.id]||0)*1000).toFixed(1)}mA</span>`;
+    });
+  }
+  if(res.type==='parallel_bulb') {
+    html+=`<b>Bulb Brightness:</b>
+      <span class="eq">P = V²/R = I²R = IV</span>`;
+    getActiveBulbs().forEach(b=>{
+      const P=((res.branchVoltages[b.id]||0)*(res.branchCurrents[b.id]||0)*1000);
+      html+=`<span class="eq">${b.label} (${b.value}Ω): P = ${P.toFixed(1)} mW</span>`;
+    });
+    html+=`<span class="eq">Higher P → brighter bulb</span>`;
+  }
+  document.getElementById('rulesBox').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════
+//  BUILD UI
+// ═══════════════════════════════════════════
+function buildShelf() {
+  const shelf = document.getElementById('compShelf');
+  shelf.innerHTML='';
+  const items = appMode===3 ? BULBS : RESISTORS;
+  items.forEach(c=>{
+    const on=S.activeComps.includes(c.id);
+    const el=document.createElement('div');
+    el.className='comp-card'+(on?' active':'');
+    el.id='cc-'+c.id;
+    el.onclick=()=>toggleComp(c.id);
+    el.innerHTML=`${compIconSVG(c)}
+      <div class="cc-info">
+        <div class="cc-name">${c.label} — ${c.value} Ω</div>
+        <div class="cc-val">${c.type==='bulb'?'Filament lamp':'Carbon film'} ${on?'<span style="color:var(--accent2)">● IN CIRCUIT</span>':'<span style="color:var(--text-dim)">○ DISCONNECTED</span>'}</div>
+      </div>`;
+    shelf.appendChild(el);
+  });
+
+  // Ammeter position buttons
+  const ab=document.getElementById('ammeterBtns');
+  ab.innerHTML='';
+  const positions=['main',...(appMode===3?BULBS:RESISTORS).filter(c=>S.activeComps.includes(c.id)).map(c=>c.id)];
+  positions.forEach(p=>{
+    const btn=document.createElement('button');
+    btn.className='btn btn-cyan';
+    btn.style.padding='6px';btn.style.marginBottom='4px';btn.style.fontSize='9px';
+    btn.style.opacity=S.ammeterAt===p?'1':'0.45';
+    btn.textContent='A at: '+(p==='main'?'MAIN LINE':p);
+    btn.onclick=()=>{S.ammeterAt=p;buildShelf();compute();};
+    ab.appendChild(btn);
+  });
+}
+
+function compIconSVG(c) {
+  if(c.type==='bulb'){
+    return `<svg class="ci" viewBox="0 0 44 22">
+      <line x1="0" y1="11" x2="10" y2="11" stroke="#aaa" stroke-width="1.5"/>
+      <line x1="34" y1="11" x2="44" y2="11" stroke="#aaa" stroke-width="1.5"/>
+      <circle cx="22" cy="11" r="10" fill="rgba(255,220,80,0.12)" stroke="rgba(255,220,80,0.6)" stroke-width="1.2"/>
+      <path d="M16,11 Q22,5 28,11 Q22,17 16,11" fill="none" stroke="rgba(255,200,60,0.7)" stroke-width="1.5"/>
+    </svg>`;
+  }
+  const bc={brown:'#8B4513',black:'#222',red:'#DD2200',orange:'#FF8C00',yellow:'#FFD700',green:'#228B22',blue:'#0000FF',violet:'#8B008B',grey:'#808080',gold:'#FFD700'};
+  const bands=c.bands||['grey','grey','grey','gold'];
+  return `<svg class="ci" viewBox="0 0 44 22">
+    <line x1="0" y1="11" x2="9" y2="11" stroke="#aaa" stroke-width="1.5"/>
+    <line x1="35" y1="11" x2="44" y2="11" stroke="#aaa" stroke-width="1.5"/>
+    <rect x="9" y="5" width="26" height="12" rx="4" fill="rgba(200,180,140,0.85)" stroke="rgba(180,160,120,0.6)" stroke-width="1"/>
+    ${bands.map((b,i)=>`<rect x="${13+i*5}" y="5" width="3" height="12" fill="${bc[b]||'#888'}aa"/>`).join('')}
+  </svg>`;
+}
+
+function toggleComp(id) {
+  if(S.activeComps.includes(id)){
+    if(S.activeComps.length<=1){toast('Need at least 1 component!');return;}
+    S.activeComps=S.activeComps.filter(x=>x!==id);
+  } else {
+    S.activeComps.push(id);
+  }
+  buildShelf(); compute();
+  toast((S.activeComps.includes(id)?'Added':'Removed')+' '+id+' '+(S.activeComps.includes(id)?'to':'from')+' circuit','info');
+}
+
+function toggleSwitch() {
+  S.switchOn=!S.switchOn;
+  document.getElementById('btnSwitch').textContent=S.switchOn?'🟢 SWITCH — CLOSED':'⭕ SWITCH — OPEN';
+  document.getElementById('btnSwitch').className='btn '+(S.switchOn?'btn-green':'btn-cyan');
+  document.getElementById('ftSw').textContent=S.switchOn?'CLOSED':'OPEN';
+  if(!S.startTime&&S.switchOn){S.startTime=Date.now();startTimer();}
+  if(S.switchOn) spawnElectrons();
+  else S.electrons=[];
+  compute();
+}
+
+function setMode(m) {
+  appMode=m;
+  document.querySelectorAll('.mode-tab').forEach((t,i)=>{
+    t.className='mode-tab'+(i===m?' '+MODES[m].color:'');
+  });
+  document.getElementById('ftMode').textContent=MODES[m].name;
+  document.getElementById('intResGroup').style.display=m===4?'block':'none';
+  S.switchOn=false; S.activeComps=m===3?['B1','B2']:m===2?['R1','R2','R3']:['R1','R2'];
+  S.dataLog=[];
+  document.getElementById('dataLog').innerHTML='';
+  document.getElementById('btnSwitch').textContent='⭕ SWITCH — OPEN';
+  document.getElementById('btnSwitch').className='btn btn-cyan';
+  document.getElementById('ftSw').textContent='OPEN';
+  S.electrons=[];
+  buildShelf(); compute();
+  toast(MODES[m].desc,'info');
+}
+
+function recordReading() {
+  if(!S.result){toast('Close switch first!');return;}
+  const r=S.result;
+  const entry=`<div style="padding:2px 0;border-bottom:1px solid rgba(30,58,95,0.4);">
+    <span style="color:var(--warning)">${r.Vterminal.toFixed(3)}V</span>
+    <span style="color:var(--text-dim)"> | </span>
+    <span style="color:var(--accent2)">${(r.Itot*1000).toFixed(2)}mA</span>
+    <span style="color:var(--text-dim)"> | </span>
+    <span style="color:var(--accent3)">${r.Reff.toFixed(1)}Ω</span>
+    <span style="color:var(--text-dim)"> | </span>
+    <span style="color:var(--purple)">${MODES[appMode].name.slice(0,6)}</span>
+  </div>`;
+  document.getElementById('dataLog').insertAdjacentHTML('afterbegin',entry);
+  S.dataLog.push({V:r.Vterminal,I:r.Itot,R:r.Reff,mode:appMode});
+  toast('✓ Reading recorded','good');
+}
+
+function verifyLaws() {
+  if(!S.result){toast('Close switch first!');return;}
+  const r=S.result;
+  const allC=[...getActiveResistors(),...getActiveBulbs()];
+  const Vsum=allC.reduce((s,c)=>s+(r.branchVoltages[c.id]||0),0);
+  const Isum=allC.reduce((s,c)=>s+(r.branchCurrents[c.id]||0),0);
+  const Rtot=allC.reduce((s,c)=>s+c.value,0);
+  const invR=allC.reduce((s,c)=>s+1/c.value,0);
+  let msg='';
+  if(r.type==='series'){
+    const KVL=Math.abs(Vsum-r.Vterminal)<0.01;
+    msg=`SERIES CIRCUIT\n\nKirchhoff's Voltage Law:\nΣV = ${Vsum.toFixed(3)} V ≈ ${r.Vterminal.toFixed(3)} V ${KVL?'✓ VERIFIED':'✗'}\n\nSeries Rule: R_total = ${Rtot} Ω ✓\nCurrent same everywhere: ${(r.Itot*1000).toFixed(2)} mA ✓`;
+  }
+  if(r.type==='parallel'){
+    const KCL=Math.abs(Isum-r.Itot)<0.001;
+    msg=`PARALLEL CIRCUIT\n\nKirchhoff's Current Law:\nΣI = ${(Isum*1000).toFixed(2)} mA ≈ ${(r.Itot*1000).toFixed(2)} mA ${KCL?'✓ VERIFIED':'✗'}\n\nParallel Rule: R_eff = ${(1/invR).toFixed(2)} Ω ✓\nVoltage same everywhere: ${r.Vterminal.toFixed(2)} V ✓`;
+  }
+  toast('✓ '+msg.split('\n')[0],'good');
+  setTimeout(()=>toast(MODES[appMode].name+' verified! Check rules panel →','good'),1000);
+}
+
+// ═══════════════════════════════════════════
+//  CANVAS — CIRCUIT DIAGRAM
+// ═══════════════════════════════════════════
+const cvs=document.getElementById('labCanvas');
+const ctx=cvs.getContext('2d');
+
+function resizeCvs(){const vp=cvs.parentElement;cvs.width=vp.clientWidth;cvs.height=vp.clientHeight;}
+window.addEventListener('resize',()=>{resizeCvs();drawLab();});
+resizeCvs();
+
+function spawnElectrons(){
+  S.electrons=[];
+  if(!S.switchOn) return;
+  for(let i=0;i<16;i++) S.electrons.push({t:Math.random(),speed:0.003+Math.random()*0.002});
+}
+
+// ── MAIN DRAW ──────────────────────────────
+function drawLab(){
+  const W=cvs.width,H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(W/2,H/2,20,W/2,H/2,W*0.7);
+  bg.addColorStop(0,'#0a1828');bg.addColorStop(1,'#060a13');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(30,58,95,0.18)';ctx.lineWidth=1;
+  for(let x=0;x<W;x+=44){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=44){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  const cx=W/2,cy=H/2;
+  if(appMode===0||appMode===4) drawSeriesCircuit(ctx,cx,cy,W,H);
+  else if(appMode===1)          drawParallelCircuit(ctx,cx,cy,W,H);
+  else if(appMode===2)          drawMixedCircuit(ctx,cx,cy,W,H);
+  else if(appMode===3)          drawBulbCircuit(ctx,cx,cy,W,H);
+
+  // Electrons
+  if(S.switchOn&&S.result) animateElectrons(ctx,cx,cy,W,H);
+
+  ctx.fillStyle='rgba(0,212,255,0.22)';ctx.font="10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('// '+MODES[appMode].name+' //  '+MODES[appMode].desc.split('|')[0].trim(),W/2,H*0.97);
+}
+
+// ── SERIES ─────────────────────────────────
+function drawSeriesCircuit(ctx,cx,cy,W,H){
+  const allC=[...getActiveResistors()];
+  const n=allC.length||1;
+  const ry=120,rx=Math.min(260,n*80+60);
+  const on=S.switchOn;
+  const wCol=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.28)';
+
+  // Circuit rectangle
+  const TL={x:cx-rx,y:cy-ry},TR={x:cx+rx,y:cy-ry},BR={x:cx+rx,y:cy+ry},BL={x:cx-rx,y:cy+ry};
+
+  // Wires
+  ctx.strokeStyle=wCol;ctx.lineWidth=on?2.5:1.8;ctx.lineCap='round';
+
+  // Top wire — split for components
+  const topSpacing=(2*rx)/(n+1);
+  let prevX=TL.x;
+  allC.forEach((c,i)=>{
+    const compX=TL.x+topSpacing*(i+1);
+    ctx.beginPath();ctx.moveTo(prevX,TL.y);ctx.lineTo(compX-28,TL.y);ctx.stroke();
+    ctx.save();drawResistorSymbol(ctx,compX,TL.y,c,on,S.result);ctx.restore();
+    ctx.beginPath();ctx.moveTo(compX+28,TL.y);ctx.lineTo(compX+28,TL.y);ctx.stroke();
+    prevX=compX+28;
+  });
+  ctx.beginPath();ctx.moveTo(prevX,TL.y);ctx.lineTo(TR.x,TR.y);ctx.stroke();
+
+  // Side + bottom wires
+  ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(BL.x,BL.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(BL.x,BL.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+
+  // PSU on left
+  ctx.save();drawPSU(ctx,BL.x-20,cy,S.emf,on,appMode===4?S.internalR:0);ctx.restore();
+  // Switch on bottom
+  ctx.save();drawSwitch(ctx,cx,BR.y,on);ctx.restore();
+  // Ammeter on right side
+  ctx.save();drawAmmeterOnWire(ctx,TR.x,cy,on?((S.result?.Itot||0)*1000):0);ctx.restore();
+
+  // Voltmeter across each component
+  if(on&&S.result){
+    allC.forEach((c,i)=>{
+      const compX=TL.x+topSpacing*(i+1);
+      ctx.save();drawVoltmeterProbes(ctx,compX,TL.y-35,S.result.branchVoltages[c.id]||0,c.color||'#aaa');ctx.restore();
+    });
+    if(appMode===4){
+      ctx.save();
+      ctx.fillStyle='rgba(255,51,85,0.7)';ctx.font="9px 'Share Tech Mono'";ctx.textAlign='center';
+      ctx.fillText('V_terminal = '+S.result.Vterminal.toFixed(3)+' V   |   Lost = '+S.result.Vlost.toFixed(3)+' V',cx,cy+ry+40);
+      ctx.restore();
+    }
+  }
+
+  // Node dots
+  [[TL.x,TL.y],[TR.x,TR.y],[BL.x,BL.y],[BR.x,BR.y]].forEach(([nx,ny])=>{
+    ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);
+    ctx.fillStyle=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.3)';ctx.fill();
+  });
+}
+
+// ── PARALLEL ───────────────────────────────
+function drawParallelCircuit(ctx,cx,cy,W,H){
+  const allC=[...getActiveResistors(),...getActiveBulbs()];
+  const n=allC.length||1;
+  const rx=200,ry=Math.min(160,n*40+50);
+  const on=S.switchOn;
+  const wCol=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.28)';
+
+  const TL={x:cx-rx,y:cy-ry},TR={x:cx+rx,y:cy-ry},BR={x:cx+rx,y:cy+ry},BL={x:cx-rx,y:cy+ry};
+
+  // Main top/bottom rails
+  ctx.strokeStyle=wCol;ctx.lineWidth=on?2.5:1.8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(TR.x,TR.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(BL.x,BL.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+
+  // Left and right side wires
+  ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(BL.x,BL.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+
+  // Parallel branches
+  const branchSpacing=(2*rx*0.7)/(n+1);
+  allC.forEach((c,i)=>{
+    const bx=TL.x+rx*0.15+branchSpacing*(i+1);
+    const bTopY=TL.y, bBotY=BL.y;
+    const mid=(bTopY+bBotY)/2;
+    ctx.beginPath();ctx.moveTo(bx,bTopY);ctx.lineTo(bx,mid-22);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx,mid+22);ctx.lineTo(bx,bBotY);ctx.stroke();
+    ctx.save();drawResistorSymbolV(ctx,bx,mid,c,on,S.result);ctx.restore();
+    // Branch node dots
+    [[bx,bTopY],[bx,bBotY]].forEach(([nx,ny])=>{
+      ctx.beginPath();ctx.arc(nx,ny,3,0,Math.PI*2);
+      ctx.fillStyle=on?'rgba(57,255,20,0.6)':'rgba(0,212,255,0.25)';ctx.fill();
+    });
+    // Voltmeter across branch
+    if(on&&S.result){
+      ctx.save();drawVoltmeterSmall(ctx,bx+18,mid,S.result.branchVoltages[c.id]||0,c.color||'#aaa');ctx.restore();
+    }
+  });
+
+  ctx.save();drawPSU(ctx,BL.x-20,cy,S.emf,on,0);ctx.restore();
+  ctx.save();drawSwitch(ctx,cx,BR.y,on);ctx.restore();
+  ctx.save();drawAmmeterOnWire(ctx,TR.x,cy,on?((S.result?.Itot||0)*1000):0);ctx.restore();
+
+  [[TL.x,TL.y],[TR.x,TR.y],[BL.x,BL.y],[BR.x,BR.y]].forEach(([nx,ny])=>{
+    ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);
+    ctx.fillStyle=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.3)';ctx.fill();
+  });
+
+  // KCL current splits label
+  if(on&&S.result&&allC.length>1){
+    ctx.fillStyle='rgba(57,255,20,0.5)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('I_total = '+allC.map(c=>'I('+c.label+')').join(' + ')+' = '+(S.result.Itot*1000).toFixed(2)+'mA',cx,TL.y-20);
+  }
+}
+
+// ── MIXED ──────────────────────────────────
+// Correct topology:
+//
+//  PSU(+) ── A ──[R1]──[R2]── B ── ammeter ── switch ── PSU(-)
+//             |                |
+//            [R3]             (same B)
+//             |________________|
+//
+// Two junction nodes A and B. Top path = R1+R2 series. Bottom path = R3 alone.
+// Both paths share exactly nodes A and B → true parallel combination.
+function drawMixedCircuit(ctx,cx,cy,W,H){
+  const on=S.switchOn;
+  const wCol=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.28)';
+  ctx.strokeStyle=wCol; ctx.lineWidth=on?2.5:1.8; ctx.lineCap='round';
+
+  // Junction nodes
+  const A = {x: cx-150, y: cy};
+  const B = {x: cx+150, y: cy};
+
+  // Top rail Y (R1+R2 series path)
+  const topY  = cy - 100;
+  // Bottom rail Y (R3 parallel path)
+  const botY  = cy + 100;
+  // Outer loop bottom Y (PSU return)
+  const loopY = cy + 185;
+
+  // ── Top path wires: A up → across with R1,R2 → B up ──
+  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(A.x,topY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(B.x,topY);ctx.stroke();
+
+  const r1x = cx - 45, r2x = cx + 45;
+  ctx.beginPath();ctx.moveTo(A.x,topY);ctx.lineTo(r1x-28,topY);ctx.stroke();
+  ctx.save();drawResistorSymbol(ctx,r1x,topY,RESISTORS[0],on,S.result);ctx.restore();
+  ctx.beginPath();ctx.moveTo(r1x+28,topY);ctx.lineTo(r2x-28,topY);ctx.stroke();
+  ctx.save();drawResistorSymbol(ctx,r2x,topY,RESISTORS[1],on,S.result);ctx.restore();
+  ctx.beginPath();ctx.moveTo(r2x+28,topY);ctx.lineTo(B.x,topY);ctx.stroke();
+
+  // ── Bottom path wires: A down → across with R3 → B down ──
+  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(A.x,botY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(B.x,botY);ctx.stroke();
+
+  const r3x = cx;
+  ctx.beginPath();ctx.moveTo(A.x,botY);ctx.lineTo(r3x-28,botY);ctx.stroke();
+  ctx.save();drawResistorSymbol(ctx,r3x,botY,RESISTORS[2],on,S.result);ctx.restore();
+  ctx.beginPath();ctx.moveTo(r3x+28,botY);ctx.lineTo(B.x,botY);ctx.stroke();
+
+  // ── PSU on the left outer loop ──
+  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(A.x-70,A.y);ctx.stroke();
+  ctx.save();drawPSU(ctx,A.x-70,cy,S.emf,on,0);ctx.restore();
+  ctx.beginPath();ctx.moveTo(A.x-70,cy+42);ctx.lineTo(A.x-70,loopY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(A.x-70,loopY);ctx.lineTo(B.x+90,loopY);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(B.x+90,loopY);ctx.lineTo(B.x+90,B.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(B.x+90,B.y);ctx.lineTo(B.x+32,B.y);ctx.stroke();
+
+  // ── Ammeter on right outer wire ──
+  ctx.save();drawAmmeterOnWire(ctx,B.x+16,B.y,on?((S.result?.Itot||0)*1000):0);ctx.restore();
+
+  // ── Switch on bottom return wire ──
+  ctx.save();drawSwitch(ctx,cx+55,loopY,on);ctx.restore();
+
+  // ── Junction node dots at A and B (bright, large — clearly show the split) ──
+  [A,B].forEach(n=>{
+    ctx.save();
+    if(on){ctx.shadowBlur=16;ctx.shadowColor='rgba(57,255,20,0.9)';}
+    ctx.beginPath();ctx.arc(n.x,n.y,7,0,Math.PI*2);
+    ctx.fillStyle=on?'rgba(57,255,20,0.9)':'rgba(0,212,255,0.55)';ctx.fill();
+    ctx.strokeStyle=on?'rgba(200,255,200,0.6)':'rgba(100,180,255,0.4)';
+    ctx.lineWidth=1; ctx.stroke();
+    ctx.restore();
+  });
+  ctx.fillStyle=on?'rgba(57,255,20,0.75)':'rgba(0,212,255,0.5)';
+  ctx.font="bold 10px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('A',A.x,A.y-13);
+  ctx.fillText('B',B.x,B.y-13);
+
+  // ── Live voltage/current labels ──
+  if(on && S.result){
+    const Vser = (S.result.branchVoltages['R1']||0)+(S.result.branchVoltages['R2']||0);
+    const Vpar = S.result.branchVoltages['R3']||0;
+    const Iser = (S.result.branchCurrents['R1']||0)*1000;
+    const Ipar = (S.result.branchCurrents['R3']||0)*1000;
+    ctx.fillStyle='rgba(255,187,0,0.7)'; ctx.font="8px 'Share Tech Mono'"; ctx.textAlign='center';
+    ctx.fillText('V = '+Vser.toFixed(2)+'V   I = '+Iser.toFixed(1)+'mA', cx, topY-22);
+    ctx.fillText('V = '+Vpar.toFixed(2)+'V   I = '+Ipar.toFixed(1)+'mA', cx, botY+24);
+    ctx.fillStyle='rgba(0,212,255,0.6)';
+    ctx.fillText('V_AB = '+S.result.Vterminal.toFixed(2)+'V  (equal across both paths)', cx, cy+5);
+  }
+
+  ctx.fillStyle='rgba(0,212,255,0.4)'; ctx.font="9px 'Share Tech Mono'"; ctx.textAlign='center';
+  ctx.fillText('(R₁ series R₂)  ∥  R₃', cx, topY-38);
+}
+
+// ── BULB CIRCUIT ───────────────────────────
+function drawBulbCircuit(ctx,cx,cy,W,H){
+  const Bs=BULBS.filter(b=>S.activeComps.includes(b.id));
+  const on=S.switchOn;
+  const wCol=on?'rgba(57,255,20,0.65)':'rgba(0,212,255,0.26)';
+  const rx=200,ry=140;
+  const TL={x:cx-rx,y:cy-ry},TR={x:cx+rx,y:cy-ry},BR={x:cx+rx,y:cy+ry},BL={x:cx-rx,y:cy+ry};
+
+  ctx.strokeStyle=wCol;ctx.lineWidth=on?2.5:1.8;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(TR.x,TR.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(BL.x,BL.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(TL.x,TL.y);ctx.lineTo(BL.x,BL.y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(TR.x,TR.y);ctx.lineTo(BR.x,BR.y);ctx.stroke();
+
+  const spc=(2*rx*0.65)/(Bs.length+1);
+  Bs.forEach((b,i)=>{
+    const bx=TL.x+rx*0.18+spc*(i+1);
+    ctx.beginPath();ctx.moveTo(bx,TL.y);ctx.lineTo(bx,cy-16);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(bx,cy+16);ctx.lineTo(bx,BL.y);ctx.stroke();
+    ctx.save();drawBulbSymbol(ctx,bx,cy,b,on,S.result);ctx.restore();
+    [[bx,TL.y],[bx,BL.y]].forEach(([nx,ny])=>{
+      ctx.beginPath();ctx.arc(nx,ny,3,0,Math.PI*2);
+      ctx.fillStyle=on?'rgba(57,255,20,0.6)':'rgba(0,212,255,0.25)';ctx.fill();
+    });
+    if(on&&S.result){
+      const P=((S.result.branchVoltages[b.id]||0)*(S.result.branchCurrents[b.id]||0)*1000);
+      ctx.fillStyle='rgba(255,220,80,0.65)';ctx.font="bold 9px 'Share Tech Mono'";ctx.textAlign='center';
+      ctx.fillText('P='+P.toFixed(0)+'mW',bx,cy+38);
+    }
+  });
+
+  ctx.save();drawPSU(ctx,BL.x-20,cy,S.emf,on,0);ctx.restore();
+  ctx.save();drawSwitch(ctx,cx,BR.y,on);ctx.restore();
+  ctx.save();drawAmmeterOnWire(ctx,TR.x,cy,on?((S.result?.Itot||0)*1000):0);ctx.restore();
+  [[TL.x,TL.y],[TR.x,TR.y],[BL.x,BL.y],[BR.x,BR.y]].forEach(([nx,ny])=>{
+    ctx.beginPath();ctx.arc(nx,ny,4,0,Math.PI*2);
+    ctx.fillStyle=on?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.3)';ctx.fill();
+  });
+}
+
+// ── COMPONENT SYMBOLS ──────────────────────
+function drawResistorSymbol(ctx,x,y,comp,on,res){
+  const V=res&&res.branchVoltages?res.branchVoltages[comp.id]||0:0;
+  const I=res&&res.branchCurrents?res.branchCurrents[comp.id]||0:0;
+  const bc={brown:'#8B4513',black:'#222',red:'#DD2200',orange:'#FF8C00',yellow:'#FFD700',green:'#228B22',blue:'#0000FF',violet:'#8B008B',grey:'#808080',gold:'#FFD700'};
+  const bands=comp.bands||[];
+  ctx.fillStyle='rgba(200,180,140,0.85)';
+  rrect(ctx,x-26,y-9,52,18,4,true,false);
+  ctx.strokeStyle='rgba(180,160,120,0.6)';ctx.lineWidth=1;
+  rrect(ctx,x-26,y-9,52,18,4,false,true);
+  bands.forEach((b,i)=>{
+    ctx.fillStyle=(bc[b]||'#888')+'bb';
+    ctx.fillRect(x-22+i*10,y-9,5,18);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(comp.label,x,y-13);
+  if(on&&res){
+    ctx.fillStyle='rgba(255,187,0,0.8)';ctx.font="8px 'Share Tech Mono'";
+    ctx.fillText(V.toFixed(2)+'V',x,y+22);
+  }
+}
+
+function drawResistorSymbolV(ctx,x,y,comp,on,res){
+  // Vertical orientation
+  const V=res&&res.branchVoltages?res.branchVoltages[comp.id]||0:0;
+  const bc={brown:'#8B4513',black:'#222',red:'#DD2200',orange:'#FF8C00',yellow:'#FFD700',green:'#228B22',blue:'#0000FF',violet:'#8B008B',grey:'#808080',gold:'#FFD700'};
+  const bands=comp.bands||[];
+  ctx.fillStyle='rgba(200,180,140,0.85)';
+  rrect(ctx,x-9,y-24,18,48,4,true,false);
+  ctx.strokeStyle='rgba(180,160,120,0.6)';ctx.lineWidth=1;
+  rrect(ctx,x-9,y-24,18,48,4,false,true);
+  bands.forEach((b,i)=>{
+    ctx.fillStyle=(bc[b]||'#888')+'bb';
+    ctx.fillRect(x-9,y-20+i*9,18,5);
+  });
+  ctx.fillStyle='rgba(255,255,255,0.7)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='right';
+  ctx.fillText(comp.label,x-12,y+3);
+  if(on&&res){
+    ctx.fillStyle='rgba(255,187,0,0.7)';ctx.font="8px 'Share Tech Mono'";ctx.textAlign='left';
+    ctx.fillText(V.toFixed(2)+'V',x+12,y+3);
+  }
+}
+
+function drawBulbSymbol(ctx,x,y,comp,on,res){
+  const P=res&&res.branchVoltages?(res.branchVoltages[comp.id]||0)*(res.branchCurrents[comp.id]||0)*1000:0;
+  const brightness=on?Math.min(1,P/100):0;
+  if(brightness>0){
+    ctx.save();
+    ctx.shadowBlur=20+brightness*30;ctx.shadowColor=`rgba(255,220,80,${brightness*0.7})`;
+    ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,220,80,${brightness*0.25})`;ctx.fill();
+    ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);
+  ctx.fillStyle=on&&brightness>0.1?`rgba(255,220,80,${0.1+brightness*0.2})`:'rgba(30,45,65,0.6)';ctx.fill();
+  ctx.strokeStyle=on?`rgba(255,220,80,${0.4+brightness*0.5})`:'rgba(150,170,200,0.35)';ctx.lineWidth=1.5;ctx.stroke();
+  // Filament
+  ctx.strokeStyle=on?`rgba(255,200,60,${0.5+brightness*0.4})`:'rgba(150,150,150,0.4)';ctx.lineWidth=on?1.8:1.2;
+  ctx.beginPath();ctx.moveTo(x-9,y);ctx.quadraticCurveTo(x-4,y-7,x,y);ctx.quadraticCurveTo(x+4,y+7,x+9,y);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.55)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(comp.label,x,y-19);
+}
+
+function drawPSU(ctx,x,y,V,on,r){
+  rrect(ctx,x-28,y-42,56,84,5,true,false);ctx.fillStyle='rgba(15,25,45,0.9)';ctx.fill();
+  ctx.strokeStyle='rgba(0,212,255,0.4)';ctx.lineWidth=1;rrect(ctx,x-28,y-42,56,84,5,false,true);
+  // Display
+  rrect(ctx,x-20,y-35,40,28,3,true,false);ctx.fillStyle='rgba(0,18,8,0.95)';ctx.fill();
+  ctx.strokeStyle='rgba(57,255,20,0.3)';ctx.lineWidth=0.8;rrect(ctx,x-20,y-35,40,28,3,false,true);
+  ctx.fillStyle='rgba(57,255,20,0.9)';ctx.font="bold 13px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(V.toFixed(1)+'V',x,y-17);
+  // Terminals
+  [{tx:x-12,col:'rgba(255,60,60,0.85)',lbl:'+'},{tx:x+12,col:'rgba(30,30,30,0.85)',lbl:'−'}].forEach(({tx,col,lbl})=>{
+    ctx.beginPath();ctx.arc(tx,y+28,5,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+    ctx.strokeStyle='rgba(200,200,200,0.35)';ctx.lineWidth=0.8;ctx.stroke();
+    ctx.fillStyle='rgba(200,200,200,0.6)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText(lbl,tx,y+40);
+  });
+  // Power LED
+  ctx.beginPath();ctx.arc(x+22,y-39,3.5,0,Math.PI*2);
+  ctx.fillStyle=on?'rgba(57,255,20,0.9)':'rgba(50,50,50,0.8)';ctx.fill();
+  if(r>0){
+    ctx.fillStyle='rgba(255,107,53,0.65)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+    ctx.fillText('r='+r+'Ω',x,y+48);
+  }
+  ctx.fillStyle='rgba(0,212,255,0.4)';ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('PSU',x,y+55);
+}
+
+function drawSwitch(ctx,x,y,closed){
+  ctx.strokeStyle=closed?'rgba(57,255,20,0.8)':'rgba(0,212,255,0.4)';ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(x-18,y);ctx.lineTo(x-5,y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+5,y);ctx.lineTo(x+18,y);ctx.stroke();
+  ctx.beginPath();ctx.arc(x-5,y,3,0,Math.PI*2);
+  ctx.fillStyle=closed?'rgba(57,255,20,0.7)':'rgba(0,212,255,0.4)';ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,closed?y:y-16);
+  ctx.strokeStyle=closed?'rgba(57,255,20,0.9)':'rgba(0,212,255,0.6)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=closed?'rgba(57,255,20,0.5)':'rgba(0,212,255,0.4)';
+  ctx.font="7px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText(closed?'CLOSED':'OPEN',x,y+14);
+}
+
+function drawAmmeterOnWire(ctx,x,y,I_mA){
+  ctx.beginPath();ctx.arc(x,y,16,0,Math.PI*2);
+  ctx.fillStyle='rgba(10,22,18,0.88)';ctx.fill();
+  ctx.strokeStyle='rgba(57,255,20,0.5)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='rgba(57,255,20,0.85)';ctx.font="bold 10px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('A',x,y-3);
+  ctx.font="8px 'Share Tech Mono'";
+  ctx.fillText(I_mA>0?I_mA.toFixed(1):'—',x,y+10);
+}
+
+function drawVoltmeterProbes(ctx,x,y,V,col){
+  ctx.save();
+  ctx.shadowBlur=6;ctx.shadowColor='rgba(255,187,0,0.4)';
+  ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);
+  ctx.fillStyle='rgba(10,20,10,0.88)';ctx.fill();
+  ctx.strokeStyle='rgba(255,187,0,0.55)';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.fillStyle='rgba(255,187,0,0.85)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('V',x,y-2);
+  ctx.font="7px 'Share Tech Mono'";
+  ctx.fillText(V.toFixed(2),x,y+9);
+  ctx.restore();
+}
+
+function drawVoltmeterSmall(ctx,x,y,V,col){
+  ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);
+  ctx.fillStyle='rgba(10,20,10,0.85)';ctx.fill();
+  ctx.strokeStyle='rgba(255,187,0,0.5)';ctx.lineWidth=1.1;ctx.stroke();
+  ctx.fillStyle='rgba(255,187,0,0.8)';ctx.font="bold 8px 'Share Tech Mono'";ctx.textAlign='center';
+  ctx.fillText('V',x,y-1);
+  ctx.font="7px 'Share Tech Mono'";ctx.fillText(V.toFixed(2),x,y+9);
+}
+
+// ── ELECTRONS ──────────────────────────────
+function animateElectrons(ctx,cx,cy,W,H){
+  if(!S.result) return;
+  const speed=Math.min(0.006,(S.result.Itot||0.001)*0.3+0.001);
+  S.electrons.forEach(e=>{
+    e.t=(e.t+speed)%1;
+    const pos=getElectronPos(e.t,cx,cy,appMode);
+    if(!pos) return;
+    ctx.save();
+    ctx.shadowBlur=8;ctx.shadowColor='rgba(57,255,20,0.7)';
+    ctx.beginPath();ctx.arc(pos.x,pos.y,3,0,Math.PI*2);
+    ctx.fillStyle='rgba(57,255,20,0.85)';ctx.fill();
+    ctx.restore();
+  });
+}
+
+function getElectronPos(t,cx,cy,mode){
+  const rx=mode===0||mode===4?220:200;
+  const ry=mode===1||mode===3?150:120;
+  // Simple rectangular loop
+  const perim=2*(2*rx+2*ry);
+  const d=t*perim;
+  const top=2*rx,right=2*ry,bot=2*rx;
+  if(d<top) return {x:cx-rx+d,y:cy-ry};
+  if(d<top+right) return {x:cx+rx,y:cy-ry+(d-top)};
+  if(d<top+right+bot) return {x:cx+rx-(d-top-right),y:cy+ry};
+  return {x:cx-rx,y:cy+ry-(d-top-right-bot)};
+}
+
+function rrect(ctx,x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke();
+}
+
+// ═══════════════════════════════════════════
+//  BADGE & EDUCATION
+// ═══════════════════════════════════════════
+function updateBadge(){
+  const sb=document.getElementById('statusBadge');
+  let msg,color;
+  if(!S.switchOn){msg='CLOSE SWITCH TO ENERGISE';color='var(--warning)';}
+  else if(!S.result){msg='ADD COMPONENTS';color='var(--text-dim)';}
+  else if(appMode===0){msg='SERIES: SAME I, V SPLITS';color='var(--accent)';}
+  else if(appMode===1){msg='PARALLEL: SAME V, I SPLITS';color='var(--accent2)';}
+  else if(appMode===2){msg='MIXED: CHECK RULES PANEL';color='var(--accent3)';}
+  else if(appMode===3){msg='COMPARE BULB BRIGHTNESS';color='var(--purple)';}
+  else{msg='INTERNAL RESISTANCE ACTIVE';color='var(--warning)';}
+  sb.textContent=msg;sb.style.borderColor=color;sb.style.color=color;
+}
+
+function toggleEdu(){
+  S.eduMode=!S.eduMode;
+  document.getElementById('eduTog').className='tog'+(S.eduMode?' on':'');
+  document.getElementById('eduPanel').style.display=S.eduMode?'block':'none';
+  updateEdu();
+}
+
+function updateEdu(){
+  if(!S.eduMode) return;
+  let h='';
+  if(appMode===0||appMode===4){
+    h+=`<b>Series Circuit:</b>
+      <span class="eq">R_total = R₁ + R₂ + R₃ + ...</span>
+      <span class="eq">I same throughout circuit</span>
+      <span class="eq">V_supply = V₁ + V₂ + V₃ (KVL)</span>`;
+    if(S.result){
+      const Rs=getActiveResistors();
+      h+=`<span class="eq">R_total = ${Rs.reduce((s,r)=>s+r.value,0)} Ω</span>`;
+      h+=`<span class="eq">I = ${(S.result.Itot*1000).toFixed(2)} mA</span>`;
+    }
+    if(appMode===4){
+      h+=`<br><b>Internal Resistance:</b>
+        <span class="eq">EMF = V_terminal + Ir</span>
+        <span class="eq">V_terminal = ε − Ir</span>
+        <span class="eq">Lost volts = Ir = ${S.result?(S.result.Vlost).toFixed(3)+'V':'—'}</span>`;
+    }
+  }
+  if(appMode===1){
+    h+=`<b>Parallel Circuit:</b>
+      <span class="eq">1/R_t = 1/R₁ + 1/R₂ + ...</span>
+      <span class="eq">V same across all branches</span>
+      <span class="eq">I_total = I₁ + I₂ + I₃ (KCL)</span>`;
+    if(S.result){
+      h+=`<span class="eq">R_eff = ${S.result.Reff.toFixed(2)} Ω</span>`;
+    }
+    h+=`<span class="eq">R_eff always less than smallest R</span>`;
+  }
+  if(appMode===2){
+    h+=`<b>Mixed / Combination:</b>
+      <span class="eq">Simplify step by step</span>
+      <span class="eq">1. Find series sub-groups</span>
+      <span class="eq">2. Find parallel sub-groups</span>
+      <span class="eq">3. Reduce to single R_eff</span>`;
+  }
+  if(appMode===3){
+    h+=`<b>Bulb Brightness = Power:</b>
+      <span class="eq">P = I²R = V²/R = IV</span>
+      <span class="eq">In parallel: same V → P = V²/R</span>
+      <span class="eq">Lower R bulb → higher P → brighter</span>
+      <span class="eq">In series: same I → P = I²R</span>
+      <span class="eq">Higher R bulb → higher P → brighter</span>`;
+  }
+  h+=`<br><b>Kirchhoff's Laws:</b>
+    <span class="eq">KVL: ΣV around any loop = 0</span>
+    <span class="eq">KCL: ΣI into junction = ΣI out</span>`;
+  document.getElementById('eduContent').innerHTML=h;
+}
+
+// ═══════════════════════════════════════════
+//  RESET
+// ═══════════════════════════════════════════
+function resetAll(){
+  clearInterval(S.timerID);
+  S={emf:6.0,internalR:0.5,switchOn:false,
+    activeComps:appMode===3?['B1','B2']:appMode===2?['R1','R2','R3']:['R1','R2'],
+    ammeterAt:'main',dataLog:[],timerID:null,startTime:null,eduMode:S.eduMode,electrons:[]};
+  document.getElementById('slEMF').value=6;document.getElementById('vEMF').textContent='6.0';
+  document.getElementById('slIntr').value=0.5;document.getElementById('vIntr').textContent='0.5';
+  document.getElementById('btnSwitch').textContent='⭕ SWITCH — OPEN';
+  document.getElementById('btnSwitch').className='btn btn-cyan';
+  document.getElementById('ftSw').textContent='OPEN';
+  document.getElementById('clockEl').textContent='00:00';
+  document.getElementById('sysStatus').textContent='READY';
+  document.getElementById('dataLog').innerHTML='';
+  ['btnRecord','btnVerify'].forEach(id=>document.getElementById(id).disabled=true);
+  buildShelf();compute();updateEdu();
+}
+
+function startTimer(){
+  S.timerID=setInterval(()=>{
+    if(!S.startTime) return;
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    document.getElementById('clockEl').textContent=`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  },1000);
+}
+function toast(msg,type='warn'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='show'+(type==='good'?' good':type==='info'?' info':'');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.className='',4200);
+}
+
+// ═══════════════════════════════════════════
+//  RENDER LOOP
+// ═══════════════════════════════════════════
+function renderLoop(){drawLab();requestAnimationFrame(renderLoop);}
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+document.getElementById('intResGroup').style.display='none';
+buildShelf();
+compute();
+renderLoop();
+</script>
+</body>
+</html>
